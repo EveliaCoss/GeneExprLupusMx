@@ -43,6 +43,12 @@
   main .callout-pending { border: 1px solid #E05252; border-left-width: 5px; border-radius: .25rem; padding: .75rem 1rem; margin: 1rem 0; background: #FDECEC; color: #14164D; }
   main .callout-pending > :last-child { margin-bottom: 0; }
   main .callout-pending strong:first-child { color: #B42318; }
+  /* Con letra grande en el navegador (p. ej., 20 px) y ventanas de 1400 px o más, el
+     texto ocupaba el 75% de la fila y la barra lateral (con su margen de 5rem) ya no
+     cabía al lado, así que se iba al final de la página. Se deja espacio para el margen. */
+  @media (min-width: 1400px) {
+    .row > main { max-width: min(50rem, calc(75% - 5rem)); }
+  }
 </style>
 <!-- Google Analytics: cuenta visitas a la web del paquete --><script async src="https://www.googletagmanager.com/gtag/js?id=G-Y3VVJGRE4T"></script><script>
   window.dataLayer = window.dataLayer || [];
@@ -393,6 +399,13 @@ where you need it.</p>
 </tr>
 </tbody>
 </table>
+<p>Why those names? In <code>filtered_txi</code>, <strong>repeated
+genes</strong> were removed (the same symbol with several entries in the
+biotype annotation), so each gene appears only once. It was not filtered
+by expression: it still includes genes without reads, and removing lowly
+expressed genes is one of the steps of lesson 2.
+<code>metadata_cleaned</code> holds the metadata of each sample, already
+checked and with a uniform format (all its columns are factors).</p>
 <p>It also includes <strong>reference gene lists</strong> used by some
 lessons:</p>
 <table style="width:100%;" class="table">
@@ -556,8 +569,12 @@ flowchart LR
 <div class="section level2">
 <h2 id="learning-path">Learning path<a class="anchor" aria-label="anchor" href="#learning-path"></a>
 </h2>
-<p>The lessons are designed to be followed in order, but each one can be
-read on its own.</p>
+<p>The lessons are designed to be followed in order. Each one can be
+<strong>run</strong> on its own, because the package includes the
+results of the previous ones (<em>checkpoints</em>), but as they
+progress they rely more and more on the data and ideas of the earlier
+lessons. If this is your first RNA-seq analysis, we recommend following
+them in order.</p>
 <table class="table">
 <colgroup>
 <col width="23%">

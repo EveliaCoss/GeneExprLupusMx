@@ -43,6 +43,12 @@
   main .callout-pending { border: 1px solid #E05252; border-left-width: 5px; border-radius: .25rem; padding: .75rem 1rem; margin: 1rem 0; background: #FDECEC; color: #14164D; }
   main .callout-pending > :last-child { margin-bottom: 0; }
   main .callout-pending strong:first-child { color: #B42318; }
+  /* Con letra grande en el navegador (p. ej., 20 px) y ventanas de 1400 px o más, el
+     texto ocupaba el 75% de la fila y la barra lateral (con su margen de 5rem) ya no
+     cabía al lado, así que se iba al final de la página. Se deja espacio para el margen. */
+  @media (min-width: 1400px) {
+    .row > main { max-width: min(50rem, calc(75% - 5rem)); }
+  }
 </style>
 <!-- Google Analytics: cuenta visitas a la web del paquete --><script async src="https://www.googletagmanager.com/gtag/js?id=G-Y3VVJGRE4T"></script><script>
   window.dataLayer = window.dataLayer || [];
@@ -393,6 +399,14 @@ sesión de R en la que lo necesites.</p>
 </tr>
 </tbody>
 </table>
+<p>¿Por qué esos nombres? En <code>filtered_txi</code> se quitaron los
+<strong>genes repetidos</strong> (el mismo símbolo con varias entradas
+en la anotación de biotipos), de modo que cada gen aparece una sola vez.
+No se filtró por expresión: todavía incluye genes sin lecturas, y quitar
+los genes poco expresados es uno de los pasos de la lección 2.
+<code>metadata_cleaned</code> son los metadatos de cada muestra ya
+revisados y con un formato uniforme (todas sus columnas son
+factores).</p>
 <p>También incluye <strong>listas de genes de referencia</strong> que
 usan algunas lecciones:</p>
 <table class="table">
@@ -556,8 +570,12 @@ flowchart LR
 <div class="section level2">
 <h2 id="ruta-de-aprendizaje">Ruta de aprendizaje<a class="anchor" aria-label="anchor" href="#ruta-de-aprendizaje"></a>
 </h2>
-<p>Las lecciones están pensadas para seguirse en orden, pero cada una
-puede leerse por separado.</p>
+<p>Las lecciones están pensadas para seguirse en orden. Cada una se
+puede <strong>ejecutar</strong> por separado, porque el paquete incluye
+los resultados de las anteriores (<em>checkpoints</em>), pero conforme
+avanzan se apoyan cada vez más en los datos y las ideas de las lecciones
+previas. Si es tu primer análisis de RNA-seq, te recomendamos seguirlas
+en orden.</p>
 <table class="table">
 <colgroup>
 <col width="23%">

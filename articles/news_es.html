@@ -43,6 +43,12 @@
   main .callout-pending { border: 1px solid #E05252; border-left-width: 5px; border-radius: .25rem; padding: .75rem 1rem; margin: 1rem 0; background: #FDECEC; color: #14164D; }
   main .callout-pending > :last-child { margin-bottom: 0; }
   main .callout-pending strong:first-child { color: #B42318; }
+  /* Con letra grande en el navegador (p. ej., 20 px) y ventanas de 1400 px o más, el
+     texto ocupaba el 75% de la fila y la barra lateral (con su margen de 5rem) ya no
+     cabía al lado, así que se iba al final de la página. Se deja espacio para el margen. */
+  @media (min-width: 1400px) {
+    .row > main { max-width: min(50rem, calc(75% - 5rem)); }
+  }
 </style>
 <!-- Google Analytics: cuenta visitas a la web del paquete --><script async src="https://www.googletagmanager.com/gtag/js?id=G-Y3VVJGRE4T"></script><script>
   window.dataLayer = window.dataLayer || [];
@@ -278,9 +284,39 @@ ofrece instalar los que falten en sesiones interactivas.</li>
 </ul>
 </div>
 <div class="section level3">
+<h3 id="lecciones">Lecciones<a class="anchor" aria-label="anchor" href="#lecciones"></a>
+</h3>
+<ul>
+<li>La página de inicio y las guías de “Primeros pasos” explican por qué
+los datos se llaman <code>filtered_txi</code> (se quitaron los genes
+repetidos; no está filtrado por expresión) y
+<code>metadata_cleaned</code>, y que cada lección se puede ejecutar por
+separado, aunque se apoya en las anteriores (<span class="citation">@mariameraz</span>).</li>
+<li>La lección 1 describe cada columna de <code>volunteer_info</code>,
+muestra cómo distinguir los dos significados de <code>NA</code> en
+<code>GCC_dose_mg</code> (sin glucocorticoides o sin dosis registrada),
+calcula el porcentaje de cada tratamiento sobre las pacientes con el
+dato registrado y por qué se compara la edad de los grupos (<span class="citation">@mariameraz</span>).</li>
+<li>La lección 2 explica que Salmon cuantifica transcritos y
+<code>tximport</code> los suma en cuentas por gen, remite al artículo
+para los detalles del preprocesamiento, compara el PCA con todos los
+genes y con los 500 más variables, y obtiene <code>dds</code> y
+<code>zscore_mat</code> con <code><a href="../reference/download_data.html">download_data()</a></code> (<span class="citation">@mariameraz</span>).</li>
+<li>La lección 3 advierte que los genes poco expresados pasan el filtro
+de <code><a href="../reference/get_heatmap_mat.html">get_heatmap_mat()</a></code> y muestra cómo quitarlos antes de
+calcular la matriz (<span class="citation">@mariameraz</span>).</li>
+<li>La lección 7 explica por qué ajusta un <code>dds</code> nuevo en
+lugar de reutilizar el de la lección 2 (<span class="citation">@mariameraz</span>).</li>
+<li>Las secciones “Errores comunes de principiante” ahora se llaman
+“Errores comunes” (<span class="citation">@mariameraz</span>).</li>
+</ul>
+</div>
+<div class="section level3">
 <h3 id="sitio-web">Sitio web<a class="anchor" aria-label="anchor" href="#sitio-web"></a>
 </h3>
 <ul>
+<li>En pantallas anchas (1400 px o más) con letra grande en el
+navegador, la barra lateral ya no se va al final de la página (<span class="citation">@mariameraz</span>).</li>
 <li>
 <code><a href="../reference/GeneExprLupusMx-package.html">?GeneExprLupusMx</a></code> ahora abre la página de ayuda del
 paquete, con su descripción y enlaces.</li>
@@ -331,7 +367,7 @@ omite cuando no hay conexión. El paquete ahora sugiere testthat &gt;=
 </h2>
 <p>Primera versión pública de GeneExprLupusMx, archivada en Zenodo.</p>
 <div class="section level3">
-<h3 id="lecciones">Lecciones<a class="anchor" aria-label="anchor" href="#lecciones"></a>
+<h3 id="lecciones-1">Lecciones<a class="anchor" aria-label="anchor" href="#lecciones-1"></a>
 </h3>
 <ul>
 <li>Ruta de aprendizaje con siete lecciones que reproducen las figuras

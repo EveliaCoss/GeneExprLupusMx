@@ -43,6 +43,12 @@
   main .callout-pending { border: 1px solid #E05252; border-left-width: 5px; border-radius: .25rem; padding: .75rem 1rem; margin: 1rem 0; background: #FDECEC; color: #14164D; }
   main .callout-pending > :last-child { margin-bottom: 0; }
   main .callout-pending strong:first-child { color: #B42318; }
+  /* Con letra grande en el navegador (p. ej., 20 px) y ventanas de 1400 px o más, el
+     texto ocupaba el 75% de la fila y la barra lateral (con su margen de 5rem) ya no
+     cabía al lado, así que se iba al final de la página. Se deja espacio para el margen. */
+  @media (min-width: 1400px) {
+    .row > main { max-width: min(50rem, calc(75% - 5rem)); }
+  }
 </style>
 <!-- Google Analytics: cuenta visitas a la web del paquete --><script async src="https://www.googletagmanager.com/gtag/js?id=G-Y3VVJGRE4T"></script><script>
   window.dataLayer = window.dataLayer || [];
@@ -1290,13 +1296,15 @@ assume a linear relationship or normal data.</p>
 <p>First we join the ISG z-scores with the SLEDAI of each patient
 sample. Each patient contributes three samples (monocyte, moDC and
 tolDC); the patient identifier is the part of <code>sample_ID</code>
-before the underscore:</p>
+before the underscore. We use only the patients with a recorded SLEDAI
+score:</p>
 <div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sle_info</span> <span class="op">&lt;-</span> <span class="va">metadata_cleaned</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">Group</span> <span class="op">==</span> <span class="st">"SLE"</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>sample_ID <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">sample_ID</span><span class="op">)</span>,</span>
 <span>         patient   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">"_.*"</span>, <span class="st">""</span>, <span class="va">sample_ID</span><span class="op">)</span>,                <span class="co"># QR011_0 → QR011</span></span>
 <span>         SLEDAI    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">as.character</a></span><span class="op">(</span><span class="va">Sledai_score</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">SLEDAI</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span> <span class="co"># only patients with a recorded score</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">sample_ID</span>, <span class="va">patient</span>, <span class="va">Cell_type</span>, <span class="va">SLEDAI</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">isg_long</span> <span class="op">&lt;-</span> <span class="va">zscore_mat</span><span class="op">[</span><span class="va">isg_deg</span>, <span class="op">]</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
@@ -1349,202 +1357,202 @@ z-score of the patient’s three cell types before correlating:</p>
 <tbody>
 <tr class="odd">
 <td align="left">OAS2</td>
-<td align="right">0.312</td>
-<td align="right">0.148</td>
-<td align="right">0.903</td>
+<td align="right">0.293</td>
+<td align="right">0.186</td>
+<td align="right">0.902</td>
 </tr>
 <tr class="even">
 <td align="left">MX1</td>
-<td align="right">0.268</td>
-<td align="right">0.216</td>
-<td align="right">0.903</td>
+<td align="right">0.260</td>
+<td align="right">0.243</td>
+<td align="right">0.902</td>
 </tr>
 <tr class="odd">
 <td align="left">IFIT3</td>
-<td align="right">0.254</td>
-<td align="right">0.242</td>
-<td align="right">0.903</td>
+<td align="right">0.246</td>
+<td align="right">0.270</td>
+<td align="right">0.902</td>
 </tr>
 <tr class="even">
 <td align="left">RSAD2</td>
-<td align="right">0.244</td>
-<td align="right">0.262</td>
-<td align="right">0.903</td>
-</tr>
-<tr class="odd">
-<td align="left">CMPK2</td>
-<td align="right">0.241</td>
-<td align="right">0.267</td>
-<td align="right">0.903</td>
-</tr>
-<tr class="even">
-<td align="left">HERC6</td>
-<td align="right">0.237</td>
-<td align="right">0.275</td>
-<td align="right">0.903</td>
+<td align="right">0.234</td>
+<td align="right">0.294</td>
+<td align="right">0.902</td>
 </tr>
 <tr class="odd">
 <td align="left">DDX60</td>
+<td align="right">0.232</td>
+<td align="right">0.298</td>
+<td align="right">0.902</td>
+</tr>
+<tr class="even">
+<td align="left">CMPK2</td>
 <td align="right">0.231</td>
-<td align="right">0.289</td>
-<td align="right">0.903</td>
+<td align="right">0.302</td>
+<td align="right">0.902</td>
+</tr>
+<tr class="odd">
+<td align="left">HERC6</td>
+<td align="right">0.220</td>
+<td align="right">0.326</td>
+<td align="right">0.902</td>
 </tr>
 <tr class="even">
 <td align="left">PARP9</td>
-<td align="right">0.231</td>
-<td align="right">0.289</td>
-<td align="right">0.903</td>
+<td align="right">0.214</td>
+<td align="right">0.339</td>
+<td align="right">0.902</td>
 </tr>
 <tr class="odd">
 <td align="left">IFI6</td>
-<td align="right">0.214</td>
-<td align="right">0.327</td>
-<td align="right">0.903</td>
+<td align="right">0.194</td>
+<td align="right">0.388</td>
+<td align="right">0.902</td>
 </tr>
 <tr class="even">
 <td align="left">OASL</td>
-<td align="right">0.201</td>
-<td align="right">0.358</td>
-<td align="right">0.903</td>
+<td align="right">0.193</td>
+<td align="right">0.390</td>
+<td align="right">0.902</td>
 </tr>
 <tr class="odd">
 <td align="left">IL2RB</td>
-<td align="right">-0.200</td>
-<td align="right">0.360</td>
-<td align="right">0.903</td>
+<td align="right">-0.181</td>
+<td align="right">0.420</td>
+<td align="right">0.902</td>
 </tr>
 <tr class="even">
 <td align="left">LGALS3BP</td>
-<td align="right">0.179</td>
-<td align="right">0.414</td>
-<td align="right">0.903</td>
+<td align="right">0.167</td>
+<td align="right">0.457</td>
+<td align="right">0.902</td>
+</tr>
+<tr class="odd">
+<td align="left">XAF1</td>
+<td align="right">0.155</td>
+<td align="right">0.490</td>
+<td align="right">0.902</td>
+</tr>
+<tr class="even">
+<td align="left">USP18</td>
+<td align="right">0.146</td>
+<td align="right">0.516</td>
+<td align="right">0.902</td>
 </tr>
 <tr class="odd">
 <td align="left">EIF2AK2</td>
-<td align="right">0.164</td>
-<td align="right">0.454</td>
-<td align="right">0.903</td>
-</tr>
-<tr class="even">
-<td align="left">XAF1</td>
-<td align="right">0.163</td>
-<td align="right">0.458</td>
-<td align="right">0.903</td>
-</tr>
-<tr class="odd">
-<td align="left">USP18</td>
-<td align="right">0.152</td>
-<td align="right">0.490</td>
-<td align="right">0.903</td>
+<td align="right">0.138</td>
+<td align="right">0.540</td>
+<td align="right">0.902</td>
 </tr>
 <tr class="even">
 <td align="left">OAS3</td>
-<td align="right">0.149</td>
-<td align="right">0.497</td>
-<td align="right">0.903</td>
+<td align="right">0.138</td>
+<td align="right">0.541</td>
+<td align="right">0.902</td>
 </tr>
 <tr class="odd">
-<td align="left">LY6E</td>
-<td align="right">0.147</td>
-<td align="right">0.504</td>
-<td align="right">0.903</td>
+<td align="left">IFI44</td>
+<td align="right">0.122</td>
+<td align="right">0.590</td>
+<td align="right">0.902</td>
 </tr>
 <tr class="even">
-<td align="left">IFI44</td>
-<td align="right">0.136</td>
-<td align="right">0.537</td>
-<td align="right">0.903</td>
+<td align="left">LY6E</td>
+<td align="right">0.121</td>
+<td align="right">0.592</td>
+<td align="right">0.902</td>
 </tr>
 <tr class="odd">
 <td align="left">IFI27</td>
-<td align="right">0.127</td>
-<td align="right">0.564</td>
-<td align="right">0.903</td>
+<td align="right">0.112</td>
+<td align="right">0.618</td>
+<td align="right">0.902</td>
 </tr>
 <tr class="even">
 <td align="left">GMPR</td>
-<td align="right">0.112</td>
-<td align="right">0.612</td>
-<td align="right">0.903</td>
+<td align="right">0.102</td>
+<td align="right">0.653</td>
+<td align="right">0.902</td>
+</tr>
+<tr class="odd">
+<td align="left">ISG15</td>
+<td align="right">-0.096</td>
+<td align="right">0.669</td>
+<td align="right">0.902</td>
+</tr>
+<tr class="even">
+<td align="left">IFI44L</td>
+<td align="right">0.075</td>
+<td align="right">0.741</td>
+<td align="right">0.902</td>
 </tr>
 <tr class="odd">
 <td align="left">EPSTI1</td>
-<td align="right">0.095</td>
-<td align="right">0.665</td>
-<td align="right">0.903</td>
-</tr>
-<tr class="even">
-<td align="left">MX2</td>
-<td align="right">0.088</td>
-<td align="right">0.690</td>
-<td align="right">0.903</td>
-</tr>
-<tr class="odd">
-<td align="left">IFIT1</td>
-<td align="right">0.087</td>
-<td align="right">0.692</td>
-<td align="right">0.903</td>
-</tr>
-<tr class="even">
-<td align="left">AUTS2</td>
-<td align="right">-0.081</td>
-<td align="right">0.714</td>
-<td align="right">0.903</td>
-</tr>
-<tr class="odd">
-<td align="left">IFI44L</td>
-<td align="right">0.074</td>
-<td align="right">0.736</td>
-<td align="right">0.903</td>
+<td align="right">0.073</td>
+<td align="right">0.748</td>
+<td align="right">0.902</td>
 </tr>
 <tr class="even">
 <td align="left">PARP14</td>
 <td align="right">0.070</td>
-<td align="right">0.751</td>
-<td align="right">0.903</td>
+<td align="right">0.756</td>
+<td align="right">0.902</td>
 </tr>
 <tr class="odd">
-<td align="left">ISG15</td>
+<td align="left">HELZ2</td>
 <td align="right">-0.067</td>
-<td align="right">0.762</td>
-<td align="right">0.903</td>
+<td align="right">0.768</td>
+<td align="right">0.902</td>
 </tr>
 <tr class="even">
-<td align="left">OAS1</td>
-<td align="right">0.052</td>
-<td align="right">0.812</td>
-<td align="right">0.928</td>
+<td align="left">MX2</td>
+<td align="right">0.067</td>
+<td align="right">0.768</td>
+<td align="right">0.902</td>
+</tr>
+<tr class="odd">
+<td align="left">IFIT1</td>
+<td align="right">0.062</td>
+<td align="right">0.785</td>
+<td align="right">0.902</td>
+</tr>
+<tr class="even">
+<td align="left">AUTS2</td>
+<td align="right">-0.061</td>
+<td align="right">0.789</td>
+<td align="right">0.902</td>
 </tr>
 <tr class="odd">
 <td align="left">IFITM3</td>
-<td align="right">-0.030</td>
-<td align="right">0.890</td>
-<td align="right">0.958</td>
-</tr>
-<tr class="even">
-<td align="left">HELZ2</td>
-<td align="right">-0.022</td>
-<td align="right">0.921</td>
-<td align="right">0.958</td>
-</tr>
-<tr class="odd">
-<td align="left">SERPING1</td>
-<td align="right">0.020</td>
-<td align="right">0.928</td>
-<td align="right">0.958</td>
+<td align="right">-0.049</td>
+<td align="right">0.830</td>
+<td align="right">0.916</td>
 </tr>
 <tr class="even">
 <td align="left">HERC5</td>
-<td align="right">-0.003</td>
-<td align="right">0.987</td>
-<td align="right">0.987</td>
+<td align="right">-0.039</td>
+<td align="right">0.864</td>
+<td align="right">0.921</td>
+</tr>
+<tr class="odd">
+<td align="left">OAS1</td>
+<td align="right">0.010</td>
+<td align="right">0.964</td>
+<td align="right">0.982</td>
+</tr>
+<tr class="even">
+<td align="left">SERPING1</td>
+<td align="right">-0.005</td>
+<td align="right">0.982</td>
+<td align="right">0.982</td>
 </tr>
 </tbody>
 </table>
 <div class="caption-justify">
 <p><strong>Supplementary Table (a).</strong> Spearman correlation
 between the normalized expression (z-score) of the 32 differentially
-expressed ISGs and disease activity (SLEDAI) in 23 SLE patients, without
+expressed ISGs and disease activity (SLEDAI) in 22 SLE patients, without
 separating by cell type (mean z-score of each patient’s monocytes, moDCs
 and tolDCs). The number of genes with p &lt; 0.05 is 0, and none is
 significant after correction for multiple testing (minimum FDR = 0.90).
@@ -1556,7 +1564,7 @@ Disease Activity Index.</p>
 <div class="section level3">
 <h3 id="by-cell-type">9.2 By cell type<a class="anchor" aria-label="anchor" href="#by-cell-type"></a>
 </h3>
-<p>Now we repeat the test within each cell type (23 samples per type)
+<p>Now we repeat the test within each cell type (22 samples per type)
 and correct by FDR within each one:</p>
 <div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cor_celltype</span> <span class="op">&lt;-</span> <span class="va">isg_long</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
@@ -1601,387 +1609,387 @@ and correct by FDR within each one:</p>
 <tbody>
 <tr class="odd">
 <td align="left">AUTS2</td>
-<td align="right">0.010</td>
-<td align="right">0.962</td>
-<td align="right">0.962</td>
-<td align="right">-0.276</td>
-<td align="right">0.203</td>
-<td align="right">0.726</td>
-<td align="right">-0.149</td>
-<td align="right">0.498</td>
-<td align="right">0.948</td>
+<td align="right">0.051</td>
+<td align="right">0.820</td>
+<td align="right">0.820</td>
+<td align="right">-0.265</td>
+<td align="right">0.233</td>
+<td align="right">0.789</td>
+<td align="right">-0.143</td>
+<td align="right">0.525</td>
+<td align="right">0.958</td>
 </tr>
 <tr class="even">
 <td align="left">CMPK2</td>
-<td align="right">0.191</td>
-<td align="right">0.382</td>
-<td align="right">0.582</td>
-<td align="right">0.141</td>
-<td align="right">0.522</td>
-<td align="right">0.726</td>
-<td align="right">0.258</td>
-<td align="right">0.234</td>
-<td align="right">0.948</td>
+<td align="right">0.163</td>
+<td align="right">0.469</td>
+<td align="right">0.666</td>
+<td align="right">0.137</td>
+<td align="right">0.543</td>
+<td align="right">0.789</td>
+<td align="right">0.263</td>
+<td align="right">0.238</td>
+<td align="right">0.886</td>
 </tr>
 <tr class="odd">
 <td align="left">DDX60</td>
-<td align="right">0.165</td>
-<td align="right">0.453</td>
-<td align="right">0.582</td>
-<td align="right">0.175</td>
-<td align="right">0.424</td>
-<td align="right">0.726</td>
-<td align="right">0.174</td>
-<td align="right">0.428</td>
-<td align="right">0.948</td>
+<td align="right">0.151</td>
+<td align="right">0.503</td>
+<td align="right">0.666</td>
+<td align="right">0.183</td>
+<td align="right">0.414</td>
+<td align="right">0.789</td>
+<td align="right">0.184</td>
+<td align="right">0.411</td>
+<td align="right">0.886</td>
 </tr>
 <tr class="even">
 <td align="left">EIF2AK2</td>
-<td align="right">0.167</td>
-<td align="right">0.447</td>
-<td align="right">0.582</td>
-<td align="right">0.256</td>
-<td align="right">0.239</td>
-<td align="right">0.726</td>
-<td align="right">0.054</td>
-<td align="right">0.805</td>
-<td align="right">0.968</td>
+<td align="right">0.159</td>
+<td align="right">0.479</td>
+<td align="right">0.666</td>
+<td align="right">0.237</td>
+<td align="right">0.288</td>
+<td align="right">0.789</td>
+<td align="right">0.026</td>
+<td align="right">0.910</td>
+<td align="right">0.994</td>
 </tr>
 <tr class="odd">
 <td align="left">EPSTI1</td>
-<td align="right">0.168</td>
-<td align="right">0.445</td>
-<td align="right">0.582</td>
-<td align="right">0.113</td>
-<td align="right">0.608</td>
-<td align="right">0.775</td>
-<td align="right">0.029</td>
-<td align="right">0.894</td>
-<td align="right">0.968</td>
+<td align="right">0.154</td>
+<td align="right">0.493</td>
+<td align="right">0.666</td>
+<td align="right">0.098</td>
+<td align="right">0.664</td>
+<td align="right">0.817</td>
+<td align="right">0.002</td>
+<td align="right">0.994</td>
+<td align="right">0.994</td>
 </tr>
 <tr class="even">
 <td align="left">GMPR</td>
-<td align="right">0.280</td>
-<td align="right">0.196</td>
-<td align="right">0.582</td>
-<td align="right">-0.262</td>
-<td align="right">0.227</td>
-<td align="right">0.726</td>
-<td align="right">0.175</td>
+<td align="right">0.278</td>
+<td align="right">0.210</td>
+<td align="right">0.666</td>
+<td align="right">-0.257</td>
+<td align="right">0.248</td>
+<td align="right">0.789</td>
+<td align="right">0.179</td>
 <td align="right">0.426</td>
-<td align="right">0.948</td>
+<td align="right">0.886</td>
 </tr>
 <tr class="odd">
 <td align="left">HELZ2</td>
-<td align="right">0.162</td>
-<td align="right">0.460</td>
-<td align="right">0.582</td>
-<td align="right">-0.238</td>
-<td align="right">0.273</td>
-<td align="right">0.726</td>
-<td align="right">-0.127</td>
-<td align="right">0.563</td>
-<td align="right">0.948</td>
+<td align="right">0.163</td>
+<td align="right">0.469</td>
+<td align="right">0.666</td>
+<td align="right">-0.248</td>
+<td align="right">0.266</td>
+<td align="right">0.789</td>
+<td align="right">-0.181</td>
+<td align="right">0.420</td>
+<td align="right">0.886</td>
 </tr>
 <tr class="even">
 <td align="left">HERC5</td>
-<td align="right">0.155</td>
-<td align="right">0.480</td>
-<td align="right">0.582</td>
-<td align="right">0.077</td>
-<td align="right">0.726</td>
-<td align="right">0.860</td>
-<td align="right">-0.229</td>
-<td align="right">0.292</td>
-<td align="right">0.948</td>
+<td align="right">0.150</td>
+<td align="right">0.506</td>
+<td align="right">0.666</td>
+<td align="right">0.046</td>
+<td align="right">0.840</td>
+<td align="right">0.949</td>
+<td align="right">-0.260</td>
+<td align="right">0.243</td>
+<td align="right">0.886</td>
 </tr>
 <tr class="odd">
 <td align="left">HERC6</td>
-<td align="right">0.185</td>
-<td align="right">0.399</td>
-<td align="right">0.582</td>
-<td align="right">0.415</td>
-<td align="right">0.049</td>
-<td align="right">0.726</td>
-<td align="right">0.139</td>
-<td align="right">0.528</td>
-<td align="right">0.948</td>
+<td align="right">0.178</td>
+<td align="right">0.428</td>
+<td align="right">0.666</td>
+<td align="right">0.406</td>
+<td align="right">0.061</td>
+<td align="right">0.789</td>
+<td align="right">0.106</td>
+<td align="right">0.640</td>
+<td align="right">0.975</td>
 </tr>
 <tr class="even">
 <td align="left">IFI27</td>
-<td align="right">0.204</td>
-<td align="right">0.352</td>
-<td align="right">0.582</td>
-<td align="right">0.213</td>
-<td align="right">0.328</td>
-<td align="right">0.726</td>
-<td align="right">0.021</td>
-<td align="right">0.923</td>
-<td align="right">0.968</td>
+<td align="right">0.199</td>
+<td align="right">0.374</td>
+<td align="right">0.666</td>
+<td align="right">0.202</td>
+<td align="right">0.368</td>
+<td align="right">0.789</td>
+<td align="right">0.002</td>
+<td align="right">0.994</td>
+<td align="right">0.994</td>
 </tr>
 <tr class="odd">
 <td align="left">IFI44</td>
-<td align="right">0.173</td>
-<td align="right">0.430</td>
-<td align="right">0.582</td>
-<td align="right">0.161</td>
-<td align="right">0.464</td>
-<td align="right">0.726</td>
-<td align="right">0.099</td>
-<td align="right">0.652</td>
-<td align="right">0.968</td>
+<td align="right">0.167</td>
+<td align="right">0.457</td>
+<td align="right">0.666</td>
+<td align="right">0.151</td>
+<td align="right">0.503</td>
+<td align="right">0.789</td>
+<td align="right">0.083</td>
+<td align="right">0.714</td>
+<td align="right">0.994</td>
 </tr>
 <tr class="even">
 <td align="left">IFI44L</td>
-<td align="right">0.151</td>
-<td align="right">0.491</td>
-<td align="right">0.582</td>
-<td align="right">0.109</td>
-<td align="right">0.620</td>
-<td align="right">0.775</td>
-<td align="right">-0.009</td>
-<td align="right">0.968</td>
-<td align="right">0.968</td>
+<td align="right">0.131</td>
+<td align="right">0.562</td>
+<td align="right">0.666</td>
+<td align="right">0.104</td>
+<td align="right">0.645</td>
+<td align="right">0.817</td>
+<td align="right">-0.026</td>
+<td align="right">0.910</td>
+<td align="right">0.994</td>
 </tr>
 <tr class="odd">
 <td align="left">IFI6</td>
-<td align="right">0.262</td>
-<td align="right">0.227</td>
-<td align="right">0.582</td>
-<td align="right">0.213</td>
-<td align="right">0.330</td>
-<td align="right">0.726</td>
-<td align="right">0.246</td>
-<td align="right">0.257</td>
-<td align="right">0.948</td>
+<td align="right">0.249</td>
+<td align="right">0.264</td>
+<td align="right">0.666</td>
+<td align="right">0.194</td>
+<td align="right">0.388</td>
+<td align="right">0.789</td>
+<td align="right">0.239</td>
+<td align="right">0.285</td>
+<td align="right">0.886</td>
 </tr>
 <tr class="even">
 <td align="left">IFIT1</td>
-<td align="right">0.154</td>
-<td align="right">0.482</td>
-<td align="right">0.582</td>
-<td align="right">0.036</td>
-<td align="right">0.871</td>
-<td align="right">0.912</td>
-<td align="right">-0.011</td>
-<td align="right">0.959</td>
-<td align="right">0.968</td>
+<td align="right">0.132</td>
+<td align="right">0.558</td>
+<td align="right">0.666</td>
+<td align="right">0.014</td>
+<td align="right">0.952</td>
+<td align="right">0.952</td>
+<td align="right">-0.020</td>
+<td align="right">0.930</td>
+<td align="right">0.994</td>
 </tr>
 <tr class="odd">
 <td align="left">IFIT3</td>
-<td align="right">0.174</td>
-<td align="right">0.428</td>
-<td align="right">0.582</td>
-<td align="right">0.385</td>
-<td align="right">0.070</td>
-<td align="right">0.726</td>
-<td align="right">0.091</td>
-<td align="right">0.679</td>
-<td align="right">0.968</td>
+<td align="right">0.155</td>
+<td align="right">0.490</td>
+<td align="right">0.666</td>
+<td align="right">0.368</td>
+<td align="right">0.092</td>
+<td align="right">0.789</td>
+<td align="right">0.119</td>
+<td align="right">0.599</td>
+<td align="right">0.958</td>
 </tr>
 <tr class="even">
 <td align="left">IFITM3</td>
-<td align="right">0.248</td>
-<td align="right">0.254</td>
-<td align="right">0.582</td>
-<td align="right">-0.219</td>
-<td align="right">0.316</td>
-<td align="right">0.726</td>
-<td align="right">-0.245</td>
-<td align="right">0.260</td>
-<td align="right">0.948</td>
+<td align="right">0.242</td>
+<td align="right">0.279</td>
+<td align="right">0.666</td>
+<td align="right">-0.222</td>
+<td align="right">0.320</td>
+<td align="right">0.789</td>
+<td align="right">-0.272</td>
+<td align="right">0.220</td>
+<td align="right">0.886</td>
 </tr>
 <tr class="odd">
 <td align="left">IL2RB</td>
-<td align="right">-0.169</td>
-<td align="right">0.440</td>
-<td align="right">0.582</td>
-<td align="right">-0.067</td>
-<td align="right">0.760</td>
-<td align="right">0.869</td>
-<td align="right">-0.132</td>
-<td align="right">0.548</td>
-<td align="right">0.948</td>
+<td align="right">-0.139</td>
+<td align="right">0.536</td>
+<td align="right">0.666</td>
+<td align="right">-0.039</td>
+<td align="right">0.862</td>
+<td align="right">0.949</td>
+<td align="right">-0.127</td>
+<td align="right">0.574</td>
+<td align="right">0.958</td>
 </tr>
 <tr class="even">
 <td align="left">ISG15</td>
-<td align="right">0.116</td>
-<td align="right">0.597</td>
-<td align="right">0.628</td>
-<td align="right">-0.266</td>
-<td align="right">0.219</td>
-<td align="right">0.726</td>
-<td align="right">-0.173</td>
-<td align="right">0.430</td>
-<td align="right">0.948</td>
+<td align="right">0.089</td>
+<td align="right">0.695</td>
+<td align="right">0.720</td>
+<td align="right">-0.291</td>
+<td align="right">0.189</td>
+<td align="right">0.789</td>
+<td align="right">-0.213</td>
+<td align="right">0.341</td>
+<td align="right">0.886</td>
 </tr>
 <tr class="odd">
 <td align="left">LGALS3BP</td>
-<td align="right">0.212</td>
-<td align="right">0.333</td>
-<td align="right">0.582</td>
-<td align="right">0.180</td>
-<td align="right">0.412</td>
-<td align="right">0.726</td>
-<td align="right">0.016</td>
-<td align="right">0.941</td>
-<td align="right">0.968</td>
+<td align="right">0.200</td>
+<td align="right">0.371</td>
+<td align="right">0.666</td>
+<td align="right">0.163</td>
+<td align="right">0.469</td>
+<td align="right">0.789</td>
+<td align="right">-0.020</td>
+<td align="right">0.930</td>
+<td align="right">0.994</td>
 </tr>
 <tr class="even">
 <td align="left">LY6E</td>
-<td align="right">0.251</td>
-<td align="right">0.247</td>
-<td align="right">0.582</td>
-<td align="right">0.032</td>
-<td align="right">0.883</td>
-<td align="right">0.912</td>
-<td align="right">0.226</td>
-<td align="right">0.301</td>
-<td align="right">0.948</td>
+<td align="right">0.236</td>
+<td align="right">0.291</td>
+<td align="right">0.666</td>
+<td align="right">0.018</td>
+<td align="right">0.936</td>
+<td align="right">0.952</td>
+<td align="right">0.211</td>
+<td align="right">0.345</td>
+<td align="right">0.886</td>
 </tr>
 <tr class="odd">
 <td align="left">MX1</td>
-<td align="right">0.184</td>
-<td align="right">0.402</td>
-<td align="right">0.582</td>
-<td align="right">0.243</td>
-<td align="right">0.263</td>
-<td align="right">0.726</td>
-<td align="right">0.290</td>
-<td align="right">0.180</td>
-<td align="right">0.948</td>
+<td align="right">0.163</td>
+<td align="right">0.468</td>
+<td align="right">0.666</td>
+<td align="right">0.234</td>
+<td align="right">0.294</td>
+<td align="right">0.789</td>
+<td align="right">0.281</td>
+<td align="right">0.204</td>
+<td align="right">0.886</td>
 </tr>
 <tr class="even">
 <td align="left">MX2</td>
-<td align="right">0.166</td>
-<td align="right">0.449</td>
-<td align="right">0.582</td>
-<td align="right">0.022</td>
-<td align="right">0.919</td>
-<td align="right">0.919</td>
-<td align="right">-0.068</td>
-<td align="right">0.757</td>
-<td align="right">0.968</td>
+<td align="right">0.158</td>
+<td align="right">0.484</td>
+<td align="right">0.666</td>
+<td align="right">0.031</td>
+<td align="right">0.890</td>
+<td align="right">0.949</td>
+<td align="right">-0.069</td>
+<td align="right">0.760</td>
+<td align="right">0.994</td>
 </tr>
 <tr class="odd">
 <td align="left">OAS1</td>
-<td align="right">0.196</td>
-<td align="right">0.371</td>
-<td align="right">0.582</td>
-<td align="right">0.052</td>
-<td align="right">0.812</td>
-<td align="right">0.896</td>
-<td align="right">-0.200</td>
-<td align="right">0.361</td>
-<td align="right">0.948</td>
+<td align="right">0.180</td>
+<td align="right">0.422</td>
+<td align="right">0.666</td>
+<td align="right">0.051</td>
+<td align="right">0.820</td>
+<td align="right">0.949</td>
+<td align="right">-0.219</td>
+<td align="right">0.327</td>
+<td align="right">0.886</td>
 </tr>
 <tr class="even">
 <td align="left">OAS2</td>
-<td align="right">0.244</td>
-<td align="right">0.261</td>
-<td align="right">0.582</td>
+<td align="right">0.223</td>
+<td align="right">0.319</td>
+<td align="right">0.666</td>
 <td align="right">0.374</td>
-<td align="right">0.079</td>
-<td align="right">0.726</td>
-<td align="right">0.238</td>
-<td align="right">0.274</td>
-<td align="right">0.948</td>
+<td align="right">0.086</td>
+<td align="right">0.789</td>
+<td align="right">0.218</td>
+<td align="right">0.329</td>
+<td align="right">0.886</td>
 </tr>
 <tr class="odd">
 <td align="left">OAS3</td>
-<td align="right">0.174</td>
-<td align="right">0.427</td>
-<td align="right">0.582</td>
-<td align="right">0.142</td>
-<td align="right">0.519</td>
-<td align="right">0.726</td>
-<td align="right">-0.165</td>
-<td align="right">0.451</td>
-<td align="right">0.948</td>
+<td align="right">0.146</td>
+<td align="right">0.518</td>
+<td align="right">0.666</td>
+<td align="right">0.150</td>
+<td align="right">0.506</td>
+<td align="right">0.789</td>
+<td align="right">-0.180</td>
+<td align="right">0.423</td>
+<td align="right">0.886</td>
 </tr>
 <tr class="even">
 <td align="left">OASL</td>
-<td align="right">0.113</td>
-<td align="right">0.608</td>
-<td align="right">0.628</td>
-<td align="right">0.178</td>
-<td align="right">0.418</td>
-<td align="right">0.726</td>
-<td align="right">0.032</td>
-<td align="right">0.885</td>
-<td align="right">0.968</td>
+<td align="right">0.088</td>
+<td align="right">0.697</td>
+<td align="right">0.720</td>
+<td align="right">0.148</td>
+<td align="right">0.510</td>
+<td align="right">0.789</td>
+<td align="right">0.045</td>
+<td align="right">0.844</td>
+<td align="right">0.994</td>
 </tr>
 <tr class="odd">
 <td align="left">PARP14</td>
-<td align="right">0.136</td>
-<td align="right">0.537</td>
-<td align="right">0.614</td>
-<td align="right">0.175</td>
-<td align="right">0.424</td>
-<td align="right">0.726</td>
-<td align="right">-0.009</td>
-<td align="right">0.966</td>
-<td align="right">0.968</td>
+<td align="right">0.116</td>
+<td align="right">0.606</td>
+<td align="right">0.674</td>
+<td align="right">0.176</td>
+<td align="right">0.432</td>
+<td align="right">0.789</td>
+<td align="right">0.015</td>
+<td align="right">0.946</td>
+<td align="right">0.994</td>
 </tr>
 <tr class="even">
 <td align="left">PARP9</td>
-<td align="right">0.206</td>
-<td align="right">0.347</td>
-<td align="right">0.582</td>
-<td align="right">0.141</td>
-<td align="right">0.522</td>
-<td align="right">0.726</td>
-<td align="right">-0.110</td>
-<td align="right">0.618</td>
-<td align="right">0.968</td>
+<td align="right">0.192</td>
+<td align="right">0.392</td>
+<td align="right">0.666</td>
+<td align="right">0.129</td>
+<td align="right">0.567</td>
+<td align="right">0.789</td>
+<td align="right">-0.123</td>
+<td align="right">0.586</td>
+<td align="right">0.958</td>
 </tr>
 <tr class="odd">
 <td align="left">RSAD2</td>
-<td align="right">0.207</td>
-<td align="right">0.343</td>
-<td align="right">0.582</td>
-<td align="right">0.171</td>
-<td align="right">0.436</td>
-<td align="right">0.726</td>
-<td align="right">0.197</td>
-<td align="right">0.367</td>
-<td align="right">0.948</td>
+<td align="right">0.191</td>
+<td align="right">0.395</td>
+<td align="right">0.666</td>
+<td align="right">0.135</td>
+<td align="right">0.550</td>
+<td align="right">0.789</td>
+<td align="right">0.172</td>
+<td align="right">0.443</td>
+<td align="right">0.886</td>
 </tr>
 <tr class="even">
 <td align="left">SERPING1</td>
-<td align="right">0.239</td>
-<td align="right">0.272</td>
-<td align="right">0.582</td>
-<td align="right">-0.106</td>
-<td align="right">0.629</td>
-<td align="right">0.775</td>
-<td align="right">-0.341</td>
-<td align="right">0.111</td>
-<td align="right">0.948</td>
+<td align="right">0.216</td>
+<td align="right">0.333</td>
+<td align="right">0.666</td>
+<td align="right">-0.100</td>
+<td align="right">0.656</td>
+<td align="right">0.817</td>
+<td align="right">-0.360</td>
+<td align="right">0.100</td>
+<td align="right">0.886</td>
 </tr>
 <tr class="odd">
 <td align="left">USP18</td>
-<td align="right">0.169</td>
-<td align="right">0.440</td>
-<td align="right">0.582</td>
-<td align="right">0.242</td>
-<td align="right">0.266</td>
-<td align="right">0.726</td>
-<td align="right">0.086</td>
-<td align="right">0.697</td>
-<td align="right">0.968</td>
+<td align="right">0.158</td>
+<td align="right">0.484</td>
+<td align="right">0.666</td>
+<td align="right">0.230</td>
+<td align="right">0.303</td>
+<td align="right">0.789</td>
+<td align="right">0.081</td>
+<td align="right">0.722</td>
+<td align="right">0.994</td>
 </tr>
 <tr class="even">
 <td align="left">XAF1</td>
-<td align="right">0.128</td>
-<td align="right">0.561</td>
-<td align="right">0.619</td>
-<td align="right">-0.196</td>
-<td align="right">0.371</td>
-<td align="right">0.726</td>
-<td align="right">0.200</td>
-<td align="right">0.360</td>
-<td align="right">0.948</td>
+<td align="right">0.115</td>
+<td align="right">0.611</td>
+<td align="right">0.674</td>
+<td align="right">-0.227</td>
+<td align="right">0.310</td>
+<td align="right">0.789</td>
+<td align="right">0.233</td>
+<td align="right">0.297</td>
+<td align="right">0.886</td>
 </tr>
 </tbody>
 </table>
@@ -1989,9 +1997,9 @@ and correct by FDR within each one:</p>
 <p><strong>Supplementary Table (b).</strong> Spearman correlation
 between the normalized expression (z-score) of the 32 differentially
 expressed ISGs and disease activity (SLEDAI) in each cell type
-(monocytes, moDCs and tolDCs; 23 SLE patients per cell type). P-values
-were FDR-corrected within each cell type. 1 of the 96 tests has p &lt;
-0.05 and none is significant after correction (minimum FDR = 0.58). rho,
+(monocytes, moDCs and tolDCs; 22 SLE patients per cell type). P-values
+were FDR-corrected within each cell type. 0 of the 96 tests has p &lt;
+0.05 and none is significant after correction (minimum FDR = 0.67). rho,
 Spearman correlation coefficient; FDR, false discovery rate
 (Benjamini-Hochberg); ISG, interferon-stimulated genes; moDC,
 monocyte-derived dendritic cells; tolDC, tolerogenic dendritic cells;
@@ -2021,8 +2029,8 @@ without separating by cell type or within each cell type.</li>
 <li>
 <strong>We cannot conclude</strong> that ISGs are unrelated to lupus
 activity. A non-significant result is <strong>absence of evidence, not
-evidence of absence</strong>: with 23 patients, a correlation needs
-|rho| above ~0.41 to reach p &lt; 0.05, and even more after FDR
+evidence of absence</strong>: with 22 patients, a correlation needs
+|rho| above ~0.42 to reach p &lt; 0.05, and even more after FDR
 correction. Moderate correlations would go unnoticed.</li>
 <li>
 <strong>Nor can we treat as a finding</strong> a nominal association
@@ -2110,7 +2118,7 @@ cells.</li>
 </tbody>
 </table>
 <div class="section level3">
-<h3 id="common-beginner-mistakes">Common beginner mistakes<a class="anchor" aria-label="anchor" href="#common-beginner-mistakes"></a>
+<h3 id="common-mistakes">Common mistakes<a class="anchor" aria-label="anchor" href="#common-mistakes"></a>
 </h3>
 <ul>
 <li>

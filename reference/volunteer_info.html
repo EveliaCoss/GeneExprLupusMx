@@ -33,6 +33,12 @@ prefix of metadata_cleaned$sample_ID (e.g. &quot;QR011_0&quot; -&amp;gt; &quot;Q
   main .callout-pending { border: 1px solid #E05252; border-left-width: 5px; border-radius: .25rem; padding: .75rem 1rem; margin: 1rem 0; background: #FDECEC; color: #14164D; }
   main .callout-pending > :last-child { margin-bottom: 0; }
   main .callout-pending strong:first-child { color: #B42318; }
+  /* Con letra grande en el navegador (p. ej., 20 px) y ventanas de 1400 px o más, el
+     texto ocupaba el 75% de la fila y la barra lateral (con su margen de 5rem) ya no
+     cabía al lado, así que se iba al final de la página. Se deja espacio para el margen. */
+  @media (min-width: 1400px) {
+    .row > main { max-width: min(50rem, calc(75% - 5rem)); }
+  }
 </style><!-- Google Analytics: cuenta visitas a la web del paquete --><script async src="https://www.googletagmanager.com/gtag/js?id=G-Y3VVJGRE4T"></script><script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
@@ -158,10 +164,11 @@ prefix of <code>metadata_cleaned$sample_ID</code> (e.g. <code>"QR011_0"</code> -
 <dd><p>Glucocorticoid as recorded: <code>PDN</code> or <code>PDS</code>.</p></dd>
 
 <dt>GCC_dose_mg</dt>
-<dd><p>Glucocorticoid dose in mg (<code>NA</code> if not recorded).</p></dd>
+<dd><p>Glucocorticoid dose in mg (<code>NA</code> if she does not
+receive them).</p></dd>
 
 <dt>Treatment_AM</dt>
-<dd><p>Receives antimalarials.</p></dd>
+<dd><p>Receives antimalarials (<code>NA</code> if not recorded).</p></dd>
 
 <dt>Treatment_MMF</dt>
 <dd><p>Receives mycophenolate mofetil.</p></dd>
@@ -188,8 +195,9 @@ code deposited in Zenodo (<a href="https://doi.org/10.5281/zenodo.17742206" clas
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Treatment columns are <code>NA</code> for controls (not applicable).
-The cleaning script is in <code>data-raw/volunteer_info.R</code>.</p>
+    <p>Treatment columns are <code>NA</code> for controls (not applicable) and
+for treatments that were not recorded. The cleaning script is in
+<code>data-raw/volunteer_info.R</code>.</p>
     </div>
 
     <div class="section level2">
@@ -216,7 +224,7 @@ The cleaning script is in <code>data-raw/volunteer_info.R</code>.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3         TRUE          TRUE         FALSE         FALSE          2022-06-01</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4        FALSE         FALSE         FALSE         FALSE          2022-06-01</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5         TRUE         FALSE          TRUE         FALSE          2022-06-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6        FALSE         FALSE         FALSE         FALSE          2022-06-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6           NA            NA            NA            NA          2022-06-01</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">volunteer_info</span><span class="op">$</span><span class="va">Group</span>, <span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">volunteer_info</span><span class="op">$</span><span class="va">Time_of_recruitment</span>, <span class="st">"%Y-%m"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        2022-06 2022-07 2022-08 2022-09 2022-10 2022-12 2023-01 2023-02</span>

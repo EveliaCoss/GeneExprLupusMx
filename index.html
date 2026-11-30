@@ -47,6 +47,12 @@
   main .callout-pending { border: 1px solid #E05252; border-left-width: 5px; border-radius: .25rem; padding: .75rem 1rem; margin: 1rem 0; background: #FDECEC; color: #14164D; }
   main .callout-pending > :last-child { margin-bottom: 0; }
   main .callout-pending strong:first-child { color: #B42318; }
+  /* Con letra grande en el navegador (p. ej., 20 px) y ventanas de 1400 px o más, el
+     texto ocupaba el 75% de la fila y la barra lateral (con su margen de 5rem) ya no
+     cabía al lado, así que se iba al final de la página. Se deja espacio para el margen. */
+  @media (min-width: 1400px) {
+    .row > main { max-width: min(50rem, calc(75% - 5rem)); }
+  }
 </style>
 <!-- Google Analytics: cuenta visitas a la web del paquete --><script async src="https://www.googletagmanager.com/gtag/js?id=G-Y3VVJGRE4T"></script><script>
   window.dataLayer = window.dataLayer || [];
@@ -263,6 +269,7 @@
 <span><span class="co">#&gt;        moDC monocyte tolDC</span></span>
 <span><span class="co">#&gt;   Ctrl   10       10    10</span></span>
 <span><span class="co">#&gt;   SLE    23       23    23</span></span></code></pre></div>
+<p><code>filtered_txi</code> tiene las cuentas por gen (Salmon + <code>tximport</code>) sin genes repetidos; no está filtrado por expresión, eso se hace en la lección 2. <code>metadata_cleaned</code> tiene los metadatos de cada muestra, revisados y con formato uniforme. <strong>/</strong> <code>filtered_txi</code> holds the gene counts (Salmon + <code>tximport</code>) without repeated genes; it is not filtered by expression, which is done in lesson 2. <code>metadata_cleaned</code> holds the metadata of each sample, checked and with a uniform format.</p>
 <p>Los datos crudos de secuenciación (FASTQ) están en el <a href="https://ega-archive.org/" class="external-link">European Genome-phenome Archive (EGA)</a> con acceso controlado; los identificadores se encuentran en la Tabla suplementaria 2 del artículo. <strong>/</strong> The raw sequencing data (FASTQ) are deposited in the <a href="https://ega-archive.org/" class="external-link">European Genome-phenome Archive (EGA)</a> under controlled access; the identifiers are listed in Supplementary Table 2 of the article.</p>
 </div>
 <div class="section level2">

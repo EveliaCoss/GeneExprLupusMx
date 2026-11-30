@@ -43,6 +43,12 @@
   main .callout-pending { border: 1px solid #E05252; border-left-width: 5px; border-radius: .25rem; padding: .75rem 1rem; margin: 1rem 0; background: #FDECEC; color: #14164D; }
   main .callout-pending > :last-child { margin-bottom: 0; }
   main .callout-pending strong:first-child { color: #B42318; }
+  /* Con letra grande en el navegador (p. ej., 20 px) y ventanas de 1400 px o más, el
+     texto ocupaba el 75% de la fila y la barra lateral (con su margen de 5rem) ya no
+     cabía al lado, así que se iba al final de la página. Se deja espacio para el margen. */
+  @media (min-width: 1400px) {
+    .row > main { max-width: min(50rem, calc(75% - 5rem)); }
+  }
 </style>
 <!-- Google Analytics: cuenta visitas a la web del paquete --><script async src="https://www.googletagmanager.com/gtag/js?id=G-Y3VVJGRE4T"></script><script>
   window.dataLayer = window.dataLayer || [];
@@ -512,12 +518,12 @@ checkpoint:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">lfc_sig</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">signature_deg</span><span class="op">$</span><span class="va">gene</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">lfc_sig</span><span class="op">)</span></span>
 <span><span class="co">#&gt;           Ctrl_tolDC SLE_tolDC</span></span>
-<span><span class="co">#&gt; RNASE1     11.397672  9.845166</span></span>
-<span><span class="co">#&gt; S100A8     -7.470788 -7.799939</span></span>
-<span><span class="co">#&gt; CD163       2.079173  1.746231</span></span>
-<span><span class="co">#&gt; LINC01094   2.870405  2.776301</span></span>
-<span><span class="co">#&gt; SLC18B1    -1.023044 -1.479387</span></span>
-<span><span class="co">#&gt; MERTK       1.427936  1.628772</span></span></code></pre></div>
+<span><span class="co">#&gt; RNASE1     11.397672  9.880277</span></span>
+<span><span class="co">#&gt; S100A8     -7.470788 -7.795779</span></span>
+<span><span class="co">#&gt; CD163       2.079173  1.762696</span></span>
+<span><span class="co">#&gt; LINC01094   2.870405  2.778879</span></span>
+<span><span class="co">#&gt; SLC18B1    -1.023044 -1.478419</span></span>
+<span><span class="co">#&gt; MERTK       1.427936  1.631091</span></span></code></pre></div>
 <p>We fix the <strong>order of the categories and of the genes</strong>.
 Within each category, the genes are ordered by similarity
 (<em>clustering</em>); here we write that order explicitly so that the
@@ -638,8 +644,8 @@ Show solution
 </summary><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lfc_sig</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/sign.html" class="external-link">sign</a></span><span class="op">(</span><span class="va">lfc_sig</span><span class="op">[</span>, <span class="st">"Ctrl_tolDC"</span><span class="op">]</span><span class="op">)</span> <span class="op">!=</span> <span class="fu"><a href="https://rdrr.io/r/base/sign.html" class="external-link">sign</a></span><span class="op">(</span><span class="va">lfc_sig</span><span class="op">[</span>, <span class="st">"SLE_tolDC"</span><span class="op">]</span><span class="op">)</span>, <span class="op">]</span></span>
 <span><span class="co">#&gt;          Ctrl_tolDC SLE_tolDC</span></span>
-<span><span class="co">#&gt; SLC27A3 -0.06446974 0.2778644</span></span>
-<span><span class="co">#&gt; IL7     -0.57867180 0.2691748</span></span></code></pre></div>
+<span><span class="co">#&gt; SLC27A3 -0.06446974 0.2797549</span></span>
+<span><span class="co">#&gt; IL7     -0.57867180 0.2805976</span></span></code></pre></div>
 <p>Only two genes, and with small LFCs: the tolerogenic program is
 practically the same in both groups.</p>
 </details>
@@ -664,7 +670,7 @@ but goes down in our tolDCs.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="va">de_celltype_results</span>, <span class="kw">function</span><span class="op">(</span><span class="va">df</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">df</span><span class="op">$</span><span class="va">log2FoldChange</span><span class="op">[</span><span class="va">df</span><span class="op">$</span><span class="va">gene</span> <span class="op">==</span> <span class="st">"CD14"</span><span class="op">]</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  Ctrl_moDC Ctrl_tolDC   SLE_moDC  SLE_tolDC </span></span>
-<span><span class="co">#&gt;      -4.78      -2.23      -5.77      -3.15</span></span></code></pre></div>
+<span><span class="co">#&gt;      -4.78      -2.23      -5.78      -3.15</span></span></code></pre></div>
 <p><code>CD14</code> is a monocyte marker: it goes down in tolDCs (−2.2)
 and goes down even more in moDCs (−4.8). <strong>Compared with the moDC,
 the tolDC retains more <code>CD14</code></strong>, which is exactly what
@@ -725,11 +731,11 @@ Show solution
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 4</span></span></span>
 <span><span class="co">#&gt;   gene    signature                                          Ctrl   SLE</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                             <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> SOCS1   Repressed - IL10+DXM                               0.5   0.43</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> MMP12   Repressed - tolDC_signature, Repressed - IL10+DXM -<span style="color: #BB0000;">0.6</span>   0.91</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> TREM1   Activated - tolDC_signature                        0.27  0   </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> SMPDL3A Activated - tolDC_signature                       -<span style="color: #BB0000;">0.71</span> -<span style="color: #BB0000;">0.32</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> RGS18   Activated - tolDC_signature                       -<span style="color: #BB0000;">0.75</span> -<span style="color: #BB0000;">0.47</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> SOCS1   Repressed - IL10+DXM                               0.5   0.42</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> MMP12   Repressed - tolDC_signature, Repressed - IL10+DXM -<span style="color: #BB0000;">0.6</span>   1   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> TREM1   Activated - tolDC_signature                        0.27 -<span style="color: #BB0000;">0.02</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> SMPDL3A Activated - tolDC_signature                       -<span style="color: #BB0000;">0.71</span> -<span style="color: #BB0000;">0.33</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> RGS18   Activated - tolDC_signature                       -<span style="color: #BB0000;">0.75</span> -<span style="color: #BB0000;">0.48</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> CEBPB   Activated - tolDC_signature                       -<span style="color: #BB0000;">0.16</span> -<span style="color: #BB0000;">0.35</span></span></span></code></pre></div>
 <p>There are few genes, most with LFCs close to zero. Protocol
 differences between studies (cytokines, culture times) readily explain
@@ -764,7 +770,7 @@ signature DEGs change in the expected direction
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> Ctrl_moDC          17        47</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> Ctrl_tolDC         26        31</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> SLE_moDC           17        46</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> SLE_moDC           16        46</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> SLE_tolDC          26        33</span></span>
 <span></span>
 <span><span class="co"># per group (sum of the moDC and tolDC comparisons)</span></span>
@@ -776,9 +782,9 @@ signature DEGs change in the expected direction
 <span><span class="co">#&gt;   Group Concordant Divergent</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> Ctrl          43        78</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> SLE           43        79</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> SLE           42        79</span></span></code></pre></div>
 <p>Adding up both comparisons, in controls 43 genes agree with the
-signature and 78 diverge; in patients, 43 agree and 79 diverge. Note:
+signature and 78 diverge; in patients, 42 agree and 79 diverge. Note:
 here each gene can be counted twice (once in moDC and once in
 tolDC).</p>
 <p>Which genes agree with the signature in the tolDCs of
@@ -823,7 +829,7 @@ signature:</strong> 25 genes agree with the signature in the tolDCs of
 both groups.</li>
 <li>
 <strong>Agreement is the same in both groups:</strong> 43 concordant
-genes in controls and 43 in patients.</li>
+genes in controls and 42 in patients.</li>
 <li>
 <strong>Divergence depends on the reference:</strong> against
 monocytes many genes seem to go the opposite way, but against moDCs, the
@@ -919,7 +925,7 @@ practically the same in both groups.</p>
 </tbody>
 </table>
 <div class="section level3">
-<h3 id="common-beginner-mistakes">Common beginner mistakes<a class="anchor" aria-label="anchor" href="#common-beginner-mistakes"></a>
+<h3 id="common-mistakes">Common mistakes<a class="anchor" aria-label="anchor" href="#common-mistakes"></a>
 </h3>
 <ul>
 <li>

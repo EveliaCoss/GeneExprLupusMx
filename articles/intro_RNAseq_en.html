@@ -43,6 +43,12 @@
   main .callout-pending { border: 1px solid #E05252; border-left-width: 5px; border-radius: .25rem; padding: .75rem 1rem; margin: 1rem 0; background: #FDECEC; color: #14164D; }
   main .callout-pending > :last-child { margin-bottom: 0; }
   main .callout-pending strong:first-child { color: #B42318; }
+  /* Con letra grande en el navegador (p. ej., 20 px) y ventanas de 1400 px o más, el
+     texto ocupaba el 75% de la fila y la barra lateral (con su margen de 5rem) ya no
+     cabía al lado, así que se iba al final de la página. Se deja espacio para el margen. */
+  @media (min-width: 1400px) {
+    .row > main { max-width: min(50rem, calc(75% - 5rem)); }
+  }
 </style>
 <!-- Google Analytics: cuenta visitas a la web del paquete --><script async src="https://www.googletagmanager.com/gtag/js?id=G-Y3VVJGRE4T"></script><script>
   window.dataLayer = window.dataLayer || [];
@@ -445,17 +451,24 @@ these cells when a person has lupus?</p>
 produces copies of RNA: the more active, the more copies.</li>
 <li>The RNA is fragmented and <strong>sequenced</strong>. Each fragment
 that is read is called a <strong>read</strong>.</li>
-<li>A program (here, <strong>Salmon</strong>) identifies which gene each
-read belongs to and <strong>counts</strong> them.</li>
+<li>A program (here, <strong>Salmon</strong>) identifies which
+transcript each read comes from (<em>pseudoalignment</em>) and estimates
+how many reads each transcript has. Then
+<strong><code>tximport</code></strong> adds up the transcripts of each
+gene to obtain the <strong>gene counts</strong>.</li>
 </ol>
 <p>The result is a table: how many reads each gene has in each sample.
 We call this table a <strong>count matrix</strong>. More reads means
 more expression, but only in <em>relative</em> terms, as we will see in
 the normalization section.</p>
 <div class="alert alert-info">
-<p><strong>Good news:</strong> the heaviest steps (aligning the reads
+<p><strong>Good news:</strong> the heaviest steps (quantifying the reads
 with Salmon and importing them with <code>tximport</code>) are already
-done. The package includes the result, ready to analyze.</p>
+done. The package includes the result, ready to analyze. The details of
+the preprocessing (quality control with FastQC and MultiQC, adapter
+trimming with Trim Galore!, and quantification with Salmon, using the <a href="https://nf-co.re/rnaseq" class="external-link">nf-core/rnaseq</a> pipeline) are in the
+Methods section of the <a href="https://www.frontiersin.org/journals/immunology/articles/10.3389/fimmu.2026.1771959/full" class="external-link">article</a>
+and in the analysis deposited in <a href="https://doi.org/10.5281/zenodo.17742206" class="external-link">Zenodo</a>.</p>
 </div>
 </div>
 <div class="section level2">
@@ -656,7 +669,7 @@ it:</p>
 <span><span class="co">#&gt; 3         TRUE          TRUE         FALSE         FALSE          2022-06-01</span></span>
 <span><span class="co">#&gt; 4        FALSE         FALSE         FALSE         FALSE          2022-06-01</span></span>
 <span><span class="co">#&gt; 5         TRUE         FALSE          TRUE         FALSE          2022-06-01</span></span>
-<span><span class="co">#&gt; 6        FALSE         FALSE         FALSE         FALSE          2022-06-01</span></span></code></pre></div>
+<span><span class="co">#&gt; 6           NA            NA            NA            NA          2022-06-01</span></span></code></pre></div>
 <p>The two tables share the <code>Volunteer_ID</code> column. It is the
 <strong>key column</strong>: it will let us join them when we need to
 (you will do this in Challenge 4).</p>
@@ -1185,12 +1198,45 @@ type.</li>
 <p>Conclusion: <strong>cell type is, by far, the largest source of
 variation.</strong> The effect of lupus is more subtle and gets
 “masked”.</p>
-<div class="alert alert-info">
-<p><strong>All genes or only the most variable ones?</strong> Many
-tutorials compute the PCA with only the 500 most variable genes. That
-choice changes the result: with 500 genes, PC1 explains about 80% of the
-variation; with all of them, about 63%. Here we use all genes.
-<strong>Always report how many genes you used.</strong></p>
+<div class="section level4">
+<h4 id="all-genes-or-only-the-most-variable-ones">All genes or only the most variable ones?<a class="anchor" aria-label="anchor" href="#all-genes-or-only-the-most-variable-ones"></a>
+</h4>
+<p>Many tutorials, and the <code><a href="https://rdrr.io/pkg/BiocGenerics/man/plotPCA.html" class="external-link">plotPCA()</a></code> function of
+<code>DESeq2</code> by default, compute the PCA with only the 500 most
+variable genes. Let’s compare both:</p>
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">gene_var</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">assay</a></span><span class="op">(</span><span class="va">vsd</span><span class="op">)</span>, <span class="fl">1</span>, <span class="va">var</span><span class="op">)</span></span>
+<span><span class="va">top500</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">gene_var</span>, decreasing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, <span class="fl">500</span><span class="op">)</span> <span class="co"># the 500 most variable genes</span></span>
+<span><span class="va">pca_top</span>  <span class="op">&lt;-</span> <span class="fu">calc_pca</span><span class="op">(</span><span class="va">vsd</span><span class="op">[</span><span class="va">top500</span>, <span class="op">]</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">plot_pca</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">pca</span>, <span class="va">title</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">pca</span><span class="op">$</span><span class="va">data</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">PC1</span>, y <span class="op">=</span> <span class="va">PC2</span>, color <span class="op">=</span> <span class="va">Cell_type</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>shape <span class="op">=</span> <span class="va">Group</span><span class="op">)</span>, size <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_color_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="va">cell_color</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_shape_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Ctrl <span class="op">=</span> <span class="fl">1</span>, SLE <span class="op">=</span> <span class="fl">17</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="va">title</span>,</span>
+<span>         x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"PC1 ("</span>, <span class="va">pca</span><span class="op">$</span><span class="va">variance</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="st">"%)"</span><span class="op">)</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"PC2 ("</span>, <span class="va">pca</span><span class="op">$</span><span class="va">variance</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, <span class="st">"%)"</span><span class="op">)</span>,</span>
+<span>         color <span class="op">=</span> <span class="st">"Cell type"</span>, shape <span class="op">=</span> <span class="st">"Group"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_light</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="fu"><a href="https://wilkelab.org/cowplot/reference/plot_grid.html" class="external-link">plot_grid</a></span><span class="op">(</span><span class="fu">plot_pca</span><span class="op">(</span><span class="va">pca_all</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"All genes:"</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">vsd</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>          <span class="fu">plot_pca</span><span class="op">(</span><span class="va">pca_top</span>, <span class="st">"The 500 most variable genes"</span><span class="op">)</span>, nrow <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<p><img src="intro_RNAseq_en_files/figure-html/pca_top500-1.png" class="r-plt" alt="" width="960" style="display: block; margin: auto;"></p>
+<p>With 500 genes, PC1 explains 80.22% of the variation; with all of
+them, 63.44%. Is the 500-gene PCA better? <strong>Not
+necessarily.</strong> That percentage is computed only over the chosen
+genes, and we chose them precisely because they change the most; here,
+mostly, the ones that distinguish the cell types. It is a
+<strong>selection bias</strong>: the PCA exaggerates the structure that
+already dominates the data and leaves out the variation of the rest of
+the genes. A higher percentage does not mean the PCA is better, only
+that it was computed over fewer, more similar genes.</p>
+<p>Here we use all genes, as in the article, to describe the whole
+transcriptome without deciding in advance which genes matter. In this
+case the conclusion is the same with both: the cell types separate and
+the groups mix. <strong>Always report how many genes you
+used.</strong></p>
 </div>
 </div>
 <div class="section level3">
@@ -1199,7 +1245,7 @@ variation; with all of them, about 63%. Here we use all genes.
 <p>To see the effect of lupus we have to <strong>remove the variation
 due to cell type</strong>. Let us repeat the PCA with monocytes only,
 which is where we saw the interferon signature:</p>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pca_mono</span> <span class="op">&lt;-</span> <span class="fu">calc_pca</span><span class="op">(</span><span class="va">vsd</span><span class="op">[</span>, <span class="va">vsd</span><span class="op">$</span><span class="va">Cell_type</span> <span class="op">==</span> <span class="st">"monocyte"</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">pca_mono</span><span class="op">$</span><span class="va">data</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">PC1</span>, y <span class="op">=</span> <span class="va">PC2</span>, color <span class="op">=</span> <span class="va">Group</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1218,7 +1264,7 @@ interferon signature. Let us check it by summarizing the 10 ISGs from
 the <em>heatmap</em> into a single number per sample, the
 <strong>interferon signature score</strong> (the average of their
 z-scores):</p>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pca_mono</span><span class="op">$</span><span class="va">data</span><span class="op">$</span><span class="va">ifn_score</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">zscore_mat</span><span class="op">[</span><span class="va">isg_extended</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">pca_mono</span><span class="op">$</span><span class="va">data</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">pca_mono</span><span class="op">$</span><span class="va">data</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">PC1</span>, y <span class="op">=</span> <span class="va">PC2</span>, color <span class="op">=</span> <span class="va">ifn_score</span>, shape <span class="op">=</span> <span class="va">Group</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1266,7 +1312,7 @@ add the ellipses with
 </div>
 <details class="callout-tip"><summary>
 Show solution
-</summary><div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+</summary><div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Colors: cell types (ellipses) and activity (points)</span></span>
 <span><span class="va">sledai_colors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="va">cell_color</span>,</span>
@@ -1320,7 +1366,7 @@ the ellipses with
 </div>
 <details class="callout-tip"><summary>
 Show solution
-</summary><div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+</summary><div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># 1. Sample collection date for each volunteer, as text ("June 2022")</span></span>
 <span><span class="va">recruitment</span> <span class="op">&lt;-</span> <span class="va">volunteer_info</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">Volunteer_ID</span>, <span class="va">Time_of_recruitment</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
@@ -1383,7 +1429,7 @@ column of <code>volunteer_info</code>, coded as follows: <code>1</code>
 = active (SLEDAI ≥ 6 points), <code>0</code> = no activity or low
 activity (0–5 points), and <code>NA</code> = controls.</li>
 </ul>
-<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Common style for the panels</span></span>
 <span><span class="va">pca_theme</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_light</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>plot.background <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_rect</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"white"</span><span class="op">)</span>,</span>
@@ -1450,29 +1496,34 @@ Sheet 1.docx</em> of the <a href="https://www.frontiersin.org/journals/immunolog
 material of the article</a>.</p>
 </div>
 <p>To save the figure in high resolution:</p>
-<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsave.html" class="external-link">ggsave</a></span><span class="op">(</span><span class="st">"Figure_S2_PCA.png"</span>, <span class="va">figure_s2</span>, width <span class="op">=</span> <span class="fl">24</span>, height <span class="op">=</span> <span class="fl">7</span>, dpi <span class="op">=</span> <span class="fl">300</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
 <h2 id="save-your-results-optional">12. Save your results (optional)<a class="anchor" aria-label="anchor" href="#save-your-results-optional"></a>
 </h2>
-<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">dds</span>, <span class="st">"dds.rds"</span><span class="op">)</span>             <span class="co"># DESeq2 object with filtered counts</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">vsd</span>, <span class="st">"vsd.rds"</span><span class="op">)</span>             <span class="co"># transformed data (VST)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">zscore_mat</span>, <span class="st">"zscore.csv"</span><span class="op">)</span> <span class="co"># z-scores for heatmaps in other programs</span></span></code></pre></div>
-<p>To load them again: <code>dds &lt;- readRDS("dds.rds")</code>.</p>
+<p>To load them again: <code>dds &lt;- readRDS("dds.rds")</code>. Save
+them if you want to keep exploring your own objects in another session;
+the following lessons do not read them from your computer.</p>
 <div class="alert alert-info">
 <p><strong>Checkpoint.</strong> You do not need to save anything to
-continue: the package already includes the two main objects from this
-lesson, with the same names. In the following lessons it will be enough
-to load the package:</p>
+continue: the package includes the two main objects from this lesson,
+with the same names. Since they are large, they are not loaded with the
+package: the lessons that use them get them with
+<code><a href="../reference/download_data.html">download_data()</a></code>, which only downloads them the first
+time:</p>
 <ul>
 <li>
-<code>dds</code>: the filtered and normalized
-<code>DESeqDataSet</code> (section 7).</li>
+<code>dds &lt;- download_data("dds")</code>: the filtered and
+normalized <code>DESeqDataSet</code> (section 7).</li>
 <li>
-<code>zscore_mat</code>: the z-score matrix (section 10).</li>
+<code>zscore_mat &lt;- download_data("zscore_mat")</code>: the
+z-score matrix (section 10).</li>
 </ul>
 </div>
 </div>
@@ -1561,7 +1612,7 @@ to load the package:</p>
 </tbody>
 </table>
 <div class="section level3">
-<h3 id="common-beginner-mistakes">Common beginner mistakes<a class="anchor" aria-label="anchor" href="#common-beginner-mistakes"></a>
+<h3 id="common-mistakes">Common mistakes<a class="anchor" aria-label="anchor" href="#common-mistakes"></a>
 </h3>
 <ul>
 <li>
@@ -1635,7 +1686,7 @@ with systemic lupus erythematosus</a>. <em>Front. Immunol.</em>
 <div class="section level2">
 <h2 id="session-information">Session information<a class="anchor" aria-label="anchor" href="#session-information"></a>
 </h2>
-<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; R version 4.6.2 (2026-10-29)</span></span>
 <span><span class="co">#&gt; Platform: x86_64-pc-linux-gnu</span></span>

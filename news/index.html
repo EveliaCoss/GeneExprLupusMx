@@ -25,6 +25,12 @@
   main .callout-pending { border: 1px solid #E05252; border-left-width: 5px; border-radius: .25rem; padding: .75rem 1rem; margin: 1rem 0; background: #FDECEC; color: #14164D; }
   main .callout-pending > :last-child { margin-bottom: 0; }
   main .callout-pending strong:first-child { color: #B42318; }
+  /* Con letra grande en el navegador (p. ej., 20 px) y ventanas de 1400 px o más, el
+     texto ocupaba el 75% de la fila y la barra lateral (con su margen de 5rem) ya no
+     cabía al lado, así que se iba al final de la página. Se deja espacio para el margen. */
+  @media (min-width: 1400px) {
+    .row > main { max-width: min(50rem, calc(75% - 5rem)); }
+  }
 </style><!-- Google Analytics: cuenta visitas a la web del paquete --><script async src="https://www.googletagmanager.com/gtag/js?id=G-Y3VVJGRE4T"></script><script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
@@ -148,8 +154,18 @@
 <code><a href="../reference/create_expression_heatmap.html">create_expression_heatmap()</a></code>, <code><a href="../reference/get_heatmap_mat.html">get_heatmap_mat()</a></code> and <code><a href="../reference/process_go.html">process_go()</a></code> check their suggested packages with <code><a href="https://rlang.r-lib.org/reference/is_installed.html" class="external-link">rlang::check_installed()</a></code>, which offers to install the missing ones in interactive sessions.</li>
 </ul></div>
 <div class="section level3">
+<h3 id="lessons-development-version">Lessons<a class="anchor" aria-label="anchor" href="#lessons-development-version"></a></h3>
+<ul><li>The home page and the “Get started” guides explain why the data are called <code>filtered_txi</code> (repeated genes were removed; it is not filtered by expression) and <code>metadata_cleaned</code>, and that each lesson can be run on its own but builds on the previous ones (<a href="https://github.com/mariameraz" class="external-link">@mariameraz</a>).</li>
+<li>Lesson 1 describes each column of <code>volunteer_info</code>, shows how to tell apart the two meanings of <code>NA</code> in <code>GCC_dose_mg</code> (no glucocorticoids or dose not recorded), computes the percentage of each treatment over the patients with the value recorded and why the ages of the groups are compared (<a href="https://github.com/mariameraz" class="external-link">@mariameraz</a>).</li>
+<li>Lesson 2 explains that Salmon quantifies transcripts and <code>tximport</code> sums them into gene counts, points to the article for the preprocessing details, compares the PCA with all genes and with the 500 most variable genes, and gets <code>dds</code> and <code>zscore_mat</code> with <code><a href="../reference/download_data.html">download_data()</a></code> (<a href="https://github.com/mariameraz" class="external-link">@mariameraz</a>).</li>
+<li>Lesson 3 warns that lowly expressed genes pass the filter of <code><a href="../reference/get_heatmap_mat.html">get_heatmap_mat()</a></code> and shows how to remove them before computing the matrix (<a href="https://github.com/mariameraz" class="external-link">@mariameraz</a>).</li>
+<li>Lesson 7 explains why it fits a new <code>dds</code> instead of reusing the one from lesson 2 (<a href="https://github.com/mariameraz" class="external-link">@mariameraz</a>).</li>
+<li>The “Common beginner mistakes” sections are now called “Common mistakes” (<a href="https://github.com/mariameraz" class="external-link">@mariameraz</a>).</li>
+</ul></div>
+<div class="section level3">
 <h3 id="website-development-version">Website<a class="anchor" aria-label="anchor" href="#website-development-version"></a></h3>
-<ul><li>
+<ul><li>On wide screens (1400 px or more) with a large browser font, the sidebar no longer moves to the end of the page (<a href="https://github.com/mariameraz" class="external-link">@mariameraz</a>).</li>
+<li>
 <code><a href="../reference/GeneExprLupusMx-package.html">?GeneExprLupusMx</a></code> now opens the help page of the package, with its description and links.</li>
 <li>The first paragraph of the README and the home page links the original article and gives its title.</li>
 <li>New section in the README and the home page on what is in Spanish and English.</li>

@@ -43,6 +43,12 @@
   main .callout-pending { border: 1px solid #E05252; border-left-width: 5px; border-radius: .25rem; padding: .75rem 1rem; margin: 1rem 0; background: #FDECEC; color: #14164D; }
   main .callout-pending > :last-child { margin-bottom: 0; }
   main .callout-pending strong:first-child { color: #B42318; }
+  /* Con letra grande en el navegador (p. ej., 20 px) y ventanas de 1400 px o más, el
+     texto ocupaba el 75% de la fila y la barra lateral (con su margen de 5rem) ya no
+     cabía al lado, así que se iba al final de la página. Se deja espacio para el margen. */
+  @media (min-width: 1400px) {
+    .row > main { max-width: min(50rem, calc(75% - 5rem)); }
+  }
 </style>
 <!-- Google Analytics: cuenta visitas a la web del paquete --><script async src="https://www.googletagmanager.com/gtag/js?id=G-Y3VVJGRE4T"></script><script>
   window.dataLayer = window.dataLayer || [];
@@ -465,7 +471,11 @@ un valor más alto.</p>
 <p>En la lección 5 ajustamos un modelo para cada grupo y comparamos sus
 LFC “a ojo”. Para obtener un <strong>valor p</strong> de la diferencia,
 hay que ajustar un solo modelo con las 99 muestras y un término de
-interacción, <code>Group:Cell_type</code>:</p>
+interacción, <code>Group:Cell_type</code>.</p>
+<p>No reutilizamos el <code>dds</code> de la lección 2: aquel tiene otro
+diseño (<code>~ Cell_type + Group</code>, sin interacción) y genes ya
+filtrados. Aquí, como en el artículo, partimos de todas las cuentas de
+<code>filtered_txi</code> con el diseño con interacción.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/thelovelab/DESeq2" class="external-link">DESeq2</a></span><span class="op">)</span></span>
 <span></span>
@@ -1188,7 +1198,7 @@ excesiva</td>
 </tbody>
 </table>
 <div class="section level3">
-<h3 id="errores-comunes-de-principiante">Errores comunes de principiante<a class="anchor" aria-label="anchor" href="#errores-comunes-de-principiante"></a>
+<h3 id="errores-comunes">Errores comunes<a class="anchor" aria-label="anchor" href="#errores-comunes"></a>
 </h3>
 <ul>
 <li>
