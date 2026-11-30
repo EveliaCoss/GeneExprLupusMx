@@ -129,11 +129,23 @@
 </ul></div>
 <div class="section level3">
 <h3 id="functions-development-version">Functions<a class="anchor" aria-label="anchor" href="#functions-development-version"></a></h3>
-<ul><li>New <code><a href="../reference/download_data.html">download_data()</a></code> to get <code>filtered_txi</code>, <code>dds</code> and <code>zscore_mat</code>. If the cache folder is not writable, it warns that the data will be downloaded again next time.</li>
+<ul><li>New <code><a href="../reference/download_data.html">download_data()</a></code> to get <code>filtered_txi</code>, <code>dds</code> and <code>zscore_mat</code>. It must be called in every session: it only downloads the first time, from the v0.1.0 release (the data of the article and the lessons), and then reads the saved copy (<a href="https://github.com/mariameraz" class="external-link">@mariameraz</a>). If the cache folder is not writable, it warns that the data will be downloaded again next time.</li>
 <li>
 <code><a href="../reference/GeneExprLupusMx-deprecated.html">processGO()</a></code> and <code><a href="../reference/GeneExprLupusMx-deprecated.html">Reduce_GOTerm()</a></code> were renamed <code><a href="../reference/process_go.html">process_go()</a></code> and <code><a href="../reference/reduce_go_terms.html">reduce_go_terms()</a></code>, so that all the functions follow the same style (<code>snake_case</code>). The old names still work, but are deprecated and show a warning.</li>
+<li>New functions, which were written inside the lessons and are now in the package so they can be reused with other data (<a href="https://github.com/mariameraz" class="external-link">@mariameraz</a>):
+<ul><li>
+<code><a href="../reference/classify_degs.html">classify_degs()</a></code> classifies the genes of a differential expression table as <code>Up-regulated</code>, <code>Down-regulated</code> or <code>Unchanged</code>, with thresholds for <code>padj</code> and the log2 fold change.</li>
 <li>
-<code><a href="../reference/create_heatmap.html">create_heatmap()</a></code>, <code><a href="../reference/get_heatmap_mat.html">get_heatmap_mat()</a></code> and <code><a href="../reference/process_go.html">process_go()</a></code> check their suggested packages with <code><a href="https://rlang.r-lib.org/reference/is_installed.html" class="external-link">rlang::check_installed()</a></code>, which offers to install the missing ones in interactive sessions.</li>
+<code><a href="../reference/plot_volcano.html">plot_volcano()</a></code>, <code><a href="../reference/plot_gene_dots.html">plot_gene_dots()</a></code>, <code><a href="../reference/plot_lfc_heatmap.html">plot_lfc_heatmap()</a></code> and <code><a href="../reference/plot_interaction.html">plot_interaction()</a></code> draw the volcano plots (lesson 3), the dot plots (lesson 4), the LFC heatmaps (lesson 5) and the interaction plots (lesson 7).</li>
+<li>
+<code><a href="../reference/expand_go_genes.html">expand_go_genes()</a></code> splits the genes of a g:Profiler enrichment table into one row per term and gene, and <code><a href="../reference/gene_processes.html">gene_processes()</a></code> assigns each gene its specific process (the term with the fewest genes) and its parent process (the term with the most genes).</li>
+</ul></li>
+<li>
+<code><a href="../reference/GeneExprLupusMx-deprecated.html">create_heatmap()</a></code> was renamed <code><a href="../reference/create_expression_heatmap.html">create_expression_heatmap()</a></code>, to make clear that it draws gene expression heatmaps. The old name still works, but is deprecated and shows a warning. <code>split</code> is now <code>NULL</code> by default, and the <code>common_names</code> argument was removed: it only set the size of the side bar, which now always has one cell per row of <code>mat</code>, so they can no longer differ (<a href="https://github.com/mariameraz" class="external-link">@mariameraz</a>).</li>
+<li>
+<code><a href="../reference/process_go.html">process_go()</a></code> and <code><a href="../reference/reduce_go_terms.html">reduce_go_terms()</a></code> have new arguments for the minimum number of GO terms (<code>min_terms</code>, 40 by default), the similarity threshold of <code><a href="https://rdrr.io/pkg/rrvgo/man/reduceSimMatrix.html" class="external-link">rrvgo::reduceSimMatrix()</a></code> (<code>threshold</code>, 0.7 by default) and the size and resolution of the bar plot (<code>width</code>, <code>height</code> and <code>dpi</code>). Their error message about files with more than one object is now in English, like the other messages (<a href="https://github.com/mariameraz" class="external-link">@mariameraz</a>).</li>
+<li>
+<code><a href="../reference/create_expression_heatmap.html">create_expression_heatmap()</a></code>, <code><a href="../reference/get_heatmap_mat.html">get_heatmap_mat()</a></code> and <code><a href="../reference/process_go.html">process_go()</a></code> check their suggested packages with <code><a href="https://rlang.r-lib.org/reference/is_installed.html" class="external-link">rlang::check_installed()</a></code>, which offers to install the missing ones in interactive sessions.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="website-development-version">Website<a class="anchor" aria-label="anchor" href="#website-development-version"></a></h3>
@@ -180,7 +192,7 @@
 <li>
 <code>l7_DEGs_between_groups</code> (Lesson 7): interaction model <code>Group:Cell_type</code>; Figures 7A and 7B, and supplementary figure of expression trajectories of the interaction DEGs.</li>
 </ul></li>
-<li>Guide on how to use the package functions (<code>functions_es</code>, <code>functions_en</code>), with real examples of <code><a href="../reference/get_heatmap_mat.html">get_heatmap_mat()</a></code>, <code><a href="../reference/create_heatmap.html">create_heatmap()</a></code>, <code><a href="../reference/GeneExprLupusMx-deprecated.html">processGO()</a></code> and <code><a href="../reference/GeneExprLupusMx-deprecated.html">Reduce_GOTerm()</a></code>.</li>
+<li>Guide on how to use the package functions (<code>functions_es</code>, <code>functions_en</code>), with real examples of <code><a href="../reference/get_heatmap_mat.html">get_heatmap_mat()</a></code>, <code><a href="../reference/GeneExprLupusMx-deprecated.html">create_heatmap()</a></code>, <code><a href="../reference/GeneExprLupusMx-deprecated.html">processGO()</a></code> and <code><a href="../reference/GeneExprLupusMx-deprecated.html">Reduce_GOTerm()</a></code>.</li>
 <li>Lesson 7 ends with an illustrative figure summarizing the findings of the learning path.</li>
 <li>Data download pages in Spanish and English (<code>download_es</code>, <code>download_en</code>).</li>
 <li>Each lesson opens with an illustrative summary image (after the glossary), in Spanish and English: input data, the lesson steps with its real figures, key findings and checkpoints.</li>
@@ -197,7 +209,7 @@
 <div class="section level3">
 <h3 id="functions-0-1-0">Functions<a class="anchor" aria-label="anchor" href="#functions-0-1-0"></a></h3>
 <ul><li>
-<code><a href="../reference/get_heatmap_mat.html">get_heatmap_mat()</a></code>, <code><a href="../reference/create_heatmap.html">create_heatmap()</a></code> (rasterization off by default), <code><a href="../reference/GeneExprLupusMx-deprecated.html">processGO()</a></code> and <code><a href="../reference/GeneExprLupusMx-deprecated.html">Reduce_GOTerm()</a></code>.</li>
+<code><a href="../reference/get_heatmap_mat.html">get_heatmap_mat()</a></code>, <code><a href="../reference/GeneExprLupusMx-deprecated.html">create_heatmap()</a></code> (rasterization off by default), <code><a href="../reference/GeneExprLupusMx-deprecated.html">processGO()</a></code> and <code><a href="../reference/GeneExprLupusMx-deprecated.html">Reduce_GOTerm()</a></code>.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="website-and-documentation-0-1-0">Website and documentation<a class="anchor" aria-label="anchor" href="#website-and-documentation-0-1-0"></a></h3>

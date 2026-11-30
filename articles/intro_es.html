@@ -355,7 +355,8 @@ usa.</p>
 disponibles en cuanto cargas el paquete. <code>filtered_txi</code> es
 más grande, así que no se instala con el paquete: se descarga con
 <code><a href="../reference/download_data.html">download_data()</a></code> la primera vez que lo usas y después se lee
-desde tu computadora.</p>
+desde tu computadora. Llama a <code><a href="../reference/download_data.html">download_data()</a></code> en cada
+sesión de R en la que lo necesites.</p>
 <table class="table">
 <colgroup>
 <col width="18%">
@@ -509,7 +510,7 @@ monocito a célula dendrítica es distinto en las pacientes
 </table>
 <p>Un vistazo rápido a cada uno:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">filtered_txi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/download_data.html">download_data</a></span><span class="op">(</span><span class="st">"filtered_txi"</span><span class="op">)</span> <span class="co"># solo descarga la primera vez</span></span>
+<code class="sourceCode R"><span><span class="va">filtered_txi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/download_data.html">download_data</a></span><span class="op">(</span><span class="st">"filtered_txi"</span><span class="op">)</span> <span class="co"># descarga la primera vez; después lee la copia guardada</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">filtered_txi</span><span class="op">$</span><span class="va">counts</span><span class="op">)</span>                        <span class="co"># genes x muestras</span></span>
 <span><span class="co">#&gt; [1] 21718    99</span></span></code></pre></div>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
@@ -660,9 +661,9 @@ trayectorias de expresión</td>
 practicar, y termina reproduciendo una figura o tabla del artículo.</p>
 <p>Además, la guía <a href="https://eveliacoss.github.io/GeneExprLupusMx/articles/functions_es.html">Cómo
 usar las funciones del paquete</a> muestra cómo aplicar
-<code><a href="../reference/get_heatmap_mat.html">get_heatmap_mat()</a></code>, <code><a href="../reference/create_heatmap.html">create_heatmap()</a></code>,
-<code><a href="../reference/process_go.html">process_go()</a></code> y <code><a href="../reference/reduce_go_terms.html">reduce_go_terms()</a></code> a tus propios
-datos.</p>
+<code><a href="../reference/get_heatmap_mat.html">get_heatmap_mat()</a></code>,
+<code><a href="../reference/create_expression_heatmap.html">create_expression_heatmap()</a></code>, <code><a href="../reference/process_go.html">process_go()</a></code> y
+<code><a href="../reference/reduce_go_terms.html">reduce_go_terms()</a></code> a tus propios datos.</p>
 </div>
 <div class="section level2">
 <h2 id="cómo-citar">¿Cómo citar?<a class="anchor" aria-label="anchor" href="#c%C3%B3mo-citar"></a>

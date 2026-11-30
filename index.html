@@ -177,7 +177,7 @@
 <li>
 <strong>En español e inglés / In Spanish and English:</strong> el README, el sitio web, todas las lecciones, la viñeta de introducción, las imágenes de resumen de cada lección y el registro de cambios / the README, the website, all lessons, the introduction vignette, the summary images of each lesson and the changelog.</li>
 <li>
-<strong>Solo en inglés / English only:</strong> los nombres de las funciones y de sus argumentos, y la ayuda de R (por ejemplo, <code><a href="reference/create_heatmap.html">?create_heatmap</a></code>); elegimos el inglés para que el paquete sea compatible con el resto del ecosistema de R y porque los nombres quedan más cortos que en español / function and argument names, and the R help pages (e.g. <code><a href="reference/create_heatmap.html">?create_heatmap</a></code>); we chose English for compatibility with the rest of the R ecosystem and because the names are shorter than in Spanish.</li>
+<strong>Solo en inglés / English only:</strong> los nombres de las funciones y de sus argumentos, y la ayuda de R (por ejemplo, <code><a href="reference/create_expression_heatmap.html">?create_expression_heatmap</a></code>); elegimos el inglés para que el paquete sea compatible con el resto del ecosistema de R y porque los nombres quedan más cortos que en español / function and argument names, and the R help pages (e.g. <code><a href="reference/create_expression_heatmap.html">?create_expression_heatmap</a></code>); we chose English for compatibility with the rest of the R ecosystem and because the names are shorter than in Spanish.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -255,7 +255,7 @@
 </h2>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/EveliaCoss/GeneExprLupusMx" class="external-link">GeneExprLupusMx</a></span><span class="op">)</span></span>
-<span><span class="va">filtered_txi</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/download_data.html">download_data</a></span><span class="op">(</span><span class="st">"filtered_txi"</span><span class="op">)</span> <span class="co"># solo la primera vez / only the first time</span></span>
+<span><span class="va">filtered_txi</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/download_data.html">download_data</a></span><span class="op">(</span><span class="st">"filtered_txi"</span><span class="op">)</span> <span class="co"># descarga la primera vez, luego lee la copia / downloads the first time, then reads the copy</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">filtered_txi</span><span class="op">$</span><span class="va">counts</span><span class="op">)</span> <span class="co"># genes x muestras / genes x samples</span></span>
 <span><span class="co">#&gt; [1] 21718    99</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">metadata_cleaned</span><span class="op">$</span><span class="va">Group</span>, <span class="va">metadata_cleaned</span><span class="op">$</span><span class="va">Cell_type</span><span class="op">)</span></span>

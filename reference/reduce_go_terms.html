@@ -118,7 +118,16 @@ generate visualizations.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">reduce_go_terms</span><span class="op">(</span><span class="va">indir</span>, <span class="va">outdir</span>, <span class="va">figdir</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">reduce_go_terms</span><span class="op">(</span></span>
+<span>  <span class="va">indir</span>,</span>
+<span>  <span class="va">outdir</span>,</span>
+<span>  <span class="va">figdir</span>,</span>
+<span>  min_terms <span class="op">=</span> <span class="fl">40</span>,</span>
+<span>  threshold <span class="op">=</span> <span class="fl">0.7</span>,</span>
+<span>  width <span class="op">=</span> <span class="fl">30</span>,</span>
+<span>  height <span class="op">=</span> <span class="fl">25</span>,</span>
+<span>  dpi <span class="op">=</span> <span class="fl">300</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -139,6 +148,27 @@ generate visualizations.</p>
 <dt id="arg-figdir">figdir<a class="anchor" aria-label="anchor" href="#arg-figdir"></a></dt>
 <dd><p>Character. Directory to save output plots (treemaps and bar plots).</p></dd>
 
+
+<dt id="arg-min-terms">min_terms<a class="anchor" aria-label="anchor" href="#arg-min-terms"></a></dt>
+<dd><p>Integer. Minimum number of unique GO terms; datasets with
+fewer terms are skipped. Default <code>40</code>.</p></dd>
+
+
+<dt id="arg-threshold">threshold<a class="anchor" aria-label="anchor" href="#arg-threshold"></a></dt>
+<dd><p>Numeric between 0 and 1. Similarity threshold passed to
+<code><a href="https://rdrr.io/pkg/rrvgo/man/reduceSimMatrix.html" class="external-link">rrvgo::reduceSimMatrix()</a></code>; higher values group fewer terms. Default
+<code>0.7</code>.</p></dd>
+
+
+<dt id="arg-width-height">width, height<a class="anchor" aria-label="anchor" href="#arg-width-height"></a></dt>
+<dd><p>Numeric. Size of the bar plot, in centimeters. Default
+<code>30</code> x <code>25</code>.</p></dd>
+
+
+<dt id="arg-dpi">dpi<a class="anchor" aria-label="anchor" href="#arg-dpi"></a></dt>
+<dd><p>Numeric. Resolution of the bar plot, in dots per inch. Default
+<code>300</code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -152,11 +182,12 @@ naming pattern <code>UP_GO_&lt;name&gt;.RData</code> or <code>DOWN_GO_&lt;name&g
 typically produced by GO enrichment pipelines.</p>
 <p>For each file, the function:</p><ul><li><p>Loads the GO enrichment result.</p></li>
 <li><p>Filters invalid, duplicated, or missing GO IDs.</p></li>
-<li><p>Skips datasets with fewer than 40 unique GO terms.</p></li>
+<li><p>Skips datasets with fewer than <code>min_terms</code> unique GO terms
+(40 by default).</p></li>
 <li><p>Computes semantic similarity with <code><a href="https://rdrr.io/pkg/rrvgo/man/calculateSimMatrix.html" class="external-link">rrvgo::calculateSimMatrix()</a></code>
 using the "Rel" method.</p></li>
 <li><p>Reduces terms via <code><a href="https://rdrr.io/pkg/rrvgo/man/reduceSimMatrix.html" class="external-link">rrvgo::reduceSimMatrix()</a></code> with a similarity
-threshold of 0.7.</p></li>
+<code>threshold</code> (0.7 by default).</p></li>
 <li><p>Saves both the reduced term object and merged gene-GO mapping.</p></li>
 <li><p>Generates treemap and bar plots showing parent GO categories.</p></li>
 </ul><p>Internal errors in similarity computation are caught with <code><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch()</a></code>

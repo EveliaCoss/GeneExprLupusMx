@@ -219,19 +219,62 @@ incluidos los que solo se usan dentro de las funciones, como
 <ul>
 <li>Nueva función <code><a href="../reference/download_data.html">download_data()</a></code> para obtener
 <code>filtered_txi</code>, <code>dds</code> y <code>zscore_mat</code>.
-Si la carpeta de caché no tiene permiso de escritura, avisa que los
-datos se volverán a descargar la próxima vez.</li>
+Hay que llamarla en cada sesión: solo descarga la primera vez, del
+<em>release</em> v0.1.0 (los datos del artículo y las lecciones), y
+después lee la copia guardada (<span class="citation">@mariameraz</span>). Si la carpeta de caché no tiene
+permiso de escritura, avisa que los datos se volverán a descargar la
+próxima vez.</li>
 <li>
 <code><a href="../reference/GeneExprLupusMx-deprecated.html">processGO()</a></code> y <code><a href="../reference/GeneExprLupusMx-deprecated.html">Reduce_GOTerm()</a></code> ahora se
 llaman <code><a href="../reference/process_go.html">process_go()</a></code> y <code><a href="../reference/reduce_go_terms.html">reduce_go_terms()</a></code>, para
 que todas las funciones sigan el mismo estilo (<code>snake_case</code>).
 Los nombres anteriores siguen funcionando, pero están obsoletos y
 muestran una advertencia.</li>
+<li>Nuevas funciones, que estaban escritas dentro de las lecciones y
+ahora están en el paquete para poder usarlas con otros datos (<span class="citation">@mariameraz</span>):
+<ul>
 <li>
-<code><a href="../reference/create_heatmap.html">create_heatmap()</a></code>, <code><a href="../reference/get_heatmap_mat.html">get_heatmap_mat()</a></code> y
-<code><a href="../reference/process_go.html">process_go()</a></code> comprueban sus paquetes sugeridos con
-<code><a href="https://rlang.r-lib.org/reference/is_installed.html" class="external-link">rlang::check_installed()</a></code>, que ofrece instalar los que
-falten en sesiones interactivas.</li>
+<code><a href="../reference/classify_degs.html">classify_degs()</a></code> clasifica los genes de una tabla de
+expresión diferencial como <code>Up-regulated</code>,
+<code>Down-regulated</code> o <code>Unchanged</code>, con umbrales para
+<code>padj</code> y el log2 fold change.</li>
+<li>
+<code><a href="../reference/plot_volcano.html">plot_volcano()</a></code>, <code><a href="../reference/plot_gene_dots.html">plot_gene_dots()</a></code>,
+<code><a href="../reference/plot_lfc_heatmap.html">plot_lfc_heatmap()</a></code> y <code><a href="../reference/plot_interaction.html">plot_interaction()</a></code>
+dibujan los <em>volcano plots</em> (lección 3), los <em>dot plots</em>
+(lección 4), los <em>heatmaps</em> de LFC (lección 5) y las gráficas de
+interacción (lección 7).</li>
+<li>
+<code><a href="../reference/expand_go_genes.html">expand_go_genes()</a></code> separa los genes de una tabla de
+enriquecimiento de g:Profiler en una fila por término y gen, y
+<code><a href="../reference/gene_processes.html">gene_processes()</a></code> asigna a cada gen su proceso específico
+(el término con menos genes) y su proceso padre (el término con más
+genes).</li>
+</ul>
+</li>
+<li>
+<code><a href="../reference/GeneExprLupusMx-deprecated.html">create_heatmap()</a></code> ahora se llama
+<code><a href="../reference/create_expression_heatmap.html">create_expression_heatmap()</a></code>, para que quede claro que
+dibuja <em>heatmaps</em> de expresión génica. El nombre anterior sigue
+funcionando, pero está obsoleto y muestra una advertencia.
+<code>split</code> ahora es <code>NULL</code> por defecto, y se quitó el
+argumento <code>common_names</code>: solo definía el tamaño de la barra
+lateral, que ahora siempre tiene una celda por fila de <code>mat</code>,
+así que ya no pueden diferir (<span class="citation">@mariameraz</span>).</li>
+<li>
+<code><a href="../reference/process_go.html">process_go()</a></code> y <code><a href="../reference/reduce_go_terms.html">reduce_go_terms()</a></code> tienen
+argumentos nuevos para el número mínimo de términos GO
+(<code>min_terms</code>, 40 por defecto), el umbral de similitud de
+<code><a href="https://rdrr.io/pkg/rrvgo/man/reduceSimMatrix.html" class="external-link">rrvgo::reduceSimMatrix()</a></code> (<code>threshold</code>, 0.7 por
+defecto) y el tamaño y la resolución de la gráfica de barras
+(<code>width</code>, <code>height</code> y <code>dpi</code>). Su mensaje
+de error sobre archivos con más de un objeto ahora está en inglés, como
+los demás mensajes (<span class="citation">@mariameraz</span>).</li>
+<li>
+<code><a href="../reference/create_expression_heatmap.html">create_expression_heatmap()</a></code>,
+<code><a href="../reference/get_heatmap_mat.html">get_heatmap_mat()</a></code> y <code><a href="../reference/process_go.html">process_go()</a></code> comprueban
+sus paquetes sugeridos con <code><a href="https://rlang.r-lib.org/reference/is_installed.html" class="external-link">rlang::check_installed()</a></code>, que
+ofrece instalar los que falten en sesiones interactivas.</li>
 </ul>
 </div>
 <div class="section level3">
@@ -327,7 +370,7 @@ interacción.</li>
 </li>
 <li>Guía de cómo usar las funciones del paquete
 (<code>functions_es</code>, <code>functions_en</code>), con ejemplos
-reales de <code><a href="../reference/get_heatmap_mat.html">get_heatmap_mat()</a></code>, <code><a href="../reference/create_heatmap.html">create_heatmap()</a></code>,
+reales de <code><a href="../reference/get_heatmap_mat.html">get_heatmap_mat()</a></code>, <code><a href="../reference/GeneExprLupusMx-deprecated.html">create_heatmap()</a></code>,
 <code><a href="../reference/GeneExprLupusMx-deprecated.html">processGO()</a></code> y <code><a href="../reference/GeneExprLupusMx-deprecated.html">Reduce_GOTerm()</a></code>.</li>
 <li>La lección 7 termina con una figura ilustrativa que resume los
 hallazgos de la ruta de aprendizaje.</li>
@@ -369,7 +412,7 @@ figuras y tablas (incluida la Tabla 1).</li>
 </h3>
 <ul>
 <li>
-<code><a href="../reference/get_heatmap_mat.html">get_heatmap_mat()</a></code>, <code><a href="../reference/create_heatmap.html">create_heatmap()</a></code>
+<code><a href="../reference/get_heatmap_mat.html">get_heatmap_mat()</a></code>, <code><a href="../reference/GeneExprLupusMx-deprecated.html">create_heatmap()</a></code>
 (rasterización desactivada por defecto), <code><a href="../reference/GeneExprLupusMx-deprecated.html">processGO()</a></code> y
 <code><a href="../reference/GeneExprLupusMx-deprecated.html">Reduce_GOTerm()</a></code>.</li>
 </ul>

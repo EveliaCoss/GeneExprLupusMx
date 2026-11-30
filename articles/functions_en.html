@@ -140,7 +140,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>How to use the package functions</h1>
             <h3 data-toc-skip class="subtitle">get_heatmap_mat(),
-create_heatmap(), process_go() and reduce_go_terms()</h3>
+create_expression_heatmap(), process_go() and reduce_go_terms()</h3>
             
             <h4 data-toc-skip class="date">2026-11-30</h4>
       
@@ -297,10 +297,10 @@ main table.table > tbody > tr:hover > * { background: #E8F6F4; }
 <div class="section level2">
 <h2 id="welcome">Welcome<a class="anchor" aria-label="anchor" href="#welcome"></a>
 </h2>
-<p>Besides the data, <code>GeneExprLupusMx</code> includes four
-functions used throughout the lessons. This guide shows <strong>how to
-use them with your own data</strong>, step by step and with examples you
-can copy.</p>
+<p>Besides the data, <code>GeneExprLupusMx</code> includes functions
+used throughout the lessons. This guide shows <strong>how to use the
+first four with your own data</strong>, step by step and with examples
+you can copy.</p>
 <table class="table">
 <colgroup>
 <col width="23%">
@@ -321,7 +321,7 @@ can copy.</p>
 <td>Lesson 3</td>
 </tr>
 <tr class="even">
-<td><code><a href="../reference/create_heatmap.html">create_heatmap()</a></code></td>
+<td><code><a href="../reference/create_expression_heatmap.html">create_expression_heatmap()</a></code></td>
 <td>Draws a <code>ComplexHeatmap</code> <em>heatmap</em> with a color
 annotation; several can be stacked</td>
 <td>Lesson 3</td>
@@ -337,6 +337,66 @@ file and plots the parent terms</td>
 <td>Applies <code><a href="../reference/process_go.html">process_go()</a></code> to <strong>all</strong> the
 enrichment files in a folder</td>
 <td>—</td>
+</tr>
+</tbody>
+</table>
+<p>The other functions are explained in the lessons where they are used,
+and their help pages (for example, <code><a href="../reference/plot_volcano.html">?plot_volcano</a></code>) include
+examples:</p>
+<table class="table">
+<colgroup>
+<col width="23%">
+<col width="47%">
+<col width="28%">
+</colgroup>
+<thead><tr class="header">
+<th>Function</th>
+<th>What is it for?</th>
+<th>Used in</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code><a href="../reference/classify_degs.html">classify_degs()</a></code></td>
+<td>Classifies the genes as <code>Up-regulated</code>,
+<code>Down-regulated</code> or <code>Unchanged</code> by
+<code>padj</code> and LFC</td>
+<td>Lessons 3 to 7</td>
+</tr>
+<tr class="even">
+<td><code><a href="../reference/plot_volcano.html">plot_volcano()</a></code></td>
+<td>Draws a <em>volcano plot</em> with the thresholds and the most
+significant genes</td>
+<td>Lesson 3</td>
+</tr>
+<tr class="odd">
+<td><code><a href="../reference/plot_gene_dots.html">plot_gene_dots()</a></code></td>
+<td>Draws a <em>dot plot</em> with the mean expression of each gene by
+group</td>
+<td>Lesson 4</td>
+</tr>
+<tr class="even">
+<td><code><a href="../reference/expand_go_genes.html">expand_go_genes()</a></code></td>
+<td>Splits the genes of a g:Profiler enrichment table: one row per term
+and gene</td>
+<td>Lessons 4 and 5</td>
+</tr>
+<tr class="odd">
+<td><code><a href="../reference/gene_processes.html">gene_processes()</a></code></td>
+<td>Assigns each gene its specific process (term with the fewest genes)
+and its parent process (with the most genes)</td>
+<td>Lessons 4, 5 and 7</td>
+</tr>
+<tr class="even">
+<td><code><a href="../reference/plot_lfc_heatmap.html">plot_lfc_heatmap()</a></code></td>
+<td>Draws a <em>heatmap</em> with the LFC of several genes in several
+comparisons</td>
+<td>Lesson 5</td>
+</tr>
+<tr class="odd">
+<td><code><a href="../reference/plot_interaction.html">plot_interaction()</a></code></td>
+<td>Plots the mean expression of a gene by group and cell type, to see
+an interaction</td>
+<td>Lesson 7</td>
 </tr>
 </tbody>
 </table>
@@ -378,7 +438,8 @@ rectangle is a term and the color indicates its parent term.</li>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/jokergoo/ComplexHeatmap" class="external-link">ComplexHeatmap</a></span><span class="op">)</span>  <span class="co"># heatmaps</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span>           <span class="co"># table manipulation</span></span>
 <span></span>
-<span><span class="co"># Large package objects: downloaded only the first time (see ?download_data)</span></span>
+<span><span class="co"># Large package objects: load them with download_data() in every session.</span></span>
+<span><span class="co"># They are downloaded only the first time; then they are read from your computer.</span></span>
 <span><span class="va">dds</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/download_data.html">download_data</a></span><span class="op">(</span><span class="st">"dds"</span><span class="op">)</span></span></code></pre></div>
 <p>Colors (the same as in the lessons):</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
@@ -430,10 +491,10 @@ columns keep the order of the object.</p>
 </div>
 </div>
 <div class="section level2">
-<h2 id="create_heatmap-a-heatmap-ready-to-combine">3. <code>create_heatmap()</code>: a <em>heatmap</em> ready to
-combine<a class="anchor" aria-label="anchor" href="#create_heatmap-a-heatmap-ready-to-combine"></a>
+<h2 id="create_expression_heatmap-a-heatmap-ready-to-combine">3. <code>create_expression_heatmap()</code>: a <em>heatmap</em>
+ready to combine<a class="anchor" aria-label="anchor" href="#create_expression_heatmap-a-heatmap-ready-to-combine"></a>
 </h2>
-<p><code><a href="../reference/create_heatmap.html">create_heatmap()</a></code> draws the matrix with
+<p><code><a href="../reference/create_expression_heatmap.html">create_expression_heatmap()</a></code> draws the matrix with
 <code>ComplexHeatmap</code>, adds a color bar on the right (for example,
 the cell type color) and lets you split the columns with
 <code>split</code>. We plot the interferon-stimulated genes (ISGs) from
@@ -441,22 +502,22 @@ lesson 2 in monocytes, split by group:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">isg_extended</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"IFI27"</span>, <span class="st">"IFI44L"</span>, <span class="st">"IFI44"</span>, <span class="st">"USP18"</span>, <span class="st">"IFI6"</span>, <span class="st">"ISG15"</span>, <span class="st">"MX1"</span>, <span class="st">"RSAD2"</span>, <span class="st">"IFIT1"</span>, <span class="st">"OAS1"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">ht_mo</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/create_heatmap.html">create_heatmap</a></span><span class="op">(</span><span class="va">mo_mat</span><span class="op">[</span><span class="va">isg_extended</span>, <span class="op">]</span>,</span>
-<span>                        color <span class="op">=</span> <span class="va">cell_color</span><span class="op">[[</span><span class="st">"monocyte"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>                        split <span class="op">=</span> <span class="va">mo</span><span class="op">$</span><span class="va">Group</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">mo_order</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">mo</span><span class="op">)</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">ht_mo</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/create_expression_heatmap.html">create_expression_heatmap</a></span><span class="op">(</span><span class="va">mo_mat</span><span class="op">[</span><span class="va">isg_extended</span>, <span class="op">]</span>,</span>
+<span>                                   color <span class="op">=</span> <span class="va">cell_color</span><span class="op">[[</span><span class="st">"monocyte"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>                                   split <span class="op">=</span> <span class="va">mo</span><span class="op">$</span><span class="va">Group</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">mo_order</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">mo</span><span class="op">)</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/ComplexHeatmap/man/draw-dispatch.html" class="external-link">draw</a></span><span class="op">(</span><span class="va">ht_mo</span><span class="op">)</span></span></code></pre></div>
-<p><img src="functions_en_files/figure-html/create_heatmap-1.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"></p>
+<p><img src="functions_en_files/figure-html/create_expression_heatmap-1.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"></p>
 <p>The function does not show gene names, so it works the same with
 thousands of genes. Since it returns a <code>Heatmap</code> object, you
 can combine it with other <code>ComplexHeatmap</code> pieces; for
 example, add the names with a text annotation:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/ComplexHeatmap/man/draw-dispatch.html" class="external-link">draw</a></span><span class="op">(</span><span class="va">ht_mo</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/pkg/ComplexHeatmap/man/rowAnnotation.html" class="external-link">rowAnnotation</a></span><span class="op">(</span>gene <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/ComplexHeatmap/man/anno_text.html" class="external-link">anno_text</a></span><span class="op">(</span><span class="va">isg_extended</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="functions_en_files/figure-html/create_heatmap_names-1.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"></p>
+<p><img src="functions_en_files/figure-html/create_expression_heatmap_names-1.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"></p>
 <div class="section level3">
 <h3 id="stacking-several-heatmaps">3.1 Stacking several <em>heatmaps</em><a class="anchor" aria-label="anchor" href="#stacking-several-heatmaps"></a>
 </h3>
-<p>The advantage of <code><a href="../reference/create_heatmap.html">create_heatmap()</a></code> is that the
+<p>The advantage of <code><a href="../reference/create_expression_heatmap.html">create_expression_heatmap()</a></code> is that the
 <em>heatmaps</em> share the same format and can be
 <strong>stacked</strong> with <code>%v%</code>. For that, the columns
 must be the same in all of them: we use each volunteer identifier (the
@@ -480,9 +541,10 @@ in the three cell types.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">group_split</span> <span class="op">&lt;-</span> <span class="va">volunteer_info</span><span class="op">$</span><span class="va">Group</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">volunteer_order</span>, <span class="va">volunteer_info</span><span class="op">$</span><span class="va">Volunteer_ID</span><span class="op">)</span><span class="op">]</span></span>
 <span></span>
-<span><span class="va">ht_list</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/create_heatmap.html">create_heatmap</a></span><span class="op">(</span><span class="va">isg_mats</span><span class="op">$</span><span class="va">monocyte</span>, <span class="va">cell_color</span><span class="op">[[</span><span class="st">"monocyte"</span><span class="op">]</span><span class="op">]</span>, <span class="va">group_split</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/pkg/ComplexHeatmap/man/pct_v_pct.html" class="external-link">%v%</a></span></span>
-<span>  <span class="fu"><a href="../reference/create_heatmap.html">create_heatmap</a></span><span class="op">(</span><span class="va">isg_mats</span><span class="op">$</span><span class="va">moDC</span>,  <span class="va">cell_color</span><span class="op">[[</span><span class="st">"moDC"</span><span class="op">]</span><span class="op">]</span>,  <span class="va">group_split</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/pkg/ComplexHeatmap/man/pct_v_pct.html" class="external-link">%v%</a></span></span>
-<span>  <span class="fu"><a href="../reference/create_heatmap.html">create_heatmap</a></span><span class="op">(</span><span class="va">isg_mats</span><span class="op">$</span><span class="va">tolDC</span>, <span class="va">cell_color</span><span class="op">[[</span><span class="st">"tolDC"</span><span class="op">]</span><span class="op">]</span>, <span class="va">group_split</span><span class="op">)</span></span>
+<span><span class="va">ht_list</span> <span class="op">&lt;-</span></span>
+<span>  <span class="fu"><a href="../reference/create_expression_heatmap.html">create_expression_heatmap</a></span><span class="op">(</span><span class="va">isg_mats</span><span class="op">$</span><span class="va">monocyte</span>, <span class="va">cell_color</span><span class="op">[[</span><span class="st">"monocyte"</span><span class="op">]</span><span class="op">]</span>, <span class="va">group_split</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/pkg/ComplexHeatmap/man/pct_v_pct.html" class="external-link">%v%</a></span></span>
+<span>  <span class="fu"><a href="../reference/create_expression_heatmap.html">create_expression_heatmap</a></span><span class="op">(</span><span class="va">isg_mats</span><span class="op">$</span><span class="va">moDC</span>,     <span class="va">cell_color</span><span class="op">[[</span><span class="st">"moDC"</span><span class="op">]</span><span class="op">]</span>,     <span class="va">group_split</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/pkg/ComplexHeatmap/man/pct_v_pct.html" class="external-link">%v%</a></span></span>
+<span>  <span class="fu"><a href="../reference/create_expression_heatmap.html">create_expression_heatmap</a></span><span class="op">(</span><span class="va">isg_mats</span><span class="op">$</span><span class="va">tolDC</span>,    <span class="va">cell_color</span><span class="op">[[</span><span class="st">"tolDC"</span><span class="op">]</span><span class="op">]</span>,    <span class="va">group_split</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/ComplexHeatmap/man/draw-dispatch.html" class="external-link">draw</a></span><span class="op">(</span><span class="va">ht_list</span><span class="op">)</span></span></code></pre></div>
 <p><img src="functions_en_files/figure-html/stack_heatmaps-1.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"></p>
 <p>ISGs are high mainly in the <strong>monocytes of some
@@ -503,8 +565,8 @@ Show solution
 <span><span class="va">tol_order</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">tol</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">tol</span><span class="op">$</span><span class="va">Group</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">tol_mat</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_heatmap_mat.html">get_heatmap_mat</a></span><span class="op">(</span><span class="va">tol</span>, sample_order <span class="op">=</span> <span class="va">tol_order</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">ht_tol</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/create_heatmap.html">create_heatmap</a></span><span class="op">(</span><span class="va">tol_mat</span><span class="op">[</span><span class="va">chol_genes</span>, <span class="op">]</span>, color <span class="op">=</span> <span class="va">cell_color</span><span class="op">[[</span><span class="st">"tolDC"</span><span class="op">]</span><span class="op">]</span>,</span>
-<span>                         split <span class="op">=</span> <span class="va">tol</span><span class="op">$</span><span class="va">Group</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">tol_order</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">tol</span><span class="op">)</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">ht_tol</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/create_expression_heatmap.html">create_expression_heatmap</a></span><span class="op">(</span><span class="va">tol_mat</span><span class="op">[</span><span class="va">chol_genes</span>, <span class="op">]</span>, color <span class="op">=</span> <span class="va">cell_color</span><span class="op">[[</span><span class="st">"tolDC"</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>                                    split <span class="op">=</span> <span class="va">tol</span><span class="op">$</span><span class="va">Group</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/pkg/BiocGenerics/man/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">tol_order</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">tol</span><span class="op">)</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/ComplexHeatmap/man/draw-dispatch.html" class="external-link">draw</a></span><span class="op">(</span><span class="va">ht_tol</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/pkg/ComplexHeatmap/man/rowAnnotation.html" class="external-link">rowAnnotation</a></span><span class="op">(</span>gene <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/ComplexHeatmap/man/anno_text.html" class="external-link">anno_text</a></span><span class="op">(</span><span class="va">chol_genes</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="functions_en_files/figure-html/reto1-1.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"></p>
 <p>In the patients’ tolDCs these genes tend to be lower: it is the
@@ -561,8 +623,13 @@ patients’ monocytes (<code>go_results</code> checkpoint from lesson
 <span><span class="co">#&gt; [1] 183</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/save.html" class="external-link">save</a></span><span class="op">(</span><span class="va">go_table</span>, file <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">go_dir</span>, <span class="st">"UP_GO_monocyte.RData"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>Now we run <code><a href="../reference/process_go.html">process_go()</a></code>. It needs at least 40 distinct
-GO terms; with fewer, it skips the file:</p>
+<p>Now we run <code><a href="../reference/process_go.html">process_go()</a></code>. By default it needs at least 40
+distinct GO terms (argument <code>min_terms</code>); with fewer, it
+skips the file. You can also change the similarity threshold with
+<code>threshold</code> (0.7 by default: a higher value groups fewer
+terms) and the size and resolution of the bar plot with
+<code>width</code>, <code>height</code> (in cm) and
+<code>dpi</code>:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/process_go.html">process_go</a></span><span class="op">(</span>f <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">go_dir</span>, <span class="st">"UP_GO_monocyte.RData"</span><span class="op">)</span>,</span>
 <span>          direction <span class="op">=</span> <span class="st">"UP"</span>, outdir <span class="op">=</span> <span class="va">out_dir</span>, figdir <span class="op">=</span> <span class="va">fig_dir</span><span class="op">)</span></span></code></pre></div>
@@ -671,7 +738,7 @@ mostly T lymphocyte genes (<code>CD28</code>, <code>CD40LG</code>,
 <td>z-score matrix (genes × samples)</td>
 </tr>
 <tr class="even">
-<td><code><a href="../reference/create_heatmap.html">create_heatmap()</a></code></td>
+<td><code><a href="../reference/create_expression_heatmap.html">create_expression_heatmap()</a></code></td>
 <td>Matrix, color and <code>split</code>
 </td>
 <td>

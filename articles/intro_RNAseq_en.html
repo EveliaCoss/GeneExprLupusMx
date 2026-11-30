@@ -485,7 +485,8 @@ only need to do this once.</p>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggrepel.slowkow.com/" class="external-link">ggrepel</a></span><span class="op">)</span>         <span class="co"># non-overlapping labels in ggplot2</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://wilkelab.org/cowplot/" class="external-link">cowplot</a></span><span class="op">)</span>         <span class="co"># combine several plots into a panel</span></span>
 <span></span>
-<span><span class="co"># Large package objects: downloaded only the first time (see ?download_data)</span></span>
+<span><span class="co"># Large package objects: load them with download_data() in every session.</span></span>
+<span><span class="co"># They are downloaded only the first time; then they are read from your computer.</span></span>
 <span><span class="va">filtered_txi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/download_data.html">download_data</a></span><span class="op">(</span><span class="st">"filtered_txi"</span><span class="op">)</span></span></code></pre></div>
 <div class="alert alert-warning">
 <p><strong>Order matters.</strong> <code>DESeq2</code> and

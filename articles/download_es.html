@@ -152,9 +152,10 @@ con el paquete: al cargarlo quedan disponibles en R. Los tres objetos
 más grandes (<code>filtered_txi</code>, <code>dds</code> y
 <code>zscore_mat</code>) no se instalan con el paquete, para que sea
 ligero: se descargan con <code><a href="../reference/download_data.html">download_data()</a></code> la primera vez que
-los usas y después se leen desde tu computadora. Esta página explica
-cómo obtenerlos fuera de R y dónde se encuentran los datos crudos de
-secuenciación.</p>
+los usas y después se leen desde tu computadora. Llama a
+<code><a href="../reference/download_data.html">download_data()</a></code> en cada sesión de R en la que los
+necesites. Esta página explica cómo obtenerlos fuera de R y dónde se
+encuentran los datos crudos de secuenciación.</p>
 <div class="section level2">
 <h2 id="datos-incluidos-en-el-paquete">1. Datos incluidos en el paquete<a class="anchor" aria-label="anchor" href="#datos-incluidos-en-el-paquete"></a>
 </h2>
@@ -304,7 +305,7 @@ objetos como tablas:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">volunteer_info</span>,   <span class="st">"GeneExprLupusMx_datos/volunteer_info.csv"</span>,   row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Matrices de cuentas y TPM (genes en filas, muestras en columnas)</span></span>
-<span><span class="va">filtered_txi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/download_data.html">download_data</a></span><span class="op">(</span><span class="st">"filtered_txi"</span><span class="op">)</span> <span class="co"># solo descarga la primera vez</span></span>
+<span><span class="va">filtered_txi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/download_data.html">download_data</a></span><span class="op">(</span><span class="st">"filtered_txi"</span><span class="op">)</span> <span class="co"># descarga la primera vez; después lee la copia guardada</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">filtered_txi</span><span class="op">$</span><span class="va">counts</span>,    <span class="st">"GeneExprLupusMx_datos/counts.csv"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">filtered_txi</span><span class="op">$</span><span class="va">abundance</span>, <span class="st">"GeneExprLupusMx_datos/tpm.csv"</span><span class="op">)</span></span>
 <span></span>

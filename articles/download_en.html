@@ -152,9 +152,10 @@ package: once it is loaded, they are available in R. The three largest
 objects (<code>filtered_txi</code>, <code>dds</code> and
 <code>zscore_mat</code>) are not installed with the package, to keep it
 small: they are downloaded with <code><a href="../reference/download_data.html">download_data()</a></code> the first
-time you use them, and then read from your computer. This page explains
-how to get them outside R and where the raw sequencing data are
-stored.</p>
+time you use them, and then read from your computer. Call
+<code><a href="../reference/download_data.html">download_data()</a></code> in every R session where you need them.
+This page explains how to get them outside R and where the raw
+sequencing data are stored.</p>
 <div class="section level2">
 <h2 id="data-included-in-the-package">1. Data included in the package<a class="anchor" aria-label="anchor" href="#data-included-in-the-package"></a>
 </h2>
@@ -302,7 +303,7 @@ as tables:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">volunteer_info</span>,   <span class="st">"GeneExprLupusMx_data/volunteer_info.csv"</span>,   row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Count and TPM matrices (genes in rows, samples in columns)</span></span>
-<span><span class="va">filtered_txi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/download_data.html">download_data</a></span><span class="op">(</span><span class="st">"filtered_txi"</span><span class="op">)</span> <span class="co"># only downloads the first time</span></span>
+<span><span class="va">filtered_txi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/download_data.html">download_data</a></span><span class="op">(</span><span class="st">"filtered_txi"</span><span class="op">)</span> <span class="co"># downloads the first time; then reads the saved copy</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">filtered_txi</span><span class="op">$</span><span class="va">counts</span>,    <span class="st">"GeneExprLupusMx_data/counts.csv"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">filtered_txi</span><span class="op">$</span><span class="va">abundance</span>, <span class="st">"GeneExprLupusMx_data/tpm.csv"</span><span class="op">)</span></span>
 <span></span>
