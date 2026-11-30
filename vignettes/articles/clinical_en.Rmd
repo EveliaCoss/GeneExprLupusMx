@@ -92,12 +92,16 @@ If you do not have this lesson's packages yet, install them (only once):
 
 ```{r install, eval = FALSE}
 # install.packages("pak")
-pak::pak(c("EveliaCoss/GeneExprLupusMx", "tidyverse", "cowplot"))
+pak::pak(c("EveliaCoss/GeneExprLupusMx", "dplyr", "tidyr", "purrr", "ggplot2",
+           "cowplot"))
 ```
 
 ```{r setup}
 library(GeneExprLupusMx) # our data
-library(tidyverse)       # table manipulation (dplyr) and plots (ggplot2)
+library(dplyr)           # table manipulation
+library(tidyr)           # reshaping tables
+library(purrr)           # applying a function to each element
+library(ggplot2)         # plots
 library(cowplot)         # combine several plots into a panel
 ```
 

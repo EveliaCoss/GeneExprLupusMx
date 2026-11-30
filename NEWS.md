@@ -6,11 +6,13 @@
 - Only the "Get started" guides (`intro_es`, `intro_en`) are installed as vignettes. The lessons, the functions guide and the data download page are now only on the [website](https://eveliacoss.github.io/GeneExprLupusMx/).
 - Smaller figures, and the unused logo, `overview.png` and cell illustrations were removed.
 - `MASS` is no longer in `Suggests`, since no lesson uses it.
+- `tidyverse` is no longer in `Suggests`: the lessons load only the packages they use (`dplyr`, `tidyr`, `tibble`, `purrr`, `stringr` and `ggplot2`), which installs 31 fewer packages. `gprofiler2`, used in lessons 4, 5 and 7, is now in `Suggests` (@mariameraz).
 
 ## Installation
 
 - The installation instructions (README, website, vignettes and lessons) now use `pak::pak()`, which also installs the Bioconductor packages. The `biocViews` field was removed from `DESCRIPTION`.
 - Each lesson starts with the line to install the packages it uses.
+- The README and the "Get started" guides explain how to install all the suggested packages at once with `pak::pak("EveliaCoss/GeneExprLupusMx", dependencies = TRUE)`, including those used only inside the functions, such as `org.Hs.eg.db` and `rrvgo` (@mariameraz).
 
 ## Functions
 

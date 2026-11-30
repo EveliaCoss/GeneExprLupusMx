@@ -45,14 +45,18 @@ Suggests:
     ggh4x,
     ggplot2,
     ggrepel,
+    gprofiler2,
     knitr,
     org.Hs.eg.db,
+    purrr,
     rmarkdown,
     rrvgo,
     scales,
+    stringr,
     SummarizedExperiment,
     testthat (>= 3.3.0),
-    tidyverse,
+    tibble,
+    tidyr,
     withr
 Config/testthat/edition: 3
 VignetteBuilder: knitr

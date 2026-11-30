@@ -38,12 +38,20 @@ knitr::include_graphics("img/overview_promo.png")
 
 ## Instalación
 
-Instala el paquete desde [GitHub](https://github.com/EveliaCoss/GeneExprLupusMx). Algunas lecciones usan además `DESeq2`, disponible en [Bioconductor](https://bioconductor.org/packages/DESeq2):
+Instala el paquete desde [GitHub](https://github.com/EveliaCoss/GeneExprLupusMx):
 
 ```{r install, eval = FALSE}
-install.packages(c("pak", "tidyverse"))
-pak::pak(c("EveliaCoss/GeneExprLupusMx", "DESeq2"))
+install.packages("pak")
+pak::pak("EveliaCoss/GeneExprLupusMx")
 ```
+
+Si vas a seguir todas las lecciones, instala también los paquetes sugeridos (`DESeq2`, `ComplexHeatmap`, `dplyr`, `ggplot2`, entre otros). Algunos vienen de [Bioconductor](https://bioconductor.org/), y `pak` también los instala:
+
+```{r install-all, eval = FALSE}
+pak::pak("EveliaCoss/GeneExprLupusMx", dependencies = TRUE)
+```
+
+Cada lección empieza con la línea para instalar solo los paquetes que usa.
 
 Una vez instalado, cárgalo:
 

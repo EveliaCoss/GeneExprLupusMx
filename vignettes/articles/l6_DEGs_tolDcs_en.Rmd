@@ -83,12 +83,15 @@ If you do not have this lesson's packages yet, install them (only once):
 ```{r install, eval = FALSE}
 # install.packages("pak")
 pak::pak(c("EveliaCoss/GeneExprLupusMx", "ComplexHeatmap", "circlize",
-           "tidyverse"))
+           "dplyr", "tidyr", "purrr", "ggplot2"))
 ```
 
 ```{r setup}
 library(GeneExprLupusMx) # package data
-library(tidyverse)       # table manipulation and plots
+library(dplyr)           # table manipulation
+library(tidyr)           # reshaping tables
+library(purrr)           # applying a function to each element
+library(ggplot2)         # plots
 library(ComplexHeatmap)  # heatmaps
 library(circlize)        # color scales for ComplexHeatmap
 

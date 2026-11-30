@@ -121,8 +121,9 @@ El resultado es una tabla: cuántas lecturas tiene cada gen en cada muestra. A e
 Instala el paquete desde [GitHub](https://github.com/EveliaCoss/GeneExprLupusMx) y `DESeq2` desde [Bioconductor](https://bioconductor.org/packages/DESeq2). Solo necesitas hacerlo una vez.
 
 ```{r install, eval = FALSE}
-install.packages(c("pak", "tidyverse"))
-pak::pak(c("EveliaCoss/GeneExprLupusMx", "DESeq2"))
+# install.packages("pak")
+pak::pak(c("EveliaCoss/GeneExprLupusMx", "DESeq2",
+           "dplyr", "tidyr", "tibble", "ggplot2", "ggrepel", "cowplot"))
 ```
 
 ### Cargar los paquetes
@@ -130,7 +131,10 @@ pak::pak(c("EveliaCoss/GeneExprLupusMx", "DESeq2"))
 ```{r setup}
 library(GeneExprLupusMx) # nuestros datos
 library(DESeq2)          # normalización y análisis de RNA-seq
-library(tidyverse)       # manipulación de tablas (dplyr) y gráficas (ggplot2)
+library(dplyr)           # manipulación de tablas
+library(tidyr)           # cambiar la forma de las tablas
+library(tibble)          # nombres de fila a columna y viceversa
+library(ggplot2)         # gráficas
 library(ggrepel)         # etiquetas que no se enciman en ggplot2
 library(cowplot)         # unir varias gráficas en un panel
 
@@ -139,7 +143,7 @@ filtered_txi <- download_data("filtered_txi")
 ```
 
 ::: {.alert .alert-warning}
-**El orden importa.** `DESeq2` y `dplyr` tienen funciones con el mismo nombre (por ejemplo, `count()` y `select()`). R usa la del último paquete cargado; por eso cargamos `tidyverse` al final. Si tienes dudas, escribe el paquete explícitamente: `dplyr::count()`.
+**El orden importa.** `DESeq2` y `dplyr` tienen funciones con el mismo nombre (por ejemplo, `count()` y `select()`). R usa la del último paquete cargado; por eso cargamos `dplyr` después de `DESeq2`. Si tienes dudas, escribe el paquete explícitamente: `dplyr::count()`.
 :::
 
 Definimos los colores que usaremos en todas las gráficas, para que cada tipo celular y cada grupo tengan siempre el mismo color:

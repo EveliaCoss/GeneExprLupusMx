@@ -40,10 +40,10 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 pak::pak("EveliaCoss/GeneExprLupusMx")
 ```
 
-Algunas lecciones usan paquetes de Bioconductor, que `pak` también instala / Some lessons use Bioconductor packages, which `pak` also installs:
+Para seguir todas las lecciones, instala también los paquetes sugeridos (algunos son de Bioconductor; `pak` también los instala) / To follow all the lessons, also install the suggested packages (some are from Bioconductor; `pak` installs them too):
 
 ```r
-pak::pak(c("DESeq2", "ComplexHeatmap"))
+pak::pak("EveliaCoss/GeneExprLupusMx", dependencies = TRUE)
 ```
 
 ## Lecciones / Lessons
@@ -102,7 +102,7 @@ Este DOI siempre apunta a la versión más reciente; en [Zenodo](https://doi.org
 **Software libre.** Gracias a las autoras, autores y comunidades que desarrollan y mantienen los paquetes de libre uso que hacen posibles las lecciones. **/** Thanks to the authors and communities who develop and maintain the free and open-source packages that make the lessons possible:
 
 - **Bioconductor:** [DESeq2](https://bioconductor.org/packages/DESeq2), [tximport](https://bioconductor.org/packages/tximport), [SummarizedExperiment](https://bioconductor.org/packages/SummarizedExperiment), [ComplexHeatmap](https://bioconductor.org/packages/ComplexHeatmap), [rrvgo](https://bioconductor.org/packages/rrvgo) y / and [org.Hs.eg.db](https://bioconductor.org/packages/org.Hs.eg.db).
-- **Análisis y visualización / Analysis and visualization:** [tidyverse](https://CRAN.R-project.org/package=tidyverse) ([dplyr](https://CRAN.R-project.org/package=dplyr), [ggplot2](https://CRAN.R-project.org/package=ggplot2), [tidyr](https://CRAN.R-project.org/package=tidyr), [purrr](https://CRAN.R-project.org/package=purrr)…), [gprofiler2](https://CRAN.R-project.org/package=gprofiler2), [circlize](https://CRAN.R-project.org/package=circlize), [cowplot](https://CRAN.R-project.org/package=cowplot), [ggrepel](https://CRAN.R-project.org/package=ggrepel), [ggh4x](https://CRAN.R-project.org/package=ggh4x), [scales](https://CRAN.R-project.org/package=scales), [readxl](https://CRAN.R-project.org/package=readxl) y / and [stringi](https://CRAN.R-project.org/package=stringi).
+- **Análisis y visualización / Analysis and visualization:** [dplyr](https://CRAN.R-project.org/package=dplyr), [ggplot2](https://CRAN.R-project.org/package=ggplot2), [tidyr](https://CRAN.R-project.org/package=tidyr), [tibble](https://CRAN.R-project.org/package=tibble), [purrr](https://CRAN.R-project.org/package=purrr), [stringr](https://CRAN.R-project.org/package=stringr), [gprofiler2](https://CRAN.R-project.org/package=gprofiler2), [circlize](https://CRAN.R-project.org/package=circlize), [cowplot](https://CRAN.R-project.org/package=cowplot), [ggrepel](https://CRAN.R-project.org/package=ggrepel), [ggh4x](https://CRAN.R-project.org/package=ggh4x), [scales](https://CRAN.R-project.org/package=scales), [readxl](https://CRAN.R-project.org/package=readxl) y / and [stringi](https://CRAN.R-project.org/package=stringi).
 - **Desarrollo y documentación / Development and documentation:** [knitr](https://CRAN.R-project.org/package=knitr), [rmarkdown](https://CRAN.R-project.org/package=rmarkdown), [pkgdown](https://CRAN.R-project.org/package=pkgdown), [roxygen2](https://CRAN.R-project.org/package=roxygen2), [usethis](https://CRAN.R-project.org/package=usethis), [testthat](https://CRAN.R-project.org/package=testthat), [pak](https://CRAN.R-project.org/package=pak) y / and [BiocManager](https://CRAN.R-project.org/package=BiocManager).
 
 También agradecemos a los recursos abiertos [g:Profiler](https://biit.cs.ut.ee/gprofiler/), [Gene Ontology](https://geneontology.org/) y [Reactome](https://reactome.org/), y a las voluntarias que participaron en el estudio. **/** We also thank the open resources [g:Profiler](https://biit.cs.ut.ee/gprofiler/), [Gene Ontology](https://geneontology.org/) and [Reactome](https://reactome.org/), and the volunteers who took part in the study.

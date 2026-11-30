@@ -66,11 +66,11 @@ erythematosus*](https://www.frontiersin.org/journals/immunology/articles/10.3389
 pak::pak("EveliaCoss/GeneExprLupusMx")
 ```
 
-Algunas lecciones usan paquetes de Bioconductor, que `pak` también
-instala:
+Para seguir todas las lecciones, instala también los paquetes sugeridos
+(algunos son de Bioconductor; `pak` también los instala):
 
 ``` r
-pak::pak(c("DESeq2", "ComplexHeatmap"))
+pak::pak("EveliaCoss/GeneExprLupusMx", dependencies = TRUE)
 ```
 
 ### Lecciones
@@ -208,11 +208,12 @@ lecciones:
   [rrvgo](https://bioconductor.org/packages/rrvgo) y
   [org.Hs.eg.db](https://bioconductor.org/packages/org.Hs.eg.db).
 - **Análisis y visualización:**
-  [tidyverse](https://CRAN.R-project.org/package=tidyverse)
-  ([dplyr](https://CRAN.R-project.org/package=dplyr),
+  [dplyr](https://CRAN.R-project.org/package=dplyr),
   [ggplot2](https://CRAN.R-project.org/package=ggplot2),
   [tidyr](https://CRAN.R-project.org/package=tidyr),
-  [purrr](https://CRAN.R-project.org/package=purrr)…),
+  [tibble](https://CRAN.R-project.org/package=tibble),
+  [purrr](https://CRAN.R-project.org/package=purrr),
+  [stringr](https://CRAN.R-project.org/package=stringr),
   [gprofiler2](https://CRAN.R-project.org/package=gprofiler2),
   [circlize](https://CRAN.R-project.org/package=circlize),
   [cowplot](https://CRAN.R-project.org/package=cowplot),
@@ -288,10 +289,11 @@ erythematosus*](https://www.frontiersin.org/journals/immunology/articles/10.3389
 pak::pak("EveliaCoss/GeneExprLupusMx")
 ```
 
-Some lessons use Bioconductor packages, which `pak` also installs:
+To follow all the lessons, also install the suggested packages (some are
+from Bioconductor; `pak` installs them too):
 
 ``` r
-pak::pak(c("DESeq2", "ComplexHeatmap"))
+pak::pak("EveliaCoss/GeneExprLupusMx", dependencies = TRUE)
 ```
 
 ### Lessons
@@ -427,11 +429,12 @@ lessons possible:
   [rrvgo](https://bioconductor.org/packages/rrvgo) and
   [org.Hs.eg.db](https://bioconductor.org/packages/org.Hs.eg.db).
 - **Analysis and visualization:**
-  [tidyverse](https://CRAN.R-project.org/package=tidyverse)
-  ([dplyr](https://CRAN.R-project.org/package=dplyr),
+  [dplyr](https://CRAN.R-project.org/package=dplyr),
   [ggplot2](https://CRAN.R-project.org/package=ggplot2),
   [tidyr](https://CRAN.R-project.org/package=tidyr),
-  [purrr](https://CRAN.R-project.org/package=purrr)…),
+  [tibble](https://CRAN.R-project.org/package=tibble),
+  [purrr](https://CRAN.R-project.org/package=purrr),
+  [stringr](https://CRAN.R-project.org/package=stringr),
   [gprofiler2](https://CRAN.R-project.org/package=gprofiler2),
   [circlize](https://CRAN.R-project.org/package=circlize),
   [cowplot](https://CRAN.R-project.org/package=cowplot),

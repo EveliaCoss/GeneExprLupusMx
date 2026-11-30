@@ -84,12 +84,17 @@ Si aún no tienes los paquetes de esta lección, instálalos (solo una vez):
 ```{r install, eval = FALSE}
 # install.packages("pak")
 pak::pak(c("EveliaCoss/GeneExprLupusMx", "DESeq2", "ComplexHeatmap", "circlize",
-           "tidyverse", "cowplot"))
+           "dplyr", "tidyr", "tibble", "purrr", "ggplot2",
+           "cowplot"))
 ```
 
 ```{r setup}
 library(GeneExprLupusMx) # datos del paquete
-library(tidyverse)       # manipulación de tablas y gráficas
+library(dplyr)           # manipulación de tablas
+library(tidyr)           # cambiar la forma de las tablas
+library(tibble)          # nombres de fila a columna y viceversa
+library(purrr)           # aplicar una función a cada elemento
+library(ggplot2)         # gráficas
 library(ComplexHeatmap)  # heatmaps
 library(circlize)        # escalas de color para ComplexHeatmap
 library(cowplot)         # unir gráficas en paneles

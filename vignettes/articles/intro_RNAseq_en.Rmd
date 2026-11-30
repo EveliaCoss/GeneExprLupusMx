@@ -121,8 +121,9 @@ The result is a table: how many reads each gene has in each sample. We call this
 Install the package from [GitHub](https://github.com/EveliaCoss/GeneExprLupusMx) and `DESeq2` from [Bioconductor](https://bioconductor.org/packages/DESeq2). You only need to do this once.
 
 ```{r install, eval = FALSE}
-install.packages(c("pak", "tidyverse"))
-pak::pak(c("EveliaCoss/GeneExprLupusMx", "DESeq2"))
+# install.packages("pak")
+pak::pak(c("EveliaCoss/GeneExprLupusMx", "DESeq2",
+           "dplyr", "tidyr", "tibble", "ggplot2", "ggrepel", "cowplot"))
 ```
 
 ### Load the packages
@@ -130,7 +131,10 @@ pak::pak(c("EveliaCoss/GeneExprLupusMx", "DESeq2"))
 ```{r setup}
 library(GeneExprLupusMx) # our data
 library(DESeq2)          # RNA-seq normalization and analysis
-library(tidyverse)       # table manipulation (dplyr) and plots (ggplot2)
+library(dplyr)           # table manipulation
+library(tidyr)           # reshaping tables
+library(tibble)          # row names to columns and back
+library(ggplot2)         # plots
 library(ggrepel)         # non-overlapping labels in ggplot2
 library(cowplot)         # combine several plots into a panel
 
@@ -139,7 +143,7 @@ filtered_txi <- download_data("filtered_txi")
 ```
 
 ::: {.alert .alert-warning}
-**Order matters.** `DESeq2` and `dplyr` have functions with the same name (for example, `count()` and `select()`). R uses the one from the last package loaded; that is why we load `tidyverse` last. If in doubt, write the package explicitly: `dplyr::count()`.
+**Order matters.** `DESeq2` and `dplyr` have functions with the same name (for example, `count()` and `select()`). R uses the one from the last package loaded; that is why we load `dplyr` after `DESeq2`. If in doubt, write the package explicitly: `dplyr::count()`.
 :::
 
 We define the colors we will use in all the plots, so that each cell type and each group always have the same color:
