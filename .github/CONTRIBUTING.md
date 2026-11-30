@@ -24,7 +24,7 @@
 
 1. Haz un *fork* y clónalo, por ejemplo con `usethis::create_from_github("EveliaCoss/GeneExprLupusMx", fork = TRUE)`.
 2. Instala todas las dependencias, incluidas las de `Suggests`, con `pak::local_install_dev_deps()`, y crea una rama con `usethis::pr_init("descripcion-breve")`.
-3. Haz tus cambios. Si cambias una función, agrega o actualiza sus pruebas y comprueba que `devtools::check()` pase sin errores.
+3. Haz tus cambios. Si cambias una función, agrega o actualiza sus pruebas y comprueba que `devtools::check()` pase sin errores. Si cambias una lección, el README o la documentación, comprueba que la página web se construya sin errores con `pkgdown::build_site()` (para revisar una sola lección, usa por ejemplo `pkgdown::build_article("articles/l3_DEGs_es")`).
 4. Si el cambio es visible para quien usa el paquete, agrega una línea al inicio de `NEWS.md`.
 5. Envía el *pull request* con `usethis::pr_push()`.
 
@@ -56,7 +56,7 @@ Thank you for your interest in GeneExprLupusMx! You can write in Spanish or in E
 
 1. Fork and clone the repository, for example with `usethis::create_from_github("EveliaCoss/GeneExprLupusMx", fork = TRUE)`.
 2. Install all the dependencies, including those in `Suggests`, with `pak::local_install_dev_deps()`, and create a branch with `usethis::pr_init("brief-description")`.
-3. Make your changes. If you change a function, add or update its tests and check that `devtools::check()` passes without errors.
+3. Make your changes. If you change a function, add or update its tests and check that `devtools::check()` passes without errors. If you change a lesson, the README or the documentation, check that the website builds without errors with `pkgdown::build_site()` (to check a single lesson, use for example `pkgdown::build_article("articles/l3_DEGs_en")`).
 4. If the change is visible to package users, add a bullet at the top of `NEWS.md`.
 5. Submit the pull request with `usethis::pr_push()`.
 

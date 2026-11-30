@@ -4,9 +4,15 @@ title: "Registro de cambios"
 
 # GeneExprLupusMx (versión en desarrollo)
 
+## Cambios que rompen compatibilidad
+
+- El paquete ahora requiere R >= 4.0 (la versión 0.1.0 pedía R >= 3.5), porque `download_data()` guarda los datos con `tools::R_user_dir()` (@mariameraz).
+- `filtered_txi`, `dds` y `zscore_mat` ya no están disponibles con solo cargar el paquete. Se obtienen con `download_data()`, por ejemplo `filtered_txi <- download_data("filtered_txi")`.
+- Las lecciones ya no se instalan como viñetas, así que `vignette()` solo abre las guías de "Primeros pasos" (`intro_es`, `intro_en`). Las lecciones están en la [página web](https://eveliacoss.github.io/GeneExprLupusMx/).
+
 ## Paquete más ligero
 
-- Los tres objetos más grandes (`filtered_txi`, `dds` y `zscore_mat`) ya no se instalan con el paquete. Están como archivos del *release* v0.1.0 de GitHub, y la nueva función `download_data()` los descarga la primera vez que se usan y después lee la copia guardada. El paquete ahora requiere R >= 4.0.
+- Los tres objetos más grandes (`filtered_txi`, `dds` y `zscore_mat`) ya no se instalan con el paquete. Están como archivos del *release* v0.1.0 de GitHub, y la nueva función `download_data()` los descarga la primera vez que se usan y después lee la copia guardada.
 - Solo las guías de "Primeros pasos" (`intro_es`, `intro_en`) se instalan como viñetas. Las lecciones, la guía de funciones y la página de descarga de datos ahora están solo en la [página web](https://eveliacoss.github.io/GeneExprLupusMx/).
 - Figuras más ligeras; se quitaron el logo, `overview.png` y las ilustraciones de células, que no se usaban.
 - `MASS` ya no está en `Suggests`, porque ninguna lección lo usa.
@@ -38,6 +44,7 @@ title: "Registro de cambios"
 
 - Nueva guía para contribuir (`CONTRIBUTING.md`) y plantillas de *issues* para reportar un error o sugerir una idea, en español e inglés.
 - El código de conducta ahora está adaptado del [Código de Conducta de los VieRnes de Bioinformática](https://viernesbioinformatica.github.io/codigo/).
+- La guía para contribuir pide comprobar que la página web se construya con `pkgdown::build_site()` cuando un *pull request* cambia las lecciones, el README o la documentación (@mariameraz).
 
 ## Pruebas
 

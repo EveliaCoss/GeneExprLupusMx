@@ -1,8 +1,14 @@
 # GeneExprLupusMx (development version)
 
+## Breaking changes
+
+- The package now requires R >= 4.0 (version 0.1.0 required R >= 3.5), because `download_data()` saves the data with `tools::R_user_dir()` (@mariameraz).
+- `filtered_txi`, `dds` and `zscore_mat` are no longer available just by loading the package. Get them with `download_data()`, for example `filtered_txi <- download_data("filtered_txi")`.
+- The lessons are no longer installed as vignettes, so `vignette()` only opens the "Get started" guides (`intro_es`, `intro_en`). The lessons are on the [website](https://eveliacoss.github.io/GeneExprLupusMx/).
+
 ## Smaller package
 
-- The three largest objects (`filtered_txi`, `dds` and `zscore_mat`) are no longer installed with the package. They are files of the v0.1.0 GitHub release, and the new function `download_data()` downloads them the first time they are used and then reads the saved copy. The package now requires R >= 4.0.
+- The three largest objects (`filtered_txi`, `dds` and `zscore_mat`) are no longer installed with the package. They are files of the v0.1.0 GitHub release, and the new function `download_data()` downloads them the first time they are used and then reads the saved copy.
 - Only the "Get started" guides (`intro_es`, `intro_en`) are installed as vignettes. The lessons, the functions guide and the data download page are now only on the [website](https://eveliacoss.github.io/GeneExprLupusMx/).
 - Smaller figures, and the unused logo, `overview.png` and cell illustrations were removed.
 - `MASS` is no longer in `Suggests`, since no lesson uses it.
@@ -34,6 +40,7 @@
 
 - New contributing guide (`CONTRIBUTING.md`) and issue templates to report a bug or suggest an idea, in Spanish and English.
 - The code of conduct is now adapted from the [VieRnes de Bioinformática Code of Conduct](https://viernesbioinformatica.github.io/codigo/).
+- The contributing guide asks to check that the website builds with `pkgdown::build_site()` when a pull request changes the lessons, the README or the documentation (@mariameraz).
 
 ## Tests
 
