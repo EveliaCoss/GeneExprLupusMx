@@ -151,6 +151,25 @@
 <h2 id="geneexprlupusmx-versión-en-desarrollo">GeneExprLupusMx (versión en desarrollo)<a class="anchor" aria-label="anchor" href="#geneexprlupusmx-versi%C3%B3n-en-desarrollo"></a>
 </h2>
 <div class="section level3">
+<h3 id="cambios-que-rompen-compatibilidad">Cambios que rompen compatibilidad<a class="anchor" aria-label="anchor" href="#cambios-que-rompen-compatibilidad"></a>
+</h3>
+<ul>
+<li>El paquete ahora requiere R &gt;= 4.0 (la versión 0.1.0 pedía R
+&gt;= 3.5), porque <code><a href="../reference/download_data.html">download_data()</a></code> guarda los datos con
+<code><a href="https://rdrr.io/r/tools/userdir.html" class="external-link">tools::R_user_dir()</a></code> (<span class="citation">@mariameraz</span>).</li>
+<li>
+<code>filtered_txi</code>, <code>dds</code> y
+<code>zscore_mat</code> ya no están disponibles con solo cargar el
+paquete. Se obtienen con <code><a href="../reference/download_data.html">download_data()</a></code>, por ejemplo
+<code>filtered_txi &lt;- download_data("filtered_txi")</code>.</li>
+<li>Las lecciones ya no se instalan como viñetas, así que
+<code><a href="https://rdrr.io/r/utils/vignette.html" class="external-link">vignette()</a></code> solo abre las guías de “Primeros pasos”
+(<code>intro_es</code>, <code>intro_en</code>). Las lecciones están en
+la <a href="https://eveliacoss.github.io/GeneExprLupusMx/">página
+web</a>.</li>
+</ul>
+</div>
+<div class="section level3">
 <h3 id="paquete-más-ligero">Paquete más ligero<a class="anchor" aria-label="anchor" href="#paquete-m%C3%A1s-ligero"></a>
 </h3>
 <ul>
@@ -158,8 +177,7 @@
 <code>dds</code> y <code>zscore_mat</code>) ya no se instalan con el
 paquete. Están como archivos del <em>release</em> v0.1.0 de GitHub, y la
 nueva función <code><a href="../reference/download_data.html">download_data()</a></code> los descarga la primera vez
-que se usan y después lee la copia guardada. El paquete ahora requiere R
-&gt;= 4.0.</li>
+que se usan y después lee la copia guardada.</li>
 <li>Solo las guías de “Primeros pasos” (<code>intro_es</code>,
 <code>intro_en</code>) se instalan como viñetas. Las lecciones, la guía
 de funciones y la página de descarga de datos ahora están solo en la <a href="https://eveliacoss.github.io/GeneExprLupusMx/">página
@@ -248,6 +266,9 @@ plantillas de <em>issues</em> para reportar un error o sugerir una idea,
 en español e inglés.</li>
 <li>El código de conducta ahora está adaptado del <a href="https://viernesbioinformatica.github.io/codigo/" class="external-link">Código de
 Conducta de los VieRnes de Bioinformática</a>.</li>
+<li>La guía para contribuir pide comprobar que la página web se
+construya con <code><a href="https://pkgdown.r-lib.org/reference/build_site.html" class="external-link">pkgdown::build_site()</a></code> cuando un <em>pull
+request</em> cambia las lecciones, el README o la documentación (<span class="citation">@mariameraz</span>).</li>
 </ul>
 </div>
 <div class="section level3">

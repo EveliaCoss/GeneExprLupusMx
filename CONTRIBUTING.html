@@ -134,7 +134,7 @@
 <h3 id="pull-requests"><em>Pull requests</em><a class="anchor" aria-label="anchor" href="#pull-requests"></a></h3>
 <ol style="list-style-type: decimal"><li>Haz un <em>fork</em> y clónalo, por ejemplo con <code>usethis::create_from_github("EveliaCoss/GeneExprLupusMx", fork = TRUE)</code>.</li>
 <li>Instala todas las dependencias, incluidas las de <code>Suggests</code>, con <code><a href="https://pak.r-lib.org/reference/local_install_dev_deps.html" class="external-link">pak::local_install_dev_deps()</a></code>, y crea una rama con <code>usethis::pr_init("descripcion-breve")</code>.</li>
-<li>Haz tus cambios. Si cambias una función, agrega o actualiza sus pruebas y comprueba que <code>devtools::check()</code> pase sin errores.</li>
+<li>Haz tus cambios. Si cambias una función, agrega o actualiza sus pruebas y comprueba que <code>devtools::check()</code> pase sin errores. Si cambias una lección, el README o la documentación, comprueba que la página web se construya sin errores con <code><a href="https://pkgdown.r-lib.org/reference/build_site.html" class="external-link">pkgdown::build_site()</a></code> (para revisar una sola lección, usa por ejemplo <code>pkgdown::build_article("articles/l3_DEGs_es")</code>).</li>
 <li>Si el cambio es visible para quien usa el paquete, agrega una línea al inicio de <code>NEWS.md</code>.</li>
 <li>Envía el <em>pull request</em> con <code>usethis::pr_push()</code>.</li>
 </ol><p>Para cambios grandes, abre primero un <em>issue</em> para que lo platiquemos.</p>
@@ -173,7 +173,7 @@
 <h3 id="pull-requests-1">Pull requests<a class="anchor" aria-label="anchor" href="#pull-requests-1"></a></h3>
 <ol style="list-style-type: decimal"><li>Fork and clone the repository, for example with <code>usethis::create_from_github("EveliaCoss/GeneExprLupusMx", fork = TRUE)</code>.</li>
 <li>Install all the dependencies, including those in <code>Suggests</code>, with <code><a href="https://pak.r-lib.org/reference/local_install_dev_deps.html" class="external-link">pak::local_install_dev_deps()</a></code>, and create a branch with <code>usethis::pr_init("brief-description")</code>.</li>
-<li>Make your changes. If you change a function, add or update its tests and check that <code>devtools::check()</code> passes without errors.</li>
+<li>Make your changes. If you change a function, add or update its tests and check that <code>devtools::check()</code> passes without errors. If you change a lesson, the README or the documentation, check that the website builds without errors with <code><a href="https://pkgdown.r-lib.org/reference/build_site.html" class="external-link">pkgdown::build_site()</a></code> (to check a single lesson, use for example <code>pkgdown::build_article("articles/l3_DEGs_en")</code>).</li>
 <li>If the change is visible to package users, add a bullet at the top of <code>NEWS.md</code>.</li>
 <li>Submit the pull request with <code>usethis::pr_push()</code>.</li>
 </ol><p>For big changes, please open an issue first so we can discuss it.</p>
