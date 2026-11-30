@@ -54,10 +54,10 @@ erythematosus*](https://www.frontiersin.org/journals/immunology/articles/10.3389
   lecciones, la viñeta de introducción, las imágenes de resumen de cada
   lección y el registro de cambios.
 - **Solo en inglés:** los nombres de las funciones y de sus argumentos,
-  y la ayuda de R (por ejemplo, `?create_heatmap` o `?filtered_txi`).
-  Elegimos el inglés para que el paquete sea compatible con el resto del
-  ecosistema de R (Bioconductor, tidyverse) y porque los nombres quedan
-  más cortos que en español.
+  y la ayuda de R (por ejemplo, `?create_expression_heatmap` o
+  `?filtered_txi`). Elegimos el inglés para que el paquete sea
+  compatible con el resto del ecosistema de R (Bioconductor, tidyverse)
+  y porque los nombres quedan más cortos que en español.
 
 ### Instalación
 
@@ -113,7 +113,7 @@ Por ahora solo está disponible en español.
 
 ``` r
 library(GeneExprLupusMx)
-filtered_txi <- download_data("filtered_txi") # solo descarga la primera vez
+filtered_txi <- download_data("filtered_txi") # descarga la primera vez; después lee la copia guardada
 dim(filtered_txi$counts) # genes x muestras
 #> [1] 21718    99
 table(metadata_cleaned$Group, metadata_cleaned$Cell_type)
@@ -278,9 +278,10 @@ erythematosus*](https://www.frontiersin.org/journals/immunology/articles/10.3389
   introduction vignette, the summary images of each lesson and the
   changelog.
 - **English only:** function and argument names, and the R help pages
-  (e.g. `?create_heatmap` or `?filtered_txi`). We chose English for
-  compatibility with the rest of the R ecosystem (Bioconductor,
-  tidyverse) and because the names are shorter than in Spanish.
+  (e.g. `?create_expression_heatmap` or `?filtered_txi`). We chose
+  English for compatibility with the rest of the R ecosystem
+  (Bioconductor, tidyverse) and because the names are shorter than in
+  Spanish.
 
 ### Installation
 
@@ -335,7 +336,7 @@ now, it is only available in Spanish.
 
 ``` r
 library(GeneExprLupusMx)
-filtered_txi <- download_data("filtered_txi") # only downloads the first time
+filtered_txi <- download_data("filtered_txi") # downloads the first time; then reads the saved copy
 dim(filtered_txi$counts) # genes x samples
 #> [1] 21718    99
 table(metadata_cleaned$Group, metadata_cleaned$Cell_type)

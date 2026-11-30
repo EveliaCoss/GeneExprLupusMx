@@ -1,6 +1,6 @@
 ---
 title: "How to use the package functions"
-subtitle: "get_heatmap_mat(), create_heatmap(), process_go() and reduce_go_terms()"
+subtitle: "get_heatmap_mat(), create_expression_heatmap(), process_go() and reduce_go_terms()"
 output: rmarkdown::html_vignette
 date: "`r Sys.Date()`"
 package: "GeneExprLupusMx"
@@ -34,7 +34,7 @@ Besides the data, `GeneExprLupusMx` includes four functions used throughout the 
 | Function | What is it for? | Used in |
 |---------|------------------|-----------|
 | `get_heatmap_mat()` | Turns a `DESeqDataSet` into a z-score matrix ready for a *heatmap* | Lesson 3 |
-| `create_heatmap()` | Draws a `ComplexHeatmap` *heatmap* with a color annotation; several can be stacked | Lesson 3 |
+| `create_expression_heatmap()` | Draws a `ComplexHeatmap` *heatmap* with a color annotation; several can be stacked | Lesson 3 |
 | `process_go()` | Reduces the redundant GO terms of **one** enrichment file and plots the parent terms | — |
 | `reduce_go_terms()` | Applies `process_go()` to **all** the enrichment files in a folder | — |
 
@@ -58,7 +58,8 @@ library(DESeq2)          # DESeqDataSet object
 library(ComplexHeatmap)  # heatmaps
 library(dplyr)           # table manipulation
 
-# Large package objects: downloaded only the first time (see ?download_data)
+# Large package objects: load them with download_data() in every session.
+# They are downloaded only the first time; then they are read from your computer.
 dds <- download_data("dds")
 ```
 
@@ -101,28 +102,28 @@ summary(apply(mo_mat, 1, sd))
 **With your data:** any `DESeqDataSet` works. The `sample_order` argument is optional; if you omit it, the columns keep the order of the object.
 :::
 
-## 3. `create_heatmap()`: a *heatmap* ready to combine
+## 3. `create_expression_heatmap()`: a *heatmap* ready to combine
 
-`create_heatmap()` draws the matrix with `ComplexHeatmap`, adds a color bar on the right (for example, the cell type color) and lets you split the columns with `split`. We plot the interferon-stimulated genes (ISGs) from lesson 2 in monocytes, split by group:
+`create_expression_heatmap()` draws the matrix with `ComplexHeatmap`, adds a color bar on the right (for example, the cell type color) and lets you split the columns with `split`. We plot the interferon-stimulated genes (ISGs) from lesson 2 in monocytes, split by group:
 
-```{r create_heatmap, fig.width = 8, fig.height = 3.5}
+```{r create_expression_heatmap, fig.width = 8, fig.height = 3.5}
 isg_extended <- c("IFI27", "IFI44L", "IFI44", "USP18", "IFI6", "ISG15", "MX1", "RSAD2", "IFIT1", "OAS1")
 
-ht_mo <- create_heatmap(mo_mat[isg_extended, ],
-                        color = cell_color[["monocyte"]],
-                        split = mo$Group[match(mo_order, colnames(mo))])
+ht_mo <- create_expression_heatmap(mo_mat[isg_extended, ],
+                                   color = cell_color[["monocyte"]],
+                                   split = mo$Group[match(mo_order, colnames(mo))])
 draw(ht_mo)
 ```
 
 The function does not show gene names, so it works the same with thousands of genes. Since it returns a `Heatmap` object, you can combine it with other `ComplexHeatmap` pieces; for example, add the names with a text annotation:
 
-```{r create_heatmap_names, fig.width = 8, fig.height = 3.5}
+```{r create_expression_heatmap_names, fig.width = 8, fig.height = 3.5}
 draw(ht_mo + rowAnnotation(gene = anno_text(isg_extended)))
 ```
 
 ### 3.1 Stacking several *heatmaps*
 
-The advantage of `create_heatmap()` is that the *heatmaps* share the same format and can be **stacked** with `%v%`. For that, the columns must be the same in all of them: we use each volunteer identifier (the part of `sample_ID` before the underscore) and the same order in the three cell types.
+The advantage of `create_expression_heatmap()` is that the *heatmaps* share the same format and can be **stacked** with `%v%`. For that, the columns must be the same in all of them: we use each volunteer identifier (the part of `sample_ID` before the underscore) and the same order in the three cell types.
 
 ```{r stack_mats}
 volunteer_order <- unique(sub("_.*", "", mo_order)) # same volunteer order for all
@@ -141,9 +142,10 @@ sapply(isg_mats, dim)
 ```{r stack_heatmaps, fig.width = 8, fig.height = 6}
 group_split <- volunteer_info$Group[match(volunteer_order, volunteer_info$Volunteer_ID)]
 
-ht_list <- create_heatmap(isg_mats$monocyte, cell_color[["monocyte"]], group_split) %v%
-  create_heatmap(isg_mats$moDC,  cell_color[["moDC"]],  group_split) %v%
-  create_heatmap(isg_mats$tolDC, cell_color[["tolDC"]], group_split)
+ht_list <-
+  create_expression_heatmap(isg_mats$monocyte, cell_color[["monocyte"]], group_split) %v%
+  create_expression_heatmap(isg_mats$moDC,     cell_color[["moDC"]],     group_split) %v%
+  create_expression_heatmap(isg_mats$tolDC,    cell_color[["tolDC"]],    group_split)
 draw(ht_list)
 ```
 
@@ -164,8 +166,8 @@ design(tol) <- ~ Group
 tol_order <- colnames(tol)[order(tol$Group)]
 tol_mat <- get_heatmap_mat(tol, sample_order = tol_order)
 
-ht_tol <- create_heatmap(tol_mat[chol_genes, ], color = cell_color[["tolDC"]],
-                         split = tol$Group[match(tol_order, colnames(tol))])
+ht_tol <- create_expression_heatmap(tol_mat[chol_genes, ], color = cell_color[["tolDC"]],
+                                    split = tol$Group[match(tol_order, colnames(tol))])
 draw(ht_tol + rowAnnotation(gene = anno_text(chol_genes)))
 ```
 
@@ -201,7 +203,7 @@ nrow(go_table)
 save(go_table, file = file.path(go_dir, "UP_GO_monocyte.RData"))
 ```
 
-Now we run `process_go()`. It needs at least 40 distinct GO terms; with fewer, it skips the file:
+Now we run `process_go()`. By default it needs at least 40 distinct GO terms (argument `min_terms`); with fewer, it skips the file. You can also change the similarity threshold with `threshold` (0.7 by default: a higher value groups fewer terms) and the size and resolution of the bar plot with `width`, `height` (in cm) and `dpi`:
 
 ```{r process_go, eval = has_go_pkgs}
 process_go(f = file.path(go_dir, "UP_GO_monocyte.RData"),
@@ -290,7 +292,7 @@ The most frequent parent term is **"T cell activation"**: the genes that go down
 | Function | Input | Output |
 |---------|---------|--------|
 | `get_heatmap_mat()` | `DESeqDataSet` | z-score matrix (genes × samples) |
-| `create_heatmap()` | Matrix, color and `split` | `Heatmap` object; stack it with `%v%` |
+| `create_expression_heatmap()` | Matrix, color and `split` | `Heatmap` object; stack it with `%v%` |
 | `process_go()` | One `UP_GO_*.RData` or `DOWN_GO_*.RData` file | Reduced terms (`.RData`), *treemap* and bars (`.png`) |
 | `reduce_go_terms()` | A folder with several files | The same as `process_go()`, for each file |
 

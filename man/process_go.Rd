@@ -4,7 +4,17 @@
 \alias{process_go}
 \title{Process GO Enrichment Result from a Single File}
 \usage{
-process_go(f, direction = c("UP", "DOWN"), outdir, figdir)
+process_go(
+  f,
+  direction = c("UP", "DOWN"),
+  outdir,
+  figdir,
+  min_terms = 40,
+  threshold = 0.7,
+  width = 30,
+  height = 25,
+  dpi = 300
+)
 }
 \arguments{
 \item{f}{Character. Path to the \code{.RData} file (must include full or
@@ -17,6 +27,19 @@ the type of enrichment.}
 \item{outdir}{Character. Directory to save \code{.RData} output files.}
 
 \item{figdir}{Character. Directory to save PNG plots.}
+
+\item{min_terms}{Integer. Minimum number of unique GO terms; datasets with
+fewer terms are skipped. Default \code{40}.}
+
+\item{threshold}{Numeric between 0 and 1. Similarity threshold passed to
+\code{rrvgo::reduceSimMatrix()}; higher values group fewer terms. Default
+\code{0.7}.}
+
+\item{width, height}{Numeric. Size of the bar plot, in centimeters. Default
+\code{30} x \code{25}.}
+
+\item{dpi}{Numeric. Resolution of the bar plot, in dots per inch. Default
+\code{300}.}
 }
 \value{
 Invisibly, \code{NULL}. Saves processed files and figures in
@@ -29,7 +52,8 @@ similarity reduction, merging metadata, and plotting.
 }
 \details{
 Requires the Bioconductor packages \pkg{rrvgo} and
-\pkg{org.Hs.eg.db}. Datasets with fewer than 40 unique GO terms are skipped.
+\pkg{org.Hs.eg.db}. Datasets with fewer than \code{min_terms} unique GO
+terms are skipped.
 }
 \examples{
 \donttest{

@@ -26,9 +26,11 @@ title: "Registro de cambios"
 
 ## Funciones
 
-- Nueva función `download_data()` para obtener `filtered_txi`, `dds` y `zscore_mat`. Si la carpeta de caché no tiene permiso de escritura, avisa que los datos se volverán a descargar la próxima vez.
+- Nueva función `download_data()` para obtener `filtered_txi`, `dds` y `zscore_mat`. Hay que llamarla en cada sesión: solo descarga la primera vez, del *release* v0.1.0 (los datos del artículo y las lecciones), y después lee la copia guardada (@mariameraz). Si la carpeta de caché no tiene permiso de escritura, avisa que los datos se volverán a descargar la próxima vez.
 - `processGO()` y `Reduce_GOTerm()` ahora se llaman `process_go()` y `reduce_go_terms()`, para que todas las funciones sigan el mismo estilo (`snake_case`). Los nombres anteriores siguen funcionando, pero están obsoletos y muestran una advertencia.
-- `create_heatmap()`, `get_heatmap_mat()` y `process_go()` comprueban sus paquetes sugeridos con `rlang::check_installed()`, que ofrece instalar los que falten en sesiones interactivas.
+- `create_heatmap()` ahora se llama `create_expression_heatmap()`, para que quede claro que dibuja *heatmaps* de expresión génica. El nombre anterior sigue funcionando, pero está obsoleto y muestra una advertencia. `split` ahora es `NULL` por defecto, y la función da un error claro si `common_names` no tiene un nombre por cada fila de `mat` (@mariameraz).
+- `process_go()` y `reduce_go_terms()` tienen argumentos nuevos para el número mínimo de términos GO (`min_terms`, 40 por defecto), el umbral de similitud de `rrvgo::reduceSimMatrix()` (`threshold`, 0.7 por defecto) y el tamaño y la resolución de la gráfica de barras (`width`, `height` y `dpi`). Su mensaje de error sobre archivos con más de un objeto ahora está en inglés, como los demás mensajes (@mariameraz).
+- `create_expression_heatmap()`, `get_heatmap_mat()` y `process_go()` comprueban sus paquetes sugeridos con `rlang::check_installed()`, que ofrece instalar los que falten en sesiones interactivas.
 
 ## Sitio web
 

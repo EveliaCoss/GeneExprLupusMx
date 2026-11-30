@@ -61,7 +61,7 @@ library(GeneExprLupusMx)
 
 ## ¿Qué datos contiene?
 
-El paquete incluye tres conjuntos de datos principales. `metadata_cleaned` y `volunteer_info` están disponibles en cuanto cargas el paquete. `filtered_txi` es más grande, así que no se instala con el paquete: se descarga con `download_data()` la primera vez que lo usas y después se lee desde tu computadora.
+El paquete incluye tres conjuntos de datos principales. `metadata_cleaned` y `volunteer_info` están disponibles en cuanto cargas el paquete. `filtered_txi` es más grande, así que no se instala con el paquete: se descarga con `download_data()` la primera vez que lo usas y después se lee desde tu computadora. Llama a `download_data()` en cada sesión de R en la que lo necesites.
 
 | Objeto | Qué contiene | Una fila por | Tamaño |
 |--------|--------------|--------------|--------|
@@ -96,7 +96,7 @@ Además, incluye **checkpoints**: objetos que se construyen en una lección y se
 Un vistazo rápido a cada uno:
 
 ```{r, eval = FALSE}
-filtered_txi <- download_data("filtered_txi") # solo descarga la primera vez
+filtered_txi <- download_data("filtered_txi") # descarga la primera vez; después lee la copia guardada
 dim(filtered_txi$counts)                        # genes x muestras
 #> [1] 21718    99
 ```
@@ -151,7 +151,7 @@ Las lecciones están pensadas para seguirse en orden, pero cada una puede leerse
 
 Cada lección incluye **retos** con su solución para practicar, y termina reproduciendo una figura o tabla del artículo.
 
-Además, la guía [Cómo usar las funciones del paquete](https://eveliacoss.github.io/GeneExprLupusMx/articles/functions_es.html) muestra cómo aplicar `get_heatmap_mat()`, `create_heatmap()`, `process_go()` y `reduce_go_terms()` a tus propios datos.
+Además, la guía [Cómo usar las funciones del paquete](https://eveliacoss.github.io/GeneExprLupusMx/articles/functions_es.html) muestra cómo aplicar `get_heatmap_mat()`, `create_expression_heatmap()`, `process_go()` y `reduce_go_terms()` a tus propios datos.
 
 ## ¿Cómo citar?
 

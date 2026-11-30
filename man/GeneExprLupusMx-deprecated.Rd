@@ -4,11 +4,14 @@
 \alias{GeneExprLupusMx-deprecated}
 \alias{processGO}
 \alias{Reduce_GOTerm}
+\alias{create_heatmap}
 \title{Deprecated functions in GeneExprLupusMx}
 \usage{
 processGO(...)
 
 Reduce_GOTerm(...)
+
+create_heatmap(...)
 }
 \arguments{
 \item{...}{Arguments passed to the new function.}
@@ -17,20 +20,22 @@ Reduce_GOTerm(...)
 The value returned by the new function.
 }
 \description{
-These functions were renamed after version 0.1.0 to follow a single naming
-style (\code{snake_case}). They still work, but show a warning and will be
-removed in a future version.
+These functions were renamed after version 0.1.0, to follow a single naming
+style (\code{snake_case}) or to make clear what they do. They still work,
+but show a warning and will be removed in a future version.
 }
 \details{
 \itemize{
 \item \code{processGO()}: use \code{\link{process_go}()}.
 \item \code{Reduce_GOTerm()}: use \code{\link{reduce_go_terms}()}.
+\item \code{create_heatmap()}: use \code{\link{create_expression_heatmap}()}.
 }
 }
 \examples{
 # Use the new names:
 # process_go()      instead of processGO()
 # reduce_go_terms() instead of Reduce_GOTerm()
+# create_expression_heatmap() instead of create_heatmap()
 ?process_go
 
 }

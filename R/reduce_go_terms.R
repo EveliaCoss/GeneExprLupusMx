@@ -12,9 +12,19 @@
 #'   the type of enrichment.
 #' @param outdir Character. Directory to save \code{.RData} output files.
 #' @param figdir Character. Directory to save PNG plots.
+#' @param min_terms Integer. Minimum number of unique GO terms; datasets with
+#'   fewer terms are skipped. Default \code{40}.
+#' @param threshold Numeric between 0 and 1. Similarity threshold passed to
+#'   \code{rrvgo::reduceSimMatrix()}; higher values group fewer terms. Default
+#'   \code{0.7}.
+#' @param width,height Numeric. Size of the bar plot, in centimeters. Default
+#'   \code{30} x \code{25}.
+#' @param dpi Numeric. Resolution of the bar plot, in dots per inch. Default
+#'   \code{300}.
 #'
 #' @details Requires the Bioconductor packages \pkg{rrvgo} and
-#'   \pkg{org.Hs.eg.db}. Datasets with fewer than 40 unique GO terms are skipped.
+#'   \pkg{org.Hs.eg.db}. Datasets with fewer than \code{min_terms} unique GO
+#'   terms are skipped.
 #'
 #' @return Invisibly, \code{NULL}. Saves processed files and figures in
 #'   \code{outdir} and \code{figdir}.
@@ -44,7 +54,9 @@
 #' }
 #'
 #' @export
-process_go <- function(f, direction = c("UP", "DOWN"), outdir, figdir) {
+process_go <- function(f, direction = c("UP", "DOWN"), outdir, figdir,
+                       min_terms = 40, threshold = 0.7,
+                       width = 30, height = 25, dpi = 300) {
   rlang::check_installed(c("rrvgo", "org.Hs.eg.db", "dplyr", "ggplot2"),
                          reason = "to use `process_go()`.")
   direction <- match.arg(direction)
@@ -54,29 +66,30 @@ process_go <- function(f, direction = c("UP", "DOWN"), outdir, figdir) {
   message("Dataset: ", plot_name)
   message("------------------------------------")
 
-  bar_data <- read_go_file(f)
+  bar_data <- read_go_file(f, min_terms)
   if (is.null(bar_data)) {
     return(invisible(NULL))
   }
-  reduced <- reduce_go_similarity(bar_data, plot_name)
+  reduced <- reduce_go_similarity(bar_data, plot_name, threshold)
   if (is.null(reduced)) {
     return(invisible(NULL))
   }
   save_reduced_go(bar_data, reduced, direction, plot_name, outdir)
-  plot_reduced_go(reduced$reducedTerms, direction, plot_name, figdir)
+  plot_reduced_go(reduced$reducedTerms, direction, plot_name, figdir,
+                  width = width, height = height, dpi = dpi)
   invisible(NULL)
 }
 
 # Carga un .RData con una sola tabla de enriquecimiento y quita los go_id
 # vacíos o repetidos. Regresa NULL (con un mensaje) si no se puede analizar.
 #' @noRd
-read_go_file <- function(f) {
+read_go_file <- function(f, min_terms = 40) {
   env <- new.env() # entorno aparte, sin contaminar el resto
   load(f, envir = env)
   obj_names <- ls(env)
   if (length(obj_names) != 1) {
-    stop("El archivo debe contener exactamente un objeto. Se encontraron: ",
-         toString(obj_names))
+    stop("The file must contain exactly one object. Found: ",
+         toString(obj_names), call. = FALSE)
   }
 
   bar_data <- env[[obj_names]]
@@ -86,8 +99,8 @@ read_go_file <- function(f) {
   }
 
   bar_data <- bar_data[!is.na(bar_data$go_id) & !duplicated(bar_data$go_id), ]
-  if (nrow(bar_data) < 40) {
-    message("Dataset has fewer than 40 unique GO terms. Skipping.")
+  if (nrow(bar_data) < min_terms) {
+    message("Dataset has fewer than ", min_terms, " unique GO terms. Skipping.")
     return(NULL)
   }
   bar_data
@@ -96,7 +109,7 @@ read_go_file <- function(f) {
 # Agrupa los términos GO por similitud semántica (rrvgo). Regresa
 # list(simMatrix, reducedTerms) o NULL (con un mensaje) si falla.
 #' @noRd
-reduce_go_similarity <- function(bar_data, plot_name) {
+reduce_go_similarity <- function(bar_data, plot_name, threshold = 0.7) {
   message("Create simMatrix")
   simMatrix <- tryCatch(
     rrvgo::calculateSimMatrix(bar_data$go_id, orgdb = "org.Hs.eg.db",
@@ -114,7 +127,7 @@ reduce_go_similarity <- function(bar_data, plot_name) {
   message("Reduce semantic similarity")
   scores <- stats::setNames(-log10(bar_data$p.adjust), bar_data$go_id)
   reducedTerms <- tryCatch(
-    rrvgo::reduceSimMatrix(simMatrix, scores, threshold = 0.7, orgdb = "org.Hs.eg.db"),
+    rrvgo::reduceSimMatrix(simMatrix, scores, threshold = threshold, orgdb = "org.Hs.eg.db"),
     error = function(e) {
       message("reduceSimMatrix() failed: ", e$message)
       NULL
@@ -144,7 +157,8 @@ save_reduced_go <- function(bar_data, reduced, direction, plot_name, outdir) {
 
 # Guarda el treemap y la gráfica de barras de los términos padre
 #' @noRd
-plot_reduced_go <- function(reducedTerms, direction, plot_name, figdir) {
+plot_reduced_go <- function(reducedTerms, direction, plot_name, figdir,
+                            width = 30, height = 25, dpi = 300) {
   message("Save treemap plot")
   save_treemap(reducedTerms,
                file.path(figdir, paste0("GOTerm_", direction, "_Treemap_", plot_name, ".png")))
@@ -162,7 +176,7 @@ plot_reduced_go <- function(reducedTerms, direction, plot_name, figdir) {
                    panel.background = ggplot2::element_rect(fill = "white"))
 
   ggplot2::ggsave(filename = file.path(figdir, paste0("GOTerm_", direction, "_ReducedBar_", plot_name, ".png")),
-                  plot = bar_plot, width = 30, height = 25, units = "cm", dpi = 300)
+                  plot = bar_plot, width = width, height = height, units = "cm", dpi = dpi)
 }
 
 # Dibuja el treemap de rrvgo en un PNG; el dispositivo se cierra aunque falle
@@ -192,16 +206,18 @@ save_treemap <- function(reducedTerms, path) {
 #' @param outdir Character. Output directory to save reduced GO term
 #'   \code{.RData} files.
 #' @param figdir Character. Directory to save output plots (treemaps and bar plots).
+#' @inheritParams process_go
 #'
 #' @details For each file, the function:
 #' \itemize{
 #'   \item Loads the GO enrichment result.
 #'   \item Filters invalid, duplicated, or missing GO IDs.
-#'   \item Skips datasets with fewer than 40 unique GO terms.
+#'   \item Skips datasets with fewer than \code{min_terms} unique GO terms
+#'     (40 by default).
 #'   \item Computes semantic similarity with \code{rrvgo::calculateSimMatrix()}
 #'     using the "Rel" method.
 #'   \item Reduces terms via \code{rrvgo::reduceSimMatrix()} with a similarity
-#'     threshold of 0.7.
+#'     \code{threshold} (0.7 by default).
 #'   \item Saves both the reduced term object and merged gene-GO mapping.
 #'   \item Generates treemap and bar plots showing parent GO categories.
 #' }
@@ -238,16 +254,21 @@ save_treemap <- function(reducedTerms, path) {
 #' }
 #'
 #' @export
-reduce_go_terms <- function(indir, outdir, figdir) {
+reduce_go_terms <- function(indir, outdir, figdir, min_terms = 40, threshold = 0.7,
+                            width = 30, height = 25, dpi = 300) {
   files_up   <- list.files(indir, pattern = "^UP_GO_(.+)\\.RData$", full.names = TRUE)
   files_down <- list.files(indir, pattern = "^DOWN_GO_(.+)\\.RData$", full.names = TRUE)
 
   # Process both UP and DOWN datasets using process_go()
   for (f in files_up) {
-    process_go(f = f, direction = "UP", outdir = outdir, figdir = figdir)
+    process_go(f = f, direction = "UP", outdir = outdir, figdir = figdir,
+               min_terms = min_terms, threshold = threshold,
+               width = width, height = height, dpi = dpi)
   }
   for (f in files_down) {
-    process_go(f = f, direction = "DOWN", outdir = outdir, figdir = figdir)
+    process_go(f = f, direction = "DOWN", outdir = outdir, figdir = figdir,
+               min_terms = min_terms, threshold = threshold,
+               width = width, height = height, dpi = dpi)
   }
   invisible(NULL)
 }

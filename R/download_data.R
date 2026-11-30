@@ -1,17 +1,18 @@
-#' Download the large data objects of the package
+#' Download and load the large data objects of the package
 #'
 #' The three largest objects (\code{\link{filtered_txi}}, \code{\link{dds}} and
 #' \code{\link{zscore_mat}}) are not installed with the package, to keep it
-#' small. They are stored as files of the GitHub release of the package, and
-#' this function downloads them the first time they are used. Later calls read
-#' the copy saved on your computer, so no internet connection is needed.
+#' small. Use this function to load them, in every R session where you need
+#' them: the first time, it downloads the object from the v0.1.0 GitHub release
+#' of the package (the data of the article and the lessons) and saves a copy on
+#' your computer; later calls, even in new sessions, load that copy, so no
+#' internet connection is needed.
 #'
 #' @param name Name of the object: \code{"filtered_txi"}, \code{"dds"} or
 #'   \code{"zscore_mat"}.
-#' @param tag GitHub release that contains the files. The default is the
-#'   release with the data used in the lessons.
 #'
-#' @return The requested object.
+#' @return The requested object. Assign it to use it, for example
+#'   \code{filtered_txi <- download_data("filtered_txi")}.
 #'
 #' @details Files are saved in \code{tools::R_user_dir("GeneExprLupusMx",
 #'   "cache")}. Delete that folder to free space or to download them again.
@@ -31,13 +32,12 @@
 #' dim(filtered_txi$counts)
 #'
 #' @export
-download_data <- function(name = c("filtered_txi", "dds", "zscore_mat"),
-                          tag = "v0.1.0") {
+download_data <- function(name = c("filtered_txi", "dds", "zscore_mat")) {
   name <- match.arg(name)
-  path <- file.path(tools::R_user_dir("GeneExprLupusMx", "cache"), tag,
+  path <- file.path(tools::R_user_dir("GeneExprLupusMx", "cache"), data_tag,
                     paste0(name, ".rds"))
   if (!file.exists(path)) {
-    url <- release_url(name, tag)
+    url <- release_url(name)
     message("Downloading ", name, " (only the first time)...")
     dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
     tmp <- tempfile(fileext = ".rds")
@@ -64,10 +64,14 @@ download_data <- function(name = c("filtered_txi", "dds", "zscore_mat"),
   readRDS(path)
 }
 
-# URL of a file of a GitHub release of the package (separate function so the
-# tests can use a local file instead)
+# GitHub release with the data of the article and the lessons. The data do not
+# change between versions of the package, so all versions use this release.
+data_tag <- "v0.1.0"
+
+# URL of a file of the data release (separate function so the tests can use a
+# local file instead)
 #' @noRd
-release_url <- function(name, tag) {
+release_url <- function(name) {
   paste0("https://github.com/EveliaCoss/GeneExprLupusMx/releases/download/",
-         tag, "/", name, ".rds")
+         data_tag, "/", name, ".rds")
 }

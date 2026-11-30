@@ -15,7 +15,7 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
 ```{css, echo = FALSE, file = "../lesson.css"}
 ```
 
-Casi todos los datos de `GeneExprLupusMx` se distribuyen con el paquete: al cargarlo quedan disponibles en R. Los tres objetos más grandes (`filtered_txi`, `dds` y `zscore_mat`) no se instalan con el paquete, para que sea ligero: se descargan con `download_data()` la primera vez que los usas y después se leen desde tu computadora. Esta página explica cómo obtenerlos fuera de R y dónde se encuentran los datos crudos de secuenciación.
+Casi todos los datos de `GeneExprLupusMx` se distribuyen con el paquete: al cargarlo quedan disponibles en R. Los tres objetos más grandes (`filtered_txi`, `dds` y `zscore_mat`) no se instalan con el paquete, para que sea ligero: se descargan con `download_data()` la primera vez que los usas y después se leen desde tu computadora. Llama a `download_data()` en cada sesión de R en la que los necesites. Esta página explica cómo obtenerlos fuera de R y dónde se encuentran los datos crudos de secuenciación.
 
 ## 1. Datos incluidos en el paquete
 
@@ -67,7 +67,7 @@ write.csv(metadata_cleaned, "GeneExprLupusMx_datos/metadata_cleaned.csv", row.na
 write.csv(volunteer_info,   "GeneExprLupusMx_datos/volunteer_info.csv",   row.names = FALSE)
 
 # Matrices de cuentas y TPM (genes en filas, muestras en columnas)
-filtered_txi <- download_data("filtered_txi") # solo descarga la primera vez
+filtered_txi <- download_data("filtered_txi") # descarga la primera vez; después lee la copia guardada
 write.csv(filtered_txi$counts,    "GeneExprLupusMx_datos/counts.csv")
 write.csv(filtered_txi$abundance, "GeneExprLupusMx_datos/tpm.csv")
 

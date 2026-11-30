@@ -95,7 +95,8 @@ library(ggplot2)         # plots
 library(ComplexHeatmap)  # heatmaps
 library(circlize)        # color scales for ComplexHeatmap
 
-# Large package objects: downloaded only the first time (see ?download_data)
+# Large package objects: load them with download_data() in every session.
+# They are downloaded only the first time; then they are read from your computer.
 zscore_mat <- download_data("zscore_mat")
 ```
 

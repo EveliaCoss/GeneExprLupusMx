@@ -57,7 +57,7 @@ test_that("process_go validates direction and the file contents", {
   two <- file.path(dirs$indir, "UP_GO_two.RData")
   save(a, b, file = two)
   expect_error(suppressMessages(process_go(two, "UP", dirs$outdir, dirs$figdir)),
-               "exactamente un objeto")
+               "exactly one object")
 })
 
 test_that("process_go skips files without go_id or with few GO terms", {
@@ -76,6 +76,23 @@ test_that("process_go skips files without go_id or with few GO terms", {
   expect_snapshot(process_go(f_few, "DOWN", dirs$outdir, dirs$figdir))
   expect_length(list.files(dirs$outdir), 0)
   expect_length(list.files(dirs$figdir), 0)
+})
+
+test_that("process_go uses min_terms, threshold and the plot size", {
+  skip_if_no_go_pkgs()
+  dirs <- local_dirs()
+  f <- save_go_file(dirs$indir, "UP_GO_small.RData", n = 10)
+  # con min_terms = 5, un archivo con 10 términos ya no se omite
+  suppressMessages(process_go(f, "UP", dirs$outdir, dirs$figdir, min_terms = 5,
+                              threshold = 0.9, width = 10, height = 8, dpi = 72))
+  expect_length(list.files(dirs$outdir), 2)
+  bar <- file.path(dirs$figdir, "GOTerm_UP_ReducedBar_small.png")
+  expect_true(file.exists(bar))
+  # 10 x 8 cm a 72 dpi: unos 283 x 227 píxeles (ancho y alto están en los
+  # bytes 17 a 24 del encabezado del PNG)
+  hdr <- as.integer(readBin(bar, "raw", 24))
+  px <- c(sum(hdr[17:20] * 256^(3:0)), sum(hdr[21:24] * 256^(3:0)))
+  expect_equal(px, round(c(10, 8) / 2.54 * 72), tolerance = 0.01)
 })
 
 test_that("process_go skips GO IDs that are not in org.Hs.eg.db", {

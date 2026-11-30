@@ -1,4 +1,4 @@
-# Pruebas de get_heatmap_mat() y create_heatmap()
+# Pruebas de get_heatmap_mat() y create_expression_heatmap()
 
 # DESeqDataSet pequeño y simulado: 1,200 genes (vst() necesita al menos 1,000)
 # y un gen sin cuentas, que tiene varianza cero y debe eliminarse
@@ -57,10 +57,10 @@ test_that("get_heatmap_mat works on one cell type of dds", {
   expect_in(rownames(mat), rownames(dds))
 })
 
-test_that("create_heatmap returns a ComplexHeatmap object", {
+test_that("create_expression_heatmap returns a ComplexHeatmap object", {
   skip_if_not_installed("ComplexHeatmap")
   mat <- make_small_zscores()
-  ht <- create_heatmap(mat, color = "black", split = NULL)
+  ht <- create_expression_heatmap(mat, color = "black")
 
   expect_s4_class(ht, "Heatmap")
   expect_identical(dim(ht@matrix), dim(mat))
@@ -68,16 +68,30 @@ test_that("create_heatmap returns a ComplexHeatmap object", {
   expect_s4_class(ht@right_annotation, "HeatmapAnnotation")
 })
 
-test_that("create_heatmap splits columns and can be drawn and stacked", {
+test_that("create_expression_heatmap splits columns and can be drawn and stacked", {
   skip_if_not_installed("ComplexHeatmap")
   mat <- make_small_zscores()
   group <- metadata_cleaned$Group[1:20]
-  ht_mo <- create_heatmap(mat, color = "black", split = group)
-  ht_dc <- create_heatmap(mat, color = "palevioletred", split = group)
+  ht_mo <- create_expression_heatmap(mat, color = "black", split = group)
+  ht_dc <- create_expression_heatmap(mat, color = "palevioletred", split = group)
 
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off(), add = TRUE)
   expect_no_error(ComplexHeatmap::draw(ht_mo))
   # todos los heatmaps comparten el mismo nombre de leyenda; ComplexHeatmap avisa
   expect_no_error(suppressWarnings(ComplexHeatmap::draw(ComplexHeatmap::`%v%`(ht_mo, ht_dc))))
+})
+
+test_that("create_expression_heatmap checks the length of common_names", {
+  skip_if_not_installed("ComplexHeatmap")
+  mat <- make_small_zscores()
+  expect_error(create_expression_heatmap(mat, color = "black", common_names = "gene1"),
+               "one name per row of `mat` \\(50\\), not 1")
+})
+
+test_that("create_heatmap is a deprecated alias", {
+  skip_if_not_installed("ComplexHeatmap")
+  mat <- make_small_zscores()
+  expect_warning(ht <- create_heatmap(mat, color = "black"), "create_expression_heatmap")
+  expect_s4_class(ht, "Heatmap")
 })

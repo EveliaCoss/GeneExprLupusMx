@@ -27,14 +27,14 @@ body:
     attributes:
       label: Which function or lesson?
       description: Write the name of the function or the lesson, and the section if it is a lesson.
-      placeholder: "For example: create_heatmap(), or Lesson 3, section 6. Volcano plots"
+      placeholder: "For example: create_expression_heatmap(), or Lesson 3, section 6. Volcano plots"
   - type: textarea
     id: description
     attributes:
       label: What happened?
       description: Describe what you did and what happened. If an error message appeared, copy it here as it is.
       placeholder: |
-        When I run create_heatmap() with my matrix I get this error:
+        When I run create_expression_heatmap() with my matrix I get this error:
         Error in ...
     validations:
       required: true
@@ -49,7 +49,7 @@ body:
       placeholder: |
         library(GeneExprLupusMx)
         zscore_mat <- download_data("zscore_mat")
-        create_heatmap(zscore_mat[1:50, ], color = "black", split = NULL)
+        create_expression_heatmap(zscore_mat[1:50, ], color = "black")
       render: r
   - type: textarea
     id: expected

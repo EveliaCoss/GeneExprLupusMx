@@ -106,7 +106,8 @@ library(circlize)        # color scales for ComplexHeatmap
 library(ggrepel)         # non-overlapping labels
 library(cowplot)         # combine plots into a panel
 
-# Large package objects: downloaded only the first time (see ?download_data)
+# Large package objects: load them with download_data() in every session.
+# They are downloaded only the first time; then they are read from your computer.
 filtered_txi <- download_data("filtered_txi")
 zscore_mat   <- download_data("zscore_mat")
 ```
@@ -242,7 +243,7 @@ sample_info <- volunteer_info %>%
 heatmap_mats <- lapply(heatmap_mats, function(mat) mat[common_genes, sample_info$Volunteer_ID])
 ```
 
-Now we build one heatmap per cell type with the package's `create_heatmap()` and stack them. At the top we add two annotations: the age and the group of each volunteer.
+Now we build one heatmap per cell type with the package's `create_expression_heatmap()` and stack them. At the top we add two annotations: the age and the group of each volunteer.
 
 ```{r heatmap, fig.width = 8, fig.height = 9}
 top_annotation <- HeatmapAnnotation(
@@ -253,9 +254,10 @@ top_annotation <- HeatmapAnnotation(
   annotation_legend_param = list("Age (years)" = list(direction = "horizontal"))
 )
 
-heatmap_list <- create_heatmap(heatmap_mats$monocyte, cell_color[["monocyte"]], sample_info$Group) %v%
-  create_heatmap(heatmap_mats$moDC,  cell_color[["moDC"]],  sample_info$Group) %v%
-  create_heatmap(heatmap_mats$tolDC, cell_color[["tolDC"]], sample_info$Group)
+heatmap_list <-
+  create_expression_heatmap(heatmap_mats$monocyte, cell_color[["monocyte"]], sample_info$Group) %v%
+  create_expression_heatmap(heatmap_mats$moDC,     cell_color[["moDC"]],     sample_info$Group) %v%
+  create_expression_heatmap(heatmap_mats$tolDC,    cell_color[["tolDC"]],    sample_info$Group)
 
 cell_legend <- Legend(labels = cell_types, title = "Cell type",
                       legend_gp = grid::gpar(fill = cell_color))
@@ -579,7 +581,7 @@ You do not need to save anything: the package includes the result of this lesson
 | Step | Key function | What for? |
 |------|--------------|-----------|
 | Validate cell types | biomarker *dot plot* | Confirm the identity of the samples |
-| Global view | `get_heatmap_mat()`, `create_heatmap()` | See the expression of all genes |
+| Global view | `get_heatmap_mat()`, `create_expression_heatmap()` | See the expression of all genes |
 | Differential expression | `DESeq()`, `results()` | Test each gene: SLE versus Ctrl |
 | Define DEGs | `padj < 0.05` and `|LFC| ≥ 1` | Keep reliable and relevant changes |
 | Visualize | volcano plot | See the magnitude and significance of all genes |

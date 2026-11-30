@@ -27,14 +27,14 @@ body:
     attributes:
       label: ¿Qué función o lección?
       description: Escribe el nombre de la función o de la lección, y la sección si es una lección.
-      placeholder: "Por ejemplo: create_heatmap(), o Lección 3, sección 6. Volcano plots"
+      placeholder: "Por ejemplo: create_expression_heatmap(), o Lección 3, sección 6. Volcano plots"
   - type: textarea
     id: descripcion
     attributes:
       label: ¿Qué pasó?
       description: Describe qué hiciste y qué pasó. Si apareció un mensaje de error, cópialo aquí tal cual.
       placeholder: |
-        Al correr create_heatmap() con mi matriz aparece este error:
+        Al correr create_expression_heatmap() con mi matriz aparece este error:
         Error in ...
     validations:
       required: true
@@ -49,7 +49,7 @@ body:
       placeholder: |
         library(GeneExprLupusMx)
         zscore_mat <- download_data("zscore_mat")
-        create_heatmap(zscore_mat[1:50, ], color = "black", split = NULL)
+        create_expression_heatmap(zscore_mat[1:50, ], color = "black")
       render: r
   - type: textarea
     id: esperado

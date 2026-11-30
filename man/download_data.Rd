@@ -2,26 +2,26 @@
 % Please edit documentation in R/download_data.R
 \name{download_data}
 \alias{download_data}
-\title{Download the large data objects of the package}
+\title{Download and load the large data objects of the package}
 \usage{
-download_data(name = c("filtered_txi", "dds", "zscore_mat"), tag = "v0.1.0")
+download_data(name = c("filtered_txi", "dds", "zscore_mat"))
 }
 \arguments{
 \item{name}{Name of the object: \code{"filtered_txi"}, \code{"dds"} or
 \code{"zscore_mat"}.}
-
-\item{tag}{GitHub release that contains the files. The default is the
-release with the data used in the lessons.}
 }
 \value{
-The requested object.
+The requested object. Assign it to use it, for example
+\code{filtered_txi <- download_data("filtered_txi")}.
 }
 \description{
 The three largest objects (\code{\link{filtered_txi}}, \code{\link{dds}} and
 \code{\link{zscore_mat}}) are not installed with the package, to keep it
-small. They are stored as files of the GitHub release of the package, and
-this function downloads them the first time they are used. Later calls read
-the copy saved on your computer, so no internet connection is needed.
+small. Use this function to load them, in every R session where you need
+them: the first time, it downloads the object from the v0.1.0 GitHub release
+of the package (the data of the article and the lessons) and saves a copy on
+your computer; later calls, even in new sessions, load that copy, so no
+internet connection is needed.
 }
 \details{
 Files are saved in \code{tools::R_user_dir("GeneExprLupusMx",

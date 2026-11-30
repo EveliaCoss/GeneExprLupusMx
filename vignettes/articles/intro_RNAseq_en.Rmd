@@ -138,7 +138,8 @@ library(ggplot2)         # plots
 library(ggrepel)         # non-overlapping labels in ggplot2
 library(cowplot)         # combine several plots into a panel
 
-# Large package objects: downloaded only the first time (see ?download_data)
+# Large package objects: load them with download_data() in every session.
+# They are downloaded only the first time; then they are read from your computer.
 filtered_txi <- download_data("filtered_txi")
 ```
 

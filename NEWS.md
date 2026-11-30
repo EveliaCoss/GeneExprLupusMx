@@ -22,9 +22,11 @@
 
 ## Functions
 
-- New `download_data()` to get `filtered_txi`, `dds` and `zscore_mat`. If the cache folder is not writable, it warns that the data will be downloaded again next time.
+- New `download_data()` to get `filtered_txi`, `dds` and `zscore_mat`. It must be called in every session: it only downloads the first time, from the v0.1.0 release (the data of the article and the lessons), and then reads the saved copy (@mariameraz). If the cache folder is not writable, it warns that the data will be downloaded again next time.
 - `processGO()` and `Reduce_GOTerm()` were renamed `process_go()` and `reduce_go_terms()`, so that all the functions follow the same style (`snake_case`). The old names still work, but are deprecated and show a warning.
-- `create_heatmap()`, `get_heatmap_mat()` and `process_go()` check their suggested packages with `rlang::check_installed()`, which offers to install the missing ones in interactive sessions.
+- `create_heatmap()` was renamed `create_expression_heatmap()`, to make clear that it draws gene expression heatmaps. The old name still works, but is deprecated and shows a warning. `split` is now `NULL` by default, and the function gives a clear error if `common_names` does not have one name per row of `mat` (@mariameraz).
+- `process_go()` and `reduce_go_terms()` have new arguments for the minimum number of GO terms (`min_terms`, 40 by default), the similarity threshold of `rrvgo::reduceSimMatrix()` (`threshold`, 0.7 by default) and the size and resolution of the bar plot (`width`, `height` and `dpi`). Their error message about files with more than one object is now in English, like the other messages (@mariameraz).
+- `create_expression_heatmap()`, `get_heatmap_mat()` and `process_go()` check their suggested packages with `rlang::check_installed()`, which offers to install the missing ones in interactive sessions.
 
 ## Website
 

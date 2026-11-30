@@ -4,7 +4,16 @@
 \alias{reduce_go_terms}
 \title{Batch Reduce and Visualize GO Terms Across Multiple Datasets}
 \usage{
-reduce_go_terms(indir, outdir, figdir)
+reduce_go_terms(
+  indir,
+  outdir,
+  figdir,
+  min_terms = 40,
+  threshold = 0.7,
+  width = 30,
+  height = 25,
+  dpi = 300
+)
 }
 \arguments{
 \item{indir}{Character. Input directory containing GO enrichment
@@ -15,6 +24,19 @@ reduce_go_terms(indir, outdir, figdir)
 \code{.RData} files.}
 
 \item{figdir}{Character. Directory to save output plots (treemaps and bar plots).}
+
+\item{min_terms}{Integer. Minimum number of unique GO terms; datasets with
+fewer terms are skipped. Default \code{40}.}
+
+\item{threshold}{Numeric between 0 and 1. Similarity threshold passed to
+\code{rrvgo::reduceSimMatrix()}; higher values group fewer terms. Default
+\code{0.7}.}
+
+\item{width, height}{Numeric. Size of the bar plot, in centimeters. Default
+\code{30} x \code{25}.}
+
+\item{dpi}{Numeric. Resolution of the bar plot, in dots per inch. Default
+\code{300}.}
 }
 \value{
 Invisibly, \code{NULL}. It generates and saves \code{.RData} and
@@ -35,11 +57,12 @@ For each file, the function:
 \itemize{
 \item Loads the GO enrichment result.
 \item Filters invalid, duplicated, or missing GO IDs.
-\item Skips datasets with fewer than 40 unique GO terms.
+\item Skips datasets with fewer than \code{min_terms} unique GO terms
+(40 by default).
 \item Computes semantic similarity with \code{rrvgo::calculateSimMatrix()}
 using the "Rel" method.
 \item Reduces terms via \code{rrvgo::reduceSimMatrix()} with a similarity
-threshold of 0.7.
+\code{threshold} (0.7 by default).
 \item Saves both the reduced term object and merged gene-GO mapping.
 \item Generates treemap and bar plots showing parent GO categories.
 }

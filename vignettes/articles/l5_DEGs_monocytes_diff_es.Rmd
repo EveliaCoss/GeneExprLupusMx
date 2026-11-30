@@ -100,7 +100,8 @@ library(circlize)        # escalas de color para ComplexHeatmap
 library(grid)            # dibujar formas dentro de los heatmaps
 library(cowplot)         # unir gráficas en un panel
 
-# Objetos grandes del paquete: se descargan solo la primera vez (ver ?download_data)
+# Objetos grandes del paquete: cárgalos con download_data() en cada sesión.
+# Solo se descargan la primera vez; después se leen de tu computadora.
 filtered_txi <- download_data("filtered_txi")
 ```
 

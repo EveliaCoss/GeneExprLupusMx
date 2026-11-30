@@ -80,7 +80,7 @@ reference:
 - title: Funciones / Functions
   contents:
   - download_data
-  - create_heatmap
+  - create_expression_heatmap
   - get_heatmap_mat
   - process_go
   - reduce_go_terms
