@@ -106,12 +106,12 @@ En este estudio se analizaron tres tipos de células del sistema inmune:
 
 1. Se extrae el **RNA** de las células. Cada gen activo produce copias de RNA: cuanto más activo, más copias.
 2. El RNA se fragmenta y se **secuencia**. Cada fragmento leído se llama **lectura** (*read*).
-3. Un programa (aquí, **Salmon**) identifica a qué gen pertenece cada lectura y las **cuenta**.
+3. Un programa (aquí, **Salmon**) identifica de qué transcrito viene cada lectura (*pseudoalineamiento*) y estima cuántas lecturas tiene cada transcrito. Después, **`tximport`** suma los transcritos de cada gen para obtener las **cuentas por gen**.
 
 El resultado es una tabla: cuántas lecturas tiene cada gen en cada muestra. A esa tabla la llamamos **matriz de cuentas**. Más lecturas significa más expresión, pero solo en términos *relativos*, como veremos en la sección de normalización.
 
 ::: {.alert .alert-info}
-**Buena noticia:** los pasos más pesados (alinear las lecturas con Salmon e importarlas con `tximport`) ya están hechos. El paquete incluye el resultado listo para analizar.
+**Buena noticia:** los pasos más pesados (cuantificar las lecturas con Salmon e importarlas con `tximport`) ya están hechos. El paquete incluye el resultado listo para analizar. Los detalles del preprocesamiento (control de calidad con FastQC y MultiQC, recorte de adaptadores con Trim Galore! y cuantificación con Salmon, con el *pipeline* [nf-core/rnaseq](https://nf-co.re/rnaseq)) están en la sección de Métodos del [artículo](https://www.frontiersin.org/journals/immunology/articles/10.3389/fimmu.2026.1771959/full) y en el análisis depositado en [Zenodo](https://doi.org/10.5281/zenodo.17742206).
 :::
 
 ## 3. Preparación
@@ -622,9 +622,33 @@ ggplot(pca_all$data, aes(x = PC1, y = PC2, color = Cell_type)) +
 
 Conclusión: **el tipo celular es, por mucho, la mayor fuente de variación.** El efecto del lupus es más sutil y queda "tapado".
 
-::: {.alert .alert-info}
-**¿Todos los genes o solo los más variables?** Muchos tutoriales calculan el PCA solo con los 500 genes más variables. Esa elección cambia el resultado: con 500 genes, PC1 explica alrededor del 80% de la variación; con todos, alrededor del 63%. Aquí usamos todos los genes. **Siempre reporta cuántos genes usaste.**
-:::
+#### ¿Todos los genes o solo los más variables?
+
+Muchos tutoriales, y la función `plotPCA()` de `DESeq2` por defecto, calculan el PCA solo con los 500 genes más variables. Comparemos los dos:
+
+```{r pca_top500, fig.width = 10, fig.height = 4.5}
+gene_var <- apply(assay(vsd), 1, var)
+top500   <- head(order(gene_var, decreasing = TRUE), 500) # los 500 genes más variables
+pca_top  <- calc_pca(vsd[top500, ])
+
+plot_pca <- function(pca, title) {
+  ggplot(pca$data, aes(x = PC1, y = PC2, color = Cell_type)) +
+    geom_point(aes(shape = Group), size = 2) +
+    scale_color_manual(values = cell_color) +
+    scale_shape_manual(values = c(Ctrl = 1, SLE = 17)) +
+    labs(title = title,
+         x = paste0("PC1 (", pca$variance[1], "%)"), y = paste0("PC2 (", pca$variance[2], "%)"),
+         color = "Tipo celular", shape = "Grupo") +
+    theme_light()
+}
+
+plot_grid(plot_pca(pca_all, paste("Todos los genes:", nrow(vsd))),
+          plot_pca(pca_top, "Los 500 genes más variables"), nrow = 1)
+```
+
+Con 500 genes, PC1 explica `r pca_top$variance[1]`% de la variación; con todos, `r pca_all$variance[1]`%. ¿Es mejor el PCA de 500 genes? **No necesariamente.** Ese porcentaje se calcula solo sobre los genes elegidos, y los elegimos justamente por ser los que más cambian; aquí, sobre todo, los que distinguen a los tipos celulares. Es un **sesgo de selección**: el PCA exagera la estructura que ya domina los datos y deja fuera la variación del resto de los genes. Un porcentaje más alto no significa que el PCA sea mejor, sino que se calculó sobre menos genes y más parecidos entre sí.
+
+Aquí usamos todos los genes, como en el artículo, para describir el transcriptoma completo sin decidir de antemano qué genes importan. En este caso la conclusión es la misma con los dos: los tipos celulares se separan y los grupos se mezclan. **Siempre reporta cuántos genes usaste.**
 
 ### 11.4 Mirar dentro de un solo tipo celular
 
@@ -846,13 +870,13 @@ saveRDS(vsd, "vsd.rds")             # datos transformados (VST)
 write.csv(zscore_mat, "zscore.csv") # z-scores para heatmaps en otros programas
 ```
 
-Para volver a cargarlos: `dds <- readRDS("dds.rds")`.
+Para volver a cargarlos: `dds <- readRDS("dds.rds")`. Guárdalos si quieres seguir explorando tus propios objetos en otra sesión; las siguientes lecciones no los leen de tu computadora.
 
 ::: {.alert .alert-info}
-**Checkpoint.** No necesitas guardar nada para continuar: el paquete ya incluye los dos objetos principales de esta lección, con los mismos nombres. En las siguientes lecciones bastará con cargar el paquete:
+**Checkpoint.** No necesitas guardar nada para continuar: el paquete incluye los dos objetos principales de esta lección, con los mismos nombres. Como son grandes, no se cargan con el paquete: en las lecciones que los usan se obtienen con `download_data()`, que solo los descarga la primera vez:
 
-- `dds`: el `DESeqDataSet` filtrado y normalizado (sección 7).
-- `zscore_mat`: la matriz de z-scores (sección 10).
+- `dds <- download_data("dds")`: el `DESeqDataSet` filtrado y normalizado (sección 7).
+- `zscore_mat <- download_data("zscore_mat")`: la matriz de z-scores (sección 10).
 :::
 
 ## 13. Resumen
@@ -872,7 +896,7 @@ Para volver a cargarlos: `dds <- readRDS("dds.rds")`.
 | Unir tablas | `left_join()` | Añadir a cada muestra la información de su voluntaria |
 | Revisar lotes | PCA coloreado por fecha (Reto 4) | Detectar variación técnica antes de comparar grupos |
 
-### Errores comunes de principiante
+### Errores comunes
 
 - **No verificar que las muestras coincidan** entre cuentas y metadatos.
 - **Pasarle cuentas normalizadas a `DESeq()`**: usa siempre las crudas.

@@ -18,24 +18,26 @@
 #'     \code{5} or \code{8}); \code{0} for controls and untreated patients.}
 #'   \item{Dose_category}{Glucocorticoid treatment coded as \code{0} (no) or
 #'     \code{1} (yes); equivalent to \code{GC}.}
-#'   \item{Age}{Age in years.}
+#'   \item{Age}{Age in years, the same as \code{volunteer_info$Age_years}.}
 #'   \item{Cell_type}{Cell type: \code{monocyte}, \code{moDC} or \code{tolDC}.}
 #'   \item{Group_age}{Age group: \code{less30} (younger than 30 years) or
 #'     \code{more30} (30 years or older).}
 #'   \item{Nephritis}{Lupus nephritis: \code{No} or \code{Si}; \code{NA} in
 #'     controls.}
 #'   \item{Other_tx}{Treatment other than glucocorticoids (e.g., antimalarials,
-#'     immunosuppressants): \code{No} or \code{Si}; \code{NA} in controls.}
+#'     immunosuppressants, rituximab): \code{No} or \code{Si}; \code{NA} in
+#'     controls. It includes treatments that are not in
+#'     \code{\link{volunteer_info}}.}
 #'   \item{Sledai_score}{SLEDAI disease activity score (0 to 62); \code{NA} in
-#'     controls.}
+#'     controls and when it was not recorded.}
 #'   \item{Sledai_group}{SLEDAI activity group: \code{Without_activity},
 #'     \code{Low}, \code{Moderate}, \code{High} or \code{Very_high};
-#'     \code{NA} in controls.}
+#'     \code{NA} in controls and when the score was not recorded.}
 #'   \item{SLEDAI_Md}{Yes/no indicator from the original clinical records
 #'     (\code{No}, \code{Si} or \code{Sí}); \code{NA} in controls.}
 #'   \item{SLEDAI_category}{Disease activity category: \code{Zero} (SLEDAI
-#'     score 0, and all controls), \code{No_activity} (score 1-3) or
-#'     \code{Activity} (score 4 or more).}
+#'     score 0, and all controls), \code{No_activity} (no or low activity,
+#'     score 1-5) or \code{Activity} (active disease, score 6 or more).}
 #' }
 #'
 #' @details

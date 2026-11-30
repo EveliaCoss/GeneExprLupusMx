@@ -3,11 +3,15 @@
 # Ejecutar desde la raíz del paquete: source("data-raw/volunteer_info.R")
 
 raw <- read.csv("data-raw/volunteer_info.csv", na.strings = c("", "NA"))
+load("data/metadata_cleaned.rda")
 is_sle <- raw$Group == "SLE"
 
-# En pacientes, una celda vacía de tratamiento = no lo recibe (FALSE);
-# en controles no aplica (NA)
-took <- function(x) ifelse(is_sle, !is.na(x), NA)
+# En pacientes, una celda vacía de tratamiento = no lo recibe (FALSE), salvo si
+# todas sus celdas de tratamiento están vacías: entonces no se registró (NA).
+# En controles no aplica (NA).
+treatment_cols <- c("Treatment_GCC", "Treatment_AM", "Treatment_MMF", "Treatment_AZT", "Treatment_MTT")
+not_recorded <- is_sle & rowSums(!is.na(raw[treatment_cols])) == 0
+took <- function(x) ifelse(is_sle & !not_recorded, !is.na(x), NA)
 
 # Meses en inglés con month.name para no depender del idioma del sistema
 month <- match(sub(" .*", "", raw$Time_of_recruitment), month.name)
@@ -32,16 +36,27 @@ volunteer_info <- data.frame(
   Treatment_MTT          = took(raw$Treatment_MTT),
   Time_of_recruitment    = as.Date(sprintf("%s-%02d-01", year, month))
 )
+
+# Los glucocorticoides y su dosis se toman de metadata_cleaned (GC y Dose), para
+# que las dos tablas coincidan.
+meta <- metadata_cleaned[match(volunteer_info$Volunteer_ID,
+                               sub("_.*", "", metadata_cleaned$sample_ID)), ]
+sle <- volunteer_info$Group == "SLE"
+dose <- as.numeric(as.character(meta$Dose))
+volunteer_info$Treatment_GCC[sle] <- as.character(meta$GC[sle]) == "Si"
+volunteer_info$GCC_dose_mg[sle]   <- ifelse(dose[sle] > 0, dose[sle], NA)
+volunteer_info$GCC_drug[sle & !volunteer_info$Treatment_GCC] <- NA
+
 volunteer_info <- volunteer_info[order(volunteer_info$Volunteer), ]
 rownames(volunteer_info) <- NULL
 
 # Verificaciones
-load("data/metadata_cleaned.rda")
 stopifnot(
   nrow(volunteer_info) == 33,
   !anyDuplicated(volunteer_info$Volunteer_ID),
   !anyNA(volunteer_info$Time_of_recruitment),
   setequal(volunteer_info$Volunteer_ID, sub("_.*", "", metadata_cleaned$sample_ID)),
+  with(subset(volunteer_info, Treatment_GCC), !anyNA(GCC_drug) & !anyNA(GCC_dose_mg)),
   with(subset(volunteer_info, Group == "SLE"),
        all(Age_years - Years_with_diagnosis == Age_at_diagnosis_years))
 )

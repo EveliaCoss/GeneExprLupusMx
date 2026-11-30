@@ -32,8 +32,18 @@
 - `process_go()` and `reduce_go_terms()` have new arguments for the minimum number of GO terms (`min_terms`, 40 by default), the similarity threshold of `rrvgo::reduceSimMatrix()` (`threshold`, 0.7 by default) and the size and resolution of the bar plot (`width`, `height` and `dpi`). Their error message about files with more than one object is now in English, like the other messages (@mariameraz).
 - `create_expression_heatmap()`, `get_heatmap_mat()` and `process_go()` check their suggested packages with `rlang::check_installed()`, which offers to install the missing ones in interactive sessions.
 
+## Lessons
+
+- The home page and the "Get started" guides explain why the data are called `filtered_txi` (repeated genes were removed; it is not filtered by expression) and `metadata_cleaned`, and that each lesson can be run on its own but builds on the previous ones (@mariameraz).
+- Lesson 1 describes each column of `volunteer_info`, shows how to tell apart the two meanings of `NA` in `GCC_dose_mg` (no glucocorticoids or dose not recorded), computes the percentage of each treatment over the patients with the value recorded and why the ages of the groups are compared (@mariameraz).
+- Lesson 2 explains that Salmon quantifies transcripts and `tximport` sums them into gene counts, points to the article for the preprocessing details, compares the PCA with all genes and with the 500 most variable genes, and gets `dds` and `zscore_mat` with `download_data()` (@mariameraz).
+- Lesson 3 warns that lowly expressed genes pass the filter of `get_heatmap_mat()` and shows how to remove them before computing the matrix (@mariameraz).
+- Lesson 7 explains why it fits a new `dds` instead of reusing the one from lesson 2 (@mariameraz).
+- The "Common beginner mistakes" sections are now called "Common mistakes" (@mariameraz).
+
 ## Website
 
+- On wide screens (1400 px or more) with a large browser font, the sidebar no longer moves to the end of the page (@mariameraz).
 - `?GeneExprLupusMx` now opens the help page of the package, with its description and links.
 - The first paragraph of the README and the home page links the original article and gives its title.
 - New section in the README and the home page on what is in Spanish and English.

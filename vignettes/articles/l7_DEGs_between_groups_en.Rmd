@@ -148,7 +148,9 @@ plot_interaction(zscore_mat, "ISG15", x_levels = cell_order, colors = group_colo
 
 ## 3. **Step 2:** the interaction model
 
-In lesson 5 we fit one model per group and compared their LFCs "by eye". To obtain a **p-value** for the difference, we need to fit a single model with all 99 samples and an interaction term, `Group:Cell_type`:
+In lesson 5 we fit one model per group and compared their LFCs "by eye". To obtain a **p-value** for the difference, we need to fit a single model with all 99 samples and an interaction term, `Group:Cell_type`.
+
+We do not reuse the `dds` from lesson 2: it has another design (`~ Cell_type + Group`, without interaction) and genes that were already filtered. Here, as in the article, we start from all the counts in `filtered_txi` with the interaction design.
 
 ```{r interaction_model, eval = FALSE}
 library(DESeq2)
@@ -612,7 +614,7 @@ ggsave("Supplementary_figure_trajectories.png", exp_mean_trajectory, width = 14,
 | Summarize functions | Reactome specific process | See processes instead of genes |
 | Interpret an interaction | trajectories with `facet_wrap()` | Tell apart baseline differences, attenuated induction and excessive repression |
 
-### Common beginner mistakes
+### Common mistakes
 
 - **Comparing the LFCs of two separate models "by eye"**: it gives an idea, but not a p-value. To test the difference you need an interaction term.
 - **Reading a negative interaction as "lower in patients"**: it means the gene goes down more upon differentiation; the absolute values may still be higher.

@@ -116,6 +116,25 @@ test_that("clinical variables are only filled in for patients", {
   expect_all_true(volunteer_info$SLEDAI[!ctrl] >= 0)
   expect_all_true(is.na(volunteer_info$Nephritis[ctrl]))
   expect_false(anyNA(volunteer_info$Nephritis[!ctrl]))
+  # la edad es la misma en las dos tablas
+  meta_age <- as.numeric(as.character(metadata_cleaned$Age))
+  volunteer <- sub("_.*", "", metadata_cleaned$sample_ID)
+  expect_equal(meta_age, volunteer_info$Age_years[match(volunteer, volunteer_info$Volunteer_ID)])
+  # QR021: sin tratamientos registrados; Treatment_GCC viene de metadata_cleaned
+  qr021 <- volunteer_info[volunteer_info$Volunteer_ID == "QR021", ]
+  expect_false(qr021$Treatment_GCC)
+  expect_all_true(is.na(unlist(qr021[c("Treatment_AM", "Treatment_MMF", "Treatment_AZT", "Treatment_MTT")])))
+  expect_false(anyNA(volunteer_info$Treatment_GCC[!ctrl]))
+  # actividad como en el artículo: SLEDAI >= 6, igual que volunteer_info$SLEDAI
+  active <- tapply(metadata_cleaned$SLEDAI_category == "Activity", volunteer, any)
+  expect_identical(as.vector(active[volunteer_info$Volunteer_ID]), volunteer_info$SLEDAI %in% 1)
+  expect_identical(sum(active), 10L)
+  # glucocorticoides y dosis iguales en las dos tablas
+  meta <- metadata_cleaned[match(volunteer_info$Volunteer_ID, volunteer), ]
+  sle <- !ctrl
+  expect_identical(volunteer_info$Treatment_GCC[sle], meta$GC[sle] == "Si")
+  dose <- as.numeric(as.character(meta$Dose[sle]))
+  expect_equal(ifelse(is.na(volunteer_info$GCC_dose_mg[sle]), 0, volunteer_info$GCC_dose_mg[sle]), dose)
 })
 
 # ---- Resultados de expresión diferencial -------------------------------------

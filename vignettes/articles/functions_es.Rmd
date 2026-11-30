@@ -308,7 +308,7 @@ El término padre más frecuente es **"T cell activation"**: los genes que bajan
 | `process_go()` | Un archivo `UP_GO_*.RData` o `DOWN_GO_*.RData` | Términos reducidos (`.RData`), *treemap* y barras (`.png`) |
 | `reduce_go_terms()` | Una carpeta con varios archivos | Lo mismo que `process_go()`, para cada archivo |
 
-### Errores comunes de principiante
+### Errores comunes
 
 - **Olvidar cambiar el diseño** al tomar un solo tipo celular: `~ Cell_type + Group` no tiene sentido si solo hay un tipo celular.
 - **Apilar *heatmaps* con columnas distintas**: `%v%` necesita las mismas columnas, en el mismo orden.

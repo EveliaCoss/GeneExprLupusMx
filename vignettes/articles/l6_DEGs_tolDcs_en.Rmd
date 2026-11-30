@@ -464,7 +464,7 @@ Only one gene in each direction: the tolerogenic program of tolDCs is practicall
 | Count agreement | `imap_dfr()`, `intersect()` | Summarize how many genes follow the signature in each group |
 | Change the reference | LFC subtraction | Compare two cell types without repeating the analysis |
 
-### Common beginner mistakes
+### Common mistakes
 
 - **Comparing with a signature without checking its reference**: an LFC only makes sense relative to something.
 - **Concluding that something "failed" because the direction does not match**: first check that you are comparing the same thing.

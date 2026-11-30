@@ -269,6 +269,15 @@ draw(top_annotation %v% heatmap_list,
 
 Cada bloque es un tipo celular (barra de color a la derecha), cada fila un gen y cada columna una voluntaria. **No se ve un patrón obvio que separe a pacientes de controles**: las diferencias, si existen, están en relativamente pocos genes y no se aprecian a simple vista entre más de 16,000. Para encontrarlas necesitamos estadística.
 
+::: {.alert .alert-warning}
+**Ojo con los genes poco expresados.** `get_heatmap_mat()` solo quita los genes sin variación. Un gen con muy pocas lecturas, cercanas a cero, pasa ese filtro, y al calcular el z-score su ruido queda en la misma escala que la señal de los genes muy expresados: en el *heatmap* se ve igual de "intenso". Aquí usamos todos los genes para reproducir la Figura 2A del artículo; `r sum(apply(counts(full_dds)[common_genes, ], 1, max) < 10)` de los `r length(common_genes)` genes del *heatmap* tienen menos de 10 lecturas en todas las muestras. Con otros datos, sobre todo si hay muchos genes poco expresados, conviene quitarlos antes de calcular la matriz, como hicimos en la lección 2:
+
+```{r filter_low, eval = FALSE}
+keep <- rowSums(counts(full_dds) >= 10) >= 10 # al menos 10 lecturas en al menos 10 muestras
+mat  <- get_heatmap_mat(full_dds[keep, full_dds$Cell_type == "monocyte"])
+```
+:::
+
 ## 4. **Paso 3:** expresión diferencial con DESeq2
 
 ### 4.1 La pregunta
@@ -544,7 +553,7 @@ No necesitas guardar nada: el paquete incluye el resultado de esta lección con 
 | Visualizar | `plot_volcano()` | Ver magnitud y significancia de todos los genes |
 | Comparar tipos celulares | `intersect()` | Encontrar cambios compartidos |
 
-### Errores comunes de principiante
+### Errores comunes
 
 - **Usar `pvalue` en lugar de `padj`:** con miles de genes, cientos saldrían significativos por azar.
 - **Mezclar todos los tipos celulares en una sola comparación:** la variación entre tipos celulares tapa las diferencias del lupus.

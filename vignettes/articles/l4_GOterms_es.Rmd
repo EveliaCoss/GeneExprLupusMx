@@ -741,7 +741,7 @@ ggsave("Figura_3.png", figure_3, width = 16, height = 30, dpi = 300)
 
 La expresión de los ISG separa claramente a las pacientes de los controles. Una pregunta natural es si, **entre las pacientes**, los ISG están más altos cuando la enfermedad está más activa. Para responderla correlacionamos el z-score de cada uno de los `r length(isg_deg)` ISG con el puntaje **SLEDAI** usando la **correlación de Spearman**, que compara rangos y no supone una relación lineal ni datos normales.
 
-Primero juntamos los z-scores de los ISG con el SLEDAI de cada muestra de las pacientes. Cada paciente aporta tres muestras (monocito, moDC y tolDC); el identificador de la paciente es la parte de `sample_ID` antes del guion bajo:
+Primero juntamos los z-scores de los ISG con el SLEDAI de cada muestra de las pacientes. Cada paciente aporta tres muestras (monocito, moDC y tolDC); el identificador de la paciente es la parte de `sample_ID` antes del guion bajo. Usamos solo las pacientes con puntaje SLEDAI registrado:
 
 ```{r isg_sledai}
 sle_info <- metadata_cleaned %>%
@@ -749,6 +749,7 @@ sle_info <- metadata_cleaned %>%
   mutate(sample_ID = as.character(sample_ID),
          patient   = sub("_.*", "", sample_ID),                # QR011_0 → QR011
          SLEDAI    = as.numeric(as.character(Sledai_score))) %>%
+  filter(!is.na(SLEDAI)) %>% # solo pacientes con puntaje registrado
   dplyr::select(sample_ID, patient, Cell_type, SLEDAI)
 
 isg_long <- zscore_mat[isg_deg, ] %>%
@@ -852,7 +853,7 @@ La tabla original (Tabla suplementaria 8) se encuentra en el [material suplement
 | Integrar | heatmaps con `+` | Ver expresión, LFC y anotaciones juntas |
 | Correlación | `cor.test(method = "spearman")`, `p.adjust()` | Relacionar expresión y actividad de la enfermedad |
 
-### Errores comunes de principiante
+### Errores comunes
 
 - **Interpretar enriquecimiento como causalidad**: indica asociación funcional, no mecanismo.
 - **No reportar la versión de la base de datos**: los resultados cambian con el tiempo.

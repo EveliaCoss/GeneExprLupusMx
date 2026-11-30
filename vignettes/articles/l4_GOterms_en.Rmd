@@ -739,7 +739,7 @@ ggsave("Figure_3.png", figure_3, width = 16, height = 30, dpi = 300)
 
 ISG expression clearly separates patients from controls. A natural question is whether, **among patients**, ISGs are higher when the disease is more active. To answer it we correlate the z-score of each of the `r length(isg_deg)` ISGs with the **SLEDAI** score using **Spearman correlation**, which compares ranks and does not assume a linear relationship or normal data.
 
-First we join the ISG z-scores with the SLEDAI of each patient sample. Each patient contributes three samples (monocyte, moDC and tolDC); the patient identifier is the part of `sample_ID` before the underscore:
+First we join the ISG z-scores with the SLEDAI of each patient sample. Each patient contributes three samples (monocyte, moDC and tolDC); the patient identifier is the part of `sample_ID` before the underscore. We use only the patients with a recorded SLEDAI score:
 
 ```{r isg_sledai}
 sle_info <- metadata_cleaned %>%
@@ -747,6 +747,7 @@ sle_info <- metadata_cleaned %>%
   mutate(sample_ID = as.character(sample_ID),
          patient   = sub("_.*", "", sample_ID),                # QR011_0 → QR011
          SLEDAI    = as.numeric(as.character(Sledai_score))) %>%
+  filter(!is.na(SLEDAI)) %>% # only patients with a recorded score
   dplyr::select(sample_ID, patient, Cell_type, SLEDAI)
 
 isg_long <- zscore_mat[isg_deg, ] %>%
@@ -850,7 +851,7 @@ The original table (Supplementary Table 8) can be found in the [article's supple
 | Integrate | heatmaps with `+` | See expression, LFC, and annotations together |
 | Correlation | `cor.test(method = "spearman")`, `p.adjust()` | Relate expression to disease activity |
 
-### Common beginner mistakes
+### Common mistakes
 
 - **Interpreting enrichment as causation**: it indicates functional association, not mechanism.
 - **Not reporting the database version**: results change over time.

@@ -69,6 +69,8 @@ The package includes three main datasets. `metadata_cleaned` and `volunteer_info
 | `metadata_cleaned` | Group, cell type, and clinical data for each sample | sample | 99 samples |
 | `volunteer_info` | Age, diagnosis, treatments, and recruitment date | volunteer | 33 volunteers |
 
+Why those names? In `filtered_txi`, **repeated genes** were removed (the same symbol with several entries in the biotype annotation), so each gene appears only once. It was not filtered by expression: it still includes genes without reads, and removing lowly expressed genes is one of the steps of lesson 2. `metadata_cleaned` holds the metadata of each sample, already checked and with a uniform format (all its columns are factors).
+
 It also includes **reference gene lists** used by some lessons:
 
 | Object | What it contains | Used in |
@@ -137,7 +139,7 @@ To learn about each column in detail, see the help pages: `?filtered_txi`, `?met
 
 ## Learning path
 
-The lessons are designed to be followed in order, but each one can be read on its own.
+The lessons are designed to be followed in order. Each one can be **run** on its own, because the package includes the results of the previous ones (*checkpoints*), but as they progress they rely more and more on the data and ideas of the earlier lessons. If this is your first RNA-seq analysis, we recommend following them in order.
 
 | Lesson | You will learn to… | Data | Time |
 |---------|---------------|-------|--------|

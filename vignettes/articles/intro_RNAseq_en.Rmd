@@ -106,12 +106,12 @@ In this study, three types of immune cells were analyzed:
 
 1. **RNA** is extracted from the cells. Each active gene produces copies of RNA: the more active, the more copies.
 2. The RNA is fragmented and **sequenced**. Each fragment that is read is called a **read**.
-3. A program (here, **Salmon**) identifies which gene each read belongs to and **counts** them.
+3. A program (here, **Salmon**) identifies which transcript each read comes from (*pseudoalignment*) and estimates how many reads each transcript has. Then **`tximport`** adds up the transcripts of each gene to obtain the **gene counts**.
 
 The result is a table: how many reads each gene has in each sample. We call this table a **count matrix**. More reads means more expression, but only in *relative* terms, as we will see in the normalization section.
 
 ::: {.alert .alert-info}
-**Good news:** the heaviest steps (aligning the reads with Salmon and importing them with `tximport`) are already done. The package includes the result, ready to analyze.
+**Good news:** the heaviest steps (quantifying the reads with Salmon and importing them with `tximport`) are already done. The package includes the result, ready to analyze. The details of the preprocessing (quality control with FastQC and MultiQC, adapter trimming with Trim Galore!, and quantification with Salmon, using the [nf-core/rnaseq](https://nf-co.re/rnaseq) pipeline) are in the Methods section of the [article](https://www.frontiersin.org/journals/immunology/articles/10.3389/fimmu.2026.1771959/full) and in the analysis deposited in [Zenodo](https://doi.org/10.5281/zenodo.17742206).
 :::
 
 ## 3. Setup
@@ -622,9 +622,33 @@ ggplot(pca_all$data, aes(x = PC1, y = PC2, color = Cell_type)) +
 
 Conclusion: **cell type is, by far, the largest source of variation.** The effect of lupus is more subtle and gets "masked".
 
-::: {.alert .alert-info}
-**All genes or only the most variable ones?** Many tutorials compute the PCA with only the 500 most variable genes. That choice changes the result: with 500 genes, PC1 explains about 80% of the variation; with all of them, about 63%. Here we use all genes. **Always report how many genes you used.**
-:::
+#### All genes or only the most variable ones?
+
+Many tutorials, and the `plotPCA()` function of `DESeq2` by default, compute the PCA with only the 500 most variable genes. Let's compare both:
+
+```{r pca_top500, fig.width = 10, fig.height = 4.5}
+gene_var <- apply(assay(vsd), 1, var)
+top500   <- head(order(gene_var, decreasing = TRUE), 500) # the 500 most variable genes
+pca_top  <- calc_pca(vsd[top500, ])
+
+plot_pca <- function(pca, title) {
+  ggplot(pca$data, aes(x = PC1, y = PC2, color = Cell_type)) +
+    geom_point(aes(shape = Group), size = 2) +
+    scale_color_manual(values = cell_color) +
+    scale_shape_manual(values = c(Ctrl = 1, SLE = 17)) +
+    labs(title = title,
+         x = paste0("PC1 (", pca$variance[1], "%)"), y = paste0("PC2 (", pca$variance[2], "%)"),
+         color = "Cell type", shape = "Group") +
+    theme_light()
+}
+
+plot_grid(plot_pca(pca_all, paste("All genes:", nrow(vsd))),
+          plot_pca(pca_top, "The 500 most variable genes"), nrow = 1)
+```
+
+With 500 genes, PC1 explains `r pca_top$variance[1]`% of the variation; with all of them, `r pca_all$variance[1]`%. Is the 500-gene PCA better? **Not necessarily.** That percentage is computed only over the chosen genes, and we chose them precisely because they change the most; here, mostly, the ones that distinguish the cell types. It is a **selection bias**: the PCA exaggerates the structure that already dominates the data and leaves out the variation of the rest of the genes. A higher percentage does not mean the PCA is better, only that it was computed over fewer, more similar genes.
+
+Here we use all genes, as in the article, to describe the whole transcriptome without deciding in advance which genes matter. In this case the conclusion is the same with both: the cell types separate and the groups mix. **Always report how many genes you used.**
 
 ### 11.4 Looking within a single cell type
 
@@ -846,13 +870,13 @@ saveRDS(vsd, "vsd.rds")             # transformed data (VST)
 write.csv(zscore_mat, "zscore.csv") # z-scores for heatmaps in other programs
 ```
 
-To load them again: `dds <- readRDS("dds.rds")`.
+To load them again: `dds <- readRDS("dds.rds")`. Save them if you want to keep exploring your own objects in another session; the following lessons do not read them from your computer.
 
 ::: {.alert .alert-info}
-**Checkpoint.** You do not need to save anything to continue: the package already includes the two main objects from this lesson, with the same names. In the following lessons it will be enough to load the package:
+**Checkpoint.** You do not need to save anything to continue: the package includes the two main objects from this lesson, with the same names. Since they are large, they are not loaded with the package: the lessons that use them get them with `download_data()`, which only downloads them the first time:
 
-- `dds`: the filtered and normalized `DESeqDataSet` (section 7).
-- `zscore_mat`: the z-score matrix (section 10).
+- `dds <- download_data("dds")`: the filtered and normalized `DESeqDataSet` (section 7).
+- `zscore_mat <- download_data("zscore_mat")`: the z-score matrix (section 10).
 :::
 
 ## 13. Summary
@@ -872,7 +896,7 @@ To load them again: `dds <- readRDS("dds.rds")`.
 | Join tables | `left_join()` | Add each volunteer's information to each sample |
 | Check batches | PCA colored by date (Challenge 4) | Detect technical variation before comparing groups |
 
-### Common beginner mistakes
+### Common mistakes
 
 - **Not checking that the samples match** between counts and metadata.
 - **Passing normalized counts to `DESeq()`**: always use the raw ones.

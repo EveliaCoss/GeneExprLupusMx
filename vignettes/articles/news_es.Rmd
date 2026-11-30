@@ -36,8 +36,18 @@ title: "Registro de cambios"
 - `process_go()` y `reduce_go_terms()` tienen argumentos nuevos para el número mínimo de términos GO (`min_terms`, 40 por defecto), el umbral de similitud de `rrvgo::reduceSimMatrix()` (`threshold`, 0.7 por defecto) y el tamaño y la resolución de la gráfica de barras (`width`, `height` y `dpi`). Su mensaje de error sobre archivos con más de un objeto ahora está en inglés, como los demás mensajes (@mariameraz).
 - `create_expression_heatmap()`, `get_heatmap_mat()` y `process_go()` comprueban sus paquetes sugeridos con `rlang::check_installed()`, que ofrece instalar los que falten en sesiones interactivas.
 
+## Lecciones
+
+- La página de inicio y las guías de "Primeros pasos" explican por qué los datos se llaman `filtered_txi` (se quitaron los genes repetidos; no está filtrado por expresión) y `metadata_cleaned`, y que cada lección se puede ejecutar por separado, aunque se apoya en las anteriores (@mariameraz).
+- La lección 1 describe cada columna de `volunteer_info`, muestra cómo distinguir los dos significados de `NA` en `GCC_dose_mg` (sin glucocorticoides o sin dosis registrada), calcula el porcentaje de cada tratamiento sobre las pacientes con el dato registrado y por qué se compara la edad de los grupos (@mariameraz).
+- La lección 2 explica que Salmon cuantifica transcritos y `tximport` los suma en cuentas por gen, remite al artículo para los detalles del preprocesamiento, compara el PCA con todos los genes y con los 500 más variables, y obtiene `dds` y `zscore_mat` con `download_data()` (@mariameraz).
+- La lección 3 advierte que los genes poco expresados pasan el filtro de `get_heatmap_mat()` y muestra cómo quitarlos antes de calcular la matriz (@mariameraz).
+- La lección 7 explica por qué ajusta un `dds` nuevo en lugar de reutilizar el de la lección 2 (@mariameraz).
+- Las secciones "Errores comunes de principiante" ahora se llaman "Errores comunes" (@mariameraz).
+
 ## Sitio web
 
+- En pantallas anchas (1400 px o más) con letra grande en el navegador, la barra lateral ya no se va al final de la página (@mariameraz).
 - `?GeneExprLupusMx` ahora abre la página de ayuda del paquete, con su descripción y enlaces.
 - El primer párrafo del README y de la página de inicio enlaza al artículo original e incluye su título.
 - Nueva sección en el README y en la página de inicio sobre qué está en español y qué en inglés.

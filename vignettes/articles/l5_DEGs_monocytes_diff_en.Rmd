@@ -634,7 +634,7 @@ ggsave("Figure_5.png", figure_5, width = 18, height = 8, dpi = 300)
 | Summarize functions | Reactome parent pathways | See processes instead of thousands of genes |
 | Explore a process | LFC heatmap | See how each gene changes in each comparison |
 
-### Common beginner mistakes
+### Common mistakes
 
 - **Comparing DEG counts between groups with different sample sizes**: more samples means more power and more DEGs (here, 23 patients versus 10 controls).
 - **Forgetting covariates**: if patients differ in treatment, its effect can be confounded with that of cell type.

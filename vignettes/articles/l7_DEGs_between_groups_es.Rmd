@@ -149,7 +149,9 @@ plot_interaction(zscore_mat, "ISG15", x_levels = cell_order, colors = group_colo
 
 ## 3. **Paso 2:** el modelo con interacción
 
-En la lección 5 ajustamos un modelo para cada grupo y comparamos sus LFC "a ojo". Para obtener un **valor p** de la diferencia, hay que ajustar un solo modelo con las 99 muestras y un término de interacción, `Group:Cell_type`:
+En la lección 5 ajustamos un modelo para cada grupo y comparamos sus LFC "a ojo". Para obtener un **valor p** de la diferencia, hay que ajustar un solo modelo con las 99 muestras y un término de interacción, `Group:Cell_type`.
+
+No reutilizamos el `dds` de la lección 2: aquel tiene otro diseño (`~ Cell_type + Group`, sin interacción) y genes ya filtrados. Aquí, como en el artículo, partimos de todas las cuentas de `filtered_txi` con el diseño con interacción.
 
 ```{r interaction_model, eval = FALSE}
 library(DESeq2)
@@ -615,7 +617,7 @@ ggsave("Figura_suplementaria_trayectorias.png", exp_mean_trajectory, width = 14,
 | Resumir funciones | proceso específico de Reactome | Ver procesos en lugar de genes |
 | Interpretar una interacción | trayectorias con `facet_wrap()` | Distinguir diferencias basales, inducción atenuada y represión excesiva |
 
-### Errores comunes de principiante
+### Errores comunes
 
 - **Comparar "a ojo" los LFC de dos modelos separados**: da una idea, pero no un valor p. Para probar la diferencia hay que usar un término de interacción.
 - **Leer una interacción negativa como "más bajo en las pacientes"**: significa que el gen baja más al diferenciarse; los valores absolutos pueden seguir siendo mayores.

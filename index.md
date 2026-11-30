@@ -106,6 +106,14 @@ table(metadata_cleaned$Group, metadata_cleaned$Cell_type)
 #>   SLE    23       23    23
 ```
 
+`filtered_txi` tiene las cuentas por gen (Salmon + `tximport`) sin genes
+repetidos; no está filtrado por expresión, eso se hace en la lección 2.
+`metadata_cleaned` tiene los metadatos de cada muestra, revisados y con
+formato uniforme. **/** `filtered_txi` holds the gene counts (Salmon +
+`tximport`) without repeated genes; it is not filtered by expression,
+which is done in lesson 2. `metadata_cleaned` holds the metadata of each
+sample, checked and with a uniform format.
+
 Los datos crudos de secuenciación (FASTQ) están en el [European
 Genome-phenome Archive (EGA)](https://ega-archive.org/) con acceso
 controlado; los identificadores se encuentran en la Tabla suplementaria

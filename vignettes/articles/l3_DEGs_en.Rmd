@@ -269,6 +269,15 @@ draw(top_annotation %v% heatmap_list,
 
 Each block is a cell type (color bar on the right), each row a gene, and each column a volunteer. **No obvious pattern separates patients from controls**: the differences, if they exist, are in relatively few genes and cannot be seen at a glance among more than 16,000. To find them we need statistics.
 
+::: {.alert .alert-warning}
+**Watch out for lowly expressed genes.** `get_heatmap_mat()` only removes genes with no variation. A gene with very few reads, close to zero, passes that filter, and when the z-score is computed its noise ends up on the same scale as the signal of highly expressed genes: in the *heatmap* it looks just as "intense". Here we use all genes to reproduce Figure 2A of the article; `r sum(apply(counts(full_dds)[common_genes, ], 1, max) < 10)` of the `r length(common_genes)` genes in the *heatmap* have fewer than 10 reads in every sample. With other data, especially if there are many lowly expressed genes, it is worth removing them before computing the matrix, as we did in lesson 2:
+
+```{r filter_low, eval = FALSE}
+keep <- rowSums(counts(full_dds) >= 10) >= 10 # at least 10 reads in at least 10 samples
+mat  <- get_heatmap_mat(full_dds[keep, full_dds$Cell_type == "monocyte"])
+```
+:::
+
 ## 4. **Step 3:** differential expression with DESeq2
 
 ### 4.1 The question
@@ -544,7 +553,7 @@ You do not need to save anything: the package includes the result of this lesson
 | Visualize | `plot_volcano()` | See the magnitude and significance of all genes |
 | Compare cell types | `intersect()` | Find shared changes |
 
-### Common beginner mistakes
+### Common mistakes
 
 - **Using `pvalue` instead of `padj`:** with thousands of genes, hundreds would come out significant by chance.
 - **Mixing all cell types in a single comparison:** variation between cell types masks the differences due to lupus.

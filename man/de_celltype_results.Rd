@@ -35,10 +35,8 @@ Results were extracted with \code{results(alpha = 0.05, name =
 
 With \code{|log2FoldChange| >= 1} and \code{padj < 0.05}
 (up / down): Ctrl moDC 2688 / 2947, Ctrl tolDC 2731 / 2849,
-SLE moDC 2945 / 3652 and SLE tolDC 2804 / 3596. The article (DESeq2 on
-R 4.0.2) reports the same numbers for moDC and differs by a few genes in
-tolDC (2736 / 2851 and 2804 / 3592). The script that generates this object
-is \code{data-raw/lesson5_checkpoints.R}.
+SLE moDC 2956 / 3657 and SLE tolDC 2806 / 3593. The script that generates
+this object is \code{data-raw/lesson5_checkpoints.R}.
 }
 \examples{
 names(de_celltype_results)

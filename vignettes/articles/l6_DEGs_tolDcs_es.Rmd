@@ -464,7 +464,7 @@ Solo un gen en cada sentido: el programa tolerogénico de las tolDC es práctica
 | Cambiar de referencia | resta de LFC | Comparar dos tipos celulares sin repetir el análisis |
 | Contar concordancias | `imap_dfr()`, `intersect()` | Resumir cuántos genes siguen la firma en cada grupo |
 
-### Errores comunes de principiante
+### Errores comunes
 
 - **Comparar con una firma sin revisar su referencia**: un LFC solo tiene sentido respecto a algo.
 - **Concluir que algo "falló" porque no coincide la dirección**: primero verifica que estás comparando lo mismo.

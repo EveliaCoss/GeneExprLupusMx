@@ -120,6 +120,24 @@ dim(volunteer_info)
 glimpse(volunteer_info)
 ```
 
+Cada columna contiene:
+
+| Columna | ¿Qué contiene? |
+|---------|----------------|
+| `Volunteer_ID` | Identificador de la voluntaria (por ejemplo, `QR011`) |
+| `Volunteer` | Número de la voluntaria, en orden de reclutamiento |
+| `Group` | `Ctrl` (control sana) o `SLE` (paciente con lupus) |
+| `Age_years` | Edad, en años |
+| `Years_with_diagnosis` | Años desde el diagnóstico de lupus |
+| `Age_at_diagnosis_years` | Edad al diagnóstico, en años |
+| `SLEDAI` | Actividad de la enfermedad: `1` = activa (puntaje SLEDAI ≥ 6), `0` = sin actividad o baja (0–5 puntos) |
+| `Nephritis` | Nefritis lúpica (daño renal por el lupus): `No` o `Yes` |
+| `Treatment_GCC` | ¿Recibe glucocorticoides? (`TRUE`/`FALSE`) |
+| `GCC_drug` | Glucocorticoide que recibe, como se registró (`PDN` o `PDS`) |
+| `GCC_dose_mg` | Dosis diaria de glucocorticoide, en mg; `NA` si no los recibe |
+| `Treatment_AM`, `Treatment_MMF`, `Treatment_AZT`, `Treatment_MTT` | ¿Recibe antimaláricos, micofenolato, azatioprina o metotrexato? (`TRUE`/`FALSE`; `NA` si no se registró) |
+| `Time_of_recruitment` | Mes en que se reclutó a la voluntaria y se tomó su muestra |
+
 Muchas columnas solo tienen sentido para las pacientes (por ejemplo, los años con diagnóstico), así que en los controles valen `NA`. Guardamos a las pacientes en un objeto aparte, porque lo usaremos seguido:
 
 ```{r}
@@ -181,7 +199,14 @@ patients %>%
             max    = max(value, na.rm = TRUE))
 ```
 
-Observa que `GCC_dose_mg` tiene **n = 13**, aunque 15 pacientes reciben glucocorticoides: en dos casos no se registró la dosis.
+Observa que `GCC_dose_mg` tiene **n = 14**: solo tiene valor en las pacientes que reciben glucocorticoides. Un `NA` en una columna como esta puede significar que la paciente no los recibe o que sí los recibe pero no se registró la dosis. Para distinguirlo hay que mirar la dosis junto con `Treatment_GCC`:
+
+```{r}
+patients %>%
+  dplyr::count(Treatment_GCC, dose_recorded = !is.na(GCC_dose_mg))
+```
+
+Las 9 pacientes sin dosis son justo las que no reciben glucocorticoides, y las 14 que sí los reciben tienen su dosis registrada.
 
 ::: {.alert .alert-warning}
 **¿Media o mediana?** Si los datos son simétricos, media y mediana se parecen y la media (con su DE) es un buen resumen. Si hay valores extremos o la distribución está sesgada, usa la mediana y el RIC. En `Years_with_diagnosis`, la mediana (4 años) es menor que la media: unas pocas pacientes con muchos años de diagnóstico "jalan" la media hacia arriba.
@@ -201,16 +226,18 @@ patients %>%
 
 ### 5.2 Tratamientos
 
-Cada tratamiento está en su propia columna (`TRUE`/`FALSE`). Para contarlos todos juntos, los pasamos a formato largo. Al sumar `TRUE`/`FALSE`, R cuenta los `TRUE`:
+Cada tratamiento está en su propia columna (`TRUE`/`FALSE`). Para contarlos todos juntos, los pasamos a formato largo. Al sumar `TRUE`/`FALSE`, R cuenta los `TRUE`. A una paciente (`QR021`) no se le registraron los tratamientos distintos de los glucocorticoides, así que en ellos vale `NA`: con `na.rm = TRUE` lo ignoramos, y el porcentaje se calcula sobre las pacientes con el dato registrado (`recorded`):
 
 ```{r}
 treatments <- patients %>%
   pivot_longer(starts_with("Treatment_"), names_to = "treatment", values_to = "receives") %>%
   group_by(treatment) %>%
-  summarise(n = sum(receives), percent = round(100 * mean(receives), 1)) %>%
+  summarise(n        = sum(receives, na.rm = TRUE),
+            recorded = sum(!is.na(receives)), # pacientes con el dato registrado
+            percent  = round(100 * mean(receives, na.rm = TRUE), 1)) %>%
   arrange(desc(n))
 
-knitr::kable(treatments, col.names = c("Tratamiento", "n", "%"))
+knitr::kable(treatments, col.names = c("Tratamiento", "n", "Con dato", "%"))
 ```
 
 `knitr::kable()` convierte cualquier tabla de R en una tabla con formato para documentos como este.
@@ -221,7 +248,7 @@ ggplot(treatments, aes(x = reorder(treatment, n), y = n)) +
   geom_text(aes(label = paste0(percent, "%")), hjust = -0.2) +
   coord_flip() +
   scale_y_continuous(limits = c(0, 23)) +
-  labs(x = NULL, y = "Número de pacientes (de 23)", title = "Tratamientos de las pacientes") +
+  labs(x = NULL, y = "Número de pacientes", title = "Tratamientos de las pacientes") +
   theme_minimal()
 ```
 
@@ -235,7 +262,7 @@ Una **tabla de contingencia** cruza dos variables categóricas. ¿Qué glucocort
 table(drug = patients$GCC_drug, dose_mg = patients$GCC_dose_mg, useNA = "ifany")
 ```
 
-`useNA = "ifany"` muestra también los faltantes: 8 pacientes no reciben glucocorticoides (`<NA>` en ambas) y 2 reciben PDS sin dosis registrada.
+`useNA = "ifany"` muestra también los faltantes: 9 pacientes no reciben glucocorticoides (`<NA>` en ambas).
 
 ::: {.callout-note}
 **Reto 1.** ¿Cuántas pacientes reciben 0, 1, 2 o 3 tratamientos inmunosupresores distintos de los glucocorticoides (`AM`, `MMF`, `AZT`, `MTT`)?
@@ -253,7 +280,7 @@ patients %>%
   dplyr::count(n_treatments)
 ```
 
-La mayoría de las pacientes recibe uno o dos de estos tratamientos; 6 no reciben ninguno.
+La mayoría de las pacientes recibe uno o dos de estos tratamientos; 5 no reciben ninguno, y en una (`QR021`) el resultado es `NA` porque no se registraron.
 
 </details>
 
@@ -317,7 +344,7 @@ table1 %>%
 ```
 
 ::: {.caption-justify}
-**Tabla 1.** Características sociodemográficas y clínicas de las `r nrow(volunteer_info)` voluntarias: `r sum(volunteer_info$Group == "Ctrl")` controles sanas (Ctrl) y `r sum(volunteer_info$Group == "SLE")` pacientes con lupus eritematoso sistémico (SLE). Las variables continuas se resumen como media (DE) o mediana [RIC], y las categóricas como n (%). Se consideró enfermedad activa un puntaje SLEDAI ≥ 6. DE, desviación estándar; RIC, rango intercuartílico; SLEDAI, *SLE Disease Activity Index*.
+**Tabla 1.** Características sociodemográficas y clínicas de las `r nrow(volunteer_info)` voluntarias: `r sum(volunteer_info$Group == "Ctrl")` controles sanas (Ctrl) y `r sum(volunteer_info$Group == "SLE")` pacientes con lupus eritematoso sistémico (SLE). Las variables continuas se resumen como media (DE) o mediana [RIC], y las categóricas como n (%). Se consideró enfermedad activa un puntaje SLEDAI ≥ 6. Los porcentajes de antimaláricos, micofenolato, azatioprina y metotrexato se calculan sobre las 22 pacientes con el dato registrado. DE, desviación estándar; RIC, rango intercuartílico; SLEDAI, *SLE Disease Activity Index*.
 
 La tabla original se encuentra en el [artículo](https://www.frontiersin.org/journals/immunology/articles/10.3389/fimmu.2026.1771959/full).
 :::
@@ -406,7 +433,7 @@ knitr::kable(normality, digits = 3)
 La edad y la edad al diagnóstico son compatibles con una distribución normal; los años con diagnóstico y la dosis de glucocorticoides **no**.
 
 ::: {.alert .alert-warning}
-**Cuidado con muestras pequeñas.** Con pocos datos (aquí, n = 13 para la dosis) la prueba tiene poco poder: puede no detectar desviaciones reales. Y que p ≥ 0.05 **no demuestra** normalidad; solo dice que no hay evidencia en contra. Por eso siempre se combina la prueba con las gráficas.
+**Cuidado con muestras pequeñas.** Con pocos datos (aquí, n = 14 para la dosis) la prueba tiene poco poder: puede no detectar desviaciones reales. Y que p ≥ 0.05 **no demuestra** normalidad; solo dice que no hay evidencia en contra. Por eso siempre se combina la prueba con las gráficas.
 :::
 
 ## 8. **Paso 6:** comparar dos grupos
@@ -421,7 +448,7 @@ La normalidad decide qué prueba usar:
 
 ### 8.1 ¿Difiere la edad entre controles y pacientes?
 
-La edad es aproximadamente normal, así que usamos la prueba t:
+Antes de comparar la expresión génica entre pacientes y controles, conviene comprobar que los grupos se parezcan en características que también podrían cambiarla, como la edad. Si las pacientes fueran mucho mayores que los controles, no sabríamos si una diferencia de expresión se debe al lupus o a la edad. La edad es aproximadamente normal (sección 7), así que usamos la prueba t:
 
 ```{r age_box, fig.height = 3.5}
 ggplot(volunteer_info, aes(x = Group, y = Age_years, fill = Group)) +
@@ -534,7 +561,7 @@ ggsave("Figura_S3_normalidad.png", figure_s3, width = 20, height = 7, dpi = 300)
 | Comparar grupos | `t.test()`, `wilcox.test()`, `fisher.test()` | Evaluar diferencias entre grupos |
 | Figura | `cowplot::plot_grid()` | Combinar gráficas en un panel |
 
-### Errores comunes de principiante
+### Errores comunes
 
 - **Promediar variables categóricas** codificadas como números (como `SLEDAI` 0/1).
 - **Reportar la media de datos sesgados**: usa la mediana [RIC].

@@ -19,8 +19,9 @@
 #'   \item{Nephritis}{Lupus nephritis: \code{No} or \code{Yes}.}
 #'   \item{Treatment_GCC}{Receives glucocorticoids (\code{TRUE}/\code{FALSE}).}
 #'   \item{GCC_drug}{Glucocorticoid as recorded: \code{PDN} or \code{PDS}.}
-#'   \item{GCC_dose_mg}{Glucocorticoid dose in mg (\code{NA} if not recorded).}
-#'   \item{Treatment_AM}{Receives antimalarials.}
+#'   \item{GCC_dose_mg}{Glucocorticoid dose in mg (\code{NA} if she does not
+#'     receive them).}
+#'   \item{Treatment_AM}{Receives antimalarials (\code{NA} if not recorded).}
 #'   \item{Treatment_MMF}{Receives mycophenolate mofetil.}
 #'   \item{Treatment_AZT}{Receives azathioprine.}
 #'   \item{Treatment_MTT}{Receives methotrexate.}
@@ -28,8 +29,9 @@
 #'     (\code{Date}, first day of the month).}
 #' }
 #'
-#' @details Treatment columns are \code{NA} for controls (not applicable).
-#'   The cleaning script is in \code{data-raw/volunteer_info.R}.
+#' @details Treatment columns are \code{NA} for controls (not applicable) and
+#'   for treatments that were not recorded. The cleaning script is in
+#'   \code{data-raw/volunteer_info.R}.
 #'
 #' @source Hernández-Ledesma AL, Coss-Navarrete EL, et al. (2026), Front.
 #'   Immunol. 17:1771959 (\doi{10.3389/fimmu.2026.1771959}); data and analysis

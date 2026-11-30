@@ -120,6 +120,24 @@ dim(volunteer_info)
 glimpse(volunteer_info)
 ```
 
+Each column contains:
+
+| Column | What does it contain? |
+|--------|-----------------------|
+| `Volunteer_ID` | Volunteer identifier (for example, `QR011`) |
+| `Volunteer` | Volunteer number, in order of recruitment |
+| `Group` | `Ctrl` (healthy control) or `SLE` (patient with lupus) |
+| `Age_years` | Age, in years |
+| `Years_with_diagnosis` | Years since the lupus diagnosis |
+| `Age_at_diagnosis_years` | Age at diagnosis, in years |
+| `SLEDAI` | Disease activity: `1` = active (SLEDAI score ≥ 6), `0` = no or low activity (0–5 points) |
+| `Nephritis` | Lupus nephritis (kidney damage caused by lupus): `No` or `Yes` |
+| `Treatment_GCC` | Does she receive glucocorticoids? (`TRUE`/`FALSE`) |
+| `GCC_drug` | Glucocorticoid she receives, as recorded (`PDN` or `PDS`) |
+| `GCC_dose_mg` | Daily glucocorticoid dose, in mg; `NA` if she does not receive them |
+| `Treatment_AM`, `Treatment_MMF`, `Treatment_AZT`, `Treatment_MTT` | Does she receive antimalarials, mycophenolate, azathioprine or methotrexate? (`TRUE`/`FALSE`; `NA` if not recorded) |
+| `Time_of_recruitment` | Month in which the volunteer was recruited and her sample was taken |
+
 Many columns only make sense for patients (for example, years with the diagnosis), so they are `NA` in controls. We store the patients in a separate object, because we will use it often:
 
 ```{r}
@@ -181,7 +199,14 @@ patients %>%
             max    = max(value, na.rm = TRUE))
 ```
 
-Notice that `GCC_dose_mg` has **n = 13**, even though 15 patients receive glucocorticoids: in two cases the dose was not recorded.
+Notice that `GCC_dose_mg` has **n = 14**: it only has a value for the patients who receive glucocorticoids. An `NA` in a column like this can mean that the patient does not receive them, or that she does but the dose was not recorded. To tell them apart we have to look at the dose together with `Treatment_GCC`:
+
+```{r}
+patients %>%
+  dplyr::count(Treatment_GCC, dose_recorded = !is.na(GCC_dose_mg))
+```
+
+The 9 patients without a dose are exactly the ones who do not receive glucocorticoids, and the 14 who do receive them have their dose recorded.
 
 ::: {.alert .alert-warning}
 **Mean or median?** If the data are symmetric, the mean and median are similar and the mean (with its SD) is a good summary. If there are extreme values or the distribution is skewed, use the median and the IQR. In `Years_with_diagnosis`, the median (4 years) is lower than the mean: a few patients with many years of diagnosis "pull" the mean upward.
@@ -201,16 +226,18 @@ patients %>%
 
 ### 5.2 Treatments
 
-Each treatment is in its own column (`TRUE`/`FALSE`). To count them all together, we convert them to long format. When summing `TRUE`/`FALSE`, R counts the `TRUE` values:
+Each treatment is in its own column (`TRUE`/`FALSE`). To count them all together, we convert them to long format. When summing `TRUE`/`FALSE`, R counts the `TRUE` values. For one patient (`QR021`) the treatments other than glucocorticoids were not recorded, so they are `NA`: with `na.rm = TRUE` we ignore them, and the percentage is computed over the patients with the value recorded (`recorded`):
 
 ```{r}
 treatments <- patients %>%
   pivot_longer(starts_with("Treatment_"), names_to = "treatment", values_to = "receives") %>%
   group_by(treatment) %>%
-  summarise(n = sum(receives), percent = round(100 * mean(receives), 1)) %>%
+  summarise(n        = sum(receives, na.rm = TRUE),
+            recorded = sum(!is.na(receives)), # patients with the value recorded
+            percent  = round(100 * mean(receives, na.rm = TRUE), 1)) %>%
   arrange(desc(n))
 
-knitr::kable(treatments, col.names = c("Treatment", "n", "%"))
+knitr::kable(treatments, col.names = c("Treatment", "n", "Recorded", "%"))
 ```
 
 `knitr::kable()` turns any R table into a formatted table for documents like this one.
@@ -221,7 +248,7 @@ ggplot(treatments, aes(x = reorder(treatment, n), y = n)) +
   geom_text(aes(label = paste0(percent, "%")), hjust = -0.2) +
   coord_flip() +
   scale_y_continuous(limits = c(0, 23)) +
-  labs(x = NULL, y = "Number of patients (out of 23)", title = "Patient treatments") +
+  labs(x = NULL, y = "Number of patients", title = "Patient treatments") +
   theme_minimal()
 ```
 
@@ -235,7 +262,7 @@ A **contingency table** cross-tabulates two categorical variables. Which glucoco
 table(drug = patients$GCC_drug, dose_mg = patients$GCC_dose_mg, useNA = "ifany")
 ```
 
-`useNA = "ifany"` also shows missing values: 8 patients do not receive glucocorticoids (`<NA>` in both) and 2 receive PDS with no recorded dose.
+`useNA = "ifany"` also shows missing values: 9 patients do not receive glucocorticoids (`<NA>` in both).
 
 ::: {.callout-note}
 **Challenge 1.** How many patients receive 0, 1, 2, or 3 different immunosuppressive treatments other than glucocorticoids (`AM`, `MMF`, `AZT`, `MTT`)?
@@ -253,7 +280,7 @@ patients %>%
   dplyr::count(n_treatments)
 ```
 
-Most patients receive one or two of these treatments; 6 receive none.
+Most patients receive one or two of these treatments; 5 receive none, and for one (`QR021`) the result is `NA` because they were not recorded.
 
 </details>
 
@@ -317,7 +344,7 @@ table1 %>%
 ```
 
 ::: {.caption-justify}
-**Table 1.** Sociodemographic and clinical characteristics of the `r nrow(volunteer_info)` volunteers: `r sum(volunteer_info$Group == "Ctrl")` healthy controls (Ctrl) and `r sum(volunteer_info$Group == "SLE")` patients with systemic lupus erythematosus (SLE). Continuous variables are summarized as mean (SD) or median [IQR], and categorical variables as n (%). Active disease was defined as a SLEDAI score ≥ 6. SD, standard deviation; IQR, interquartile range; SLEDAI, SLE Disease Activity Index.
+**Table 1.** Sociodemographic and clinical characteristics of the `r nrow(volunteer_info)` volunteers: `r sum(volunteer_info$Group == "Ctrl")` healthy controls (Ctrl) and `r sum(volunteer_info$Group == "SLE")` patients with systemic lupus erythematosus (SLE). Continuous variables are summarized as mean (SD) or median [IQR], and categorical variables as n (%). Active disease was defined as a SLEDAI score ≥ 6. The percentages of antimalarials, mycophenolate, azathioprine and methotrexate are computed over the 22 patients with the value recorded. SD, standard deviation; IQR, interquartile range; SLEDAI, SLE Disease Activity Index.
 
 The original table can be found in the [article](https://www.frontiersin.org/journals/immunology/articles/10.3389/fimmu.2026.1771959/full).
 :::
@@ -406,7 +433,7 @@ knitr::kable(normality, digits = 3)
 Age and age at diagnosis are compatible with a normal distribution; years with diagnosis and glucocorticoid dose are **not**.
 
 ::: {.alert .alert-warning}
-**Beware of small samples.** With little data (here, n = 13 for the dose) the test has low power: it may fail to detect real deviations. And p ≥ 0.05 does **not prove** normality; it only says there is no evidence against it. That is why the test is always combined with the plots.
+**Beware of small samples.** With little data (here, n = 14 for the dose) the test has low power: it may fail to detect real deviations. And p ≥ 0.05 does **not prove** normality; it only says there is no evidence against it. That is why the test is always combined with the plots.
 :::
 
 ## 8. **Step 6:** compare two groups
@@ -421,7 +448,7 @@ Normality determines which test to use:
 
 ### 8.1 Does age differ between controls and patients?
 
-Age is approximately normal, so we use the t-test:
+Before comparing gene expression between patients and controls, it is worth checking that the groups are similar in characteristics that could also change it, such as age. If the patients were much older than the controls, we would not know whether a difference in expression is due to lupus or to age. Age is approximately normal (section 7), so we use the t-test:
 
 ```{r age_box, fig.height = 3.5}
 ggplot(volunteer_info, aes(x = Group, y = Age_years, fill = Group)) +
@@ -534,7 +561,7 @@ ggsave("Figure_S3_normality.png", figure_s3, width = 20, height = 7, dpi = 300)
 | Compare groups | `t.test()`, `wilcox.test()`, `fisher.test()` | Assess differences between groups |
 | Figure | `cowplot::plot_grid()` | Combine plots into a panel |
 
-### Common beginner mistakes
+### Common mistakes
 
 - **Averaging categorical variables** coded as numbers (such as `SLEDAI` 0/1).
 - **Reporting the mean of skewed data**: use the median [IQR].

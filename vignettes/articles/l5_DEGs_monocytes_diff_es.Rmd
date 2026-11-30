@@ -634,7 +634,7 @@ ggsave("Figura_5.png", figure_5, width = 18, height = 8, dpi = 300)
 | Resumir funciones | rutas padre de Reactome | Ver procesos en lugar de miles de genes |
 | Explorar un proceso | heatmap de LFC | Ver cómo cambia cada gen en cada comparación |
 
-### Errores comunes de principiante
+### Errores comunes
 
 - **Comparar números de DEG entre grupos con distinto tamaño de muestra**: con más muestras hay más poder y más DEG (aquí, 23 pacientes contra 10 controles).
 - **Olvidar las covariables**: si las pacientes difieren en tratamiento, su efecto puede confundirse con el del tipo celular.

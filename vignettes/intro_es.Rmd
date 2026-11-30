@@ -69,6 +69,8 @@ El paquete incluye tres conjuntos de datos principales. `metadata_cleaned` y `vo
 | `metadata_cleaned` | Grupo, tipo celular y datos clínicos de cada muestra | muestra | 99 muestras |
 | `volunteer_info` | Edad, diagnóstico, tratamientos y fecha de reclutamiento | voluntaria | 33 voluntarias |
 
+¿Por qué esos nombres? En `filtered_txi` se quitaron los **genes repetidos** (el mismo símbolo con varias entradas en la anotación de biotipos), de modo que cada gen aparece una sola vez. No se filtró por expresión: todavía incluye genes sin lecturas, y quitar los genes poco expresados es uno de los pasos de la lección 2. `metadata_cleaned` son los metadatos de cada muestra ya revisados y con un formato uniforme (todas sus columnas son factores).
+
 También incluye **listas de genes de referencia** que usan algunas lecciones:
 
 | Objeto | Qué contiene | Se usa en |
@@ -137,7 +139,7 @@ Para conocer cada columna en detalle, consulta la ayuda: `?filtered_txi`, `?meta
 
 ## Ruta de aprendizaje
 
-Las lecciones están pensadas para seguirse en orden, pero cada una puede leerse por separado.
+Las lecciones están pensadas para seguirse en orden. Cada una se puede **ejecutar** por separado, porque el paquete incluye los resultados de las anteriores (*checkpoints*), pero conforme avanzan se apoyan cada vez más en los datos y las ideas de las lecciones previas. Si es tu primer análisis de RNA-seq, te recomendamos seguirlas en orden.
 
 | Lección | Aprenderás a… | Datos | Tiempo |
 |---------|---------------|-------|--------|

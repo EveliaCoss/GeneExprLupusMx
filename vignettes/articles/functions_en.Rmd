@@ -308,7 +308,7 @@ The most frequent parent term is **"T cell activation"**: the genes that go down
 | `process_go()` | One `UP_GO_*.RData` or `DOWN_GO_*.RData` file | Reduced terms (`.RData`), *treemap* and bars (`.png`) |
 | `reduce_go_terms()` | A folder with several files | The same as `process_go()`, for each file |
 
-### Common beginner mistakes
+### Common mistakes
 
 - **Forgetting to change the design** when taking a single cell type: `~ Cell_type + Group` makes no sense with only one cell type.
 - **Stacking *heatmaps* with different columns**: `%v%` needs the same columns, in the same order.
