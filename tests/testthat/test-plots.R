@@ -1,0 +1,89 @@
+# Pruebas de plot_gene_dots(), plot_lfc_heatmap() y plot_interaction()
+
+# Matriz simulada: 3 genes x las 99 muestras de metadata_cleaned
+make_sample_mat <- function() {
+  withr::local_seed(1)
+  ids <- as.character(metadata_cleaned$sample_ID)
+  matrix(stats::rnorm(3 * 99), nrow = 3, dimnames = list(c("A", "B", "C"), ids))
+}
+
+draws_without_error <- function(p) {
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  expect_no_error(print(p))
+}
+
+test_that("plot_gene_dots summarizes each gene by group", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("scales")
+  mat <- make_sample_mat()
+  p <- plot_gene_dots(mat, c("B", "A"))
+  expect_s3_class(p, "ggplot")
+  expect_shape(p$data, nrow = 2L * 6L) # 2 genes x 6 grupos (Group x Cell_type)
+  expect_identical(levels(p$data$gene), c("B", "A"))
+
+  sle_mo <- metadata_cleaned$Group == "SLE" & metadata_cleaned$Cell_type == "monocyte"
+  row <- p$data[p$data$group == "SLE_monocyte" & p$data$gene == "A", ]
+  expect_equal(row$mean_expression, mean(mat["A", sle_mo]))
+  expect_equal(row$pct_expressed, 100 * mean(mat["A", sle_mo] > 0))
+  draws_without_error(p)
+})
+
+test_that("plot_gene_dots orders groups and splits genes into panels", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("scales")
+  levels <- c("SLE_tolDC", "Ctrl_tolDC", "SLE_moDC", "Ctrl_moDC", "SLE_monocyte", "Ctrl_monocyte")
+  p <- plot_gene_dots(make_sample_mat(), c("A", "B", "C"), group_levels = levels,
+                      gene_groups = factor(c(A = "UP", B = "DOWN", C = "UP"), levels = c("UP", "DOWN")))
+  expect_identical(levels(p$data$group), levels)
+  expect_identical(levels(p$data$gene_group), c("UP", "DOWN"))
+  draws_without_error(p)
+})
+
+test_that("plot_gene_dots checks the genes and the samples", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("scales")
+  mat <- make_sample_mat()
+  expect_error(plot_gene_dots(mat, "Z"), "not found in the row names of the matrix: Z")
+  colnames(mat)[1] <- "unknown"
+  expect_error(plot_gene_dots(mat, "A"), "not in `sample_info\\$sample_ID`")
+})
+
+test_that("plot_lfc_heatmap has one row per comparison and one column per gene", {
+  skip_if_not_installed("ComplexHeatmap")
+  skip_if_not_installed("circlize")
+  lfc_mat <- matrix(c(1, -2, NA, 3, 0.5, -1), nrow = 3,
+                    dimnames = list(c("A", "B", "C"), c("comp1", "comp2")))
+  ht <- plot_lfc_heatmap(lfc_mat, genes = c("C", "A"), process = c("p1", "p2"))
+  expect_s4_class(ht, "Heatmap")
+  expect_identical(dimnames(ht@matrix), list(c("comp1", "comp2"), c("C", "A")))
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  expect_no_error(ComplexHeatmap::draw(ht))
+  expect_error(plot_lfc_heatmap(lfc_mat, process = "p1"), "one value per gene \\(3\\), not 1")
+})
+
+test_that("plot_interaction shows the mean and standard error of each group", {
+  skip_if_not_installed("ggplot2")
+  mat <- make_sample_mat()
+  p <- plot_interaction(mat, "A", x_levels = c("monocyte", "moDC", "tolDC"),
+                        colors = c(Ctrl = "blue", SLE = "red"))
+  expect_s3_class(p, "ggplot")
+  expect_shape(p$data, nrow = 6L)
+  expect_identical(levels(p$data$x), c("monocyte", "moDC", "tolDC"))
+
+  z <- mat["A", metadata_cleaned$Group == "Ctrl" & metadata_cleaned$Cell_type == "moDC"]
+  row <- p$data[p$data$group == "Ctrl" & p$data$x == "moDC", ]
+  expect_equal(row$mean_z, mean(z))
+  expect_equal(row$se, stats::sd(z) / sqrt(length(z)))
+  expect_identical(p$labels$x, "Cell type")
+  draws_without_error(p)
+})
+
+test_that("plot_interaction ignores samples that are not in the matrix", {
+  skip_if_not_installed("ggplot2")
+  mat <- make_sample_mat()[, metadata_cleaned$Cell_type == "monocyte"]
+  p <- plot_interaction(mat, "B")
+  expect_shape(p$data, nrow = 2L)
+  expect_error(plot_interaction(mat, "Z"), "not found in the row names")
+})

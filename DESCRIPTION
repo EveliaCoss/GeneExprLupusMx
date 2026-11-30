@@ -28,7 +28,9 @@ BugReports: https://github.com/EveliaCoss/GeneExprLupusMx/issues
 Depends: 
     R (>= 4.0)
 Imports:
+    grid,
     rlang,
+    stats,
     tools,
     utils
 LazyData: true

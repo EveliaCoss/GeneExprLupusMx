@@ -11,6 +11,7 @@
 #' }
 #'
 #' @param ... Arguments passed to the new function.
+#' @param common_names Ignored. Only in \code{create_heatmap()}, for compatibility.
 #'
 #' @return The value returned by the new function.
 #'
@@ -41,7 +42,8 @@ Reduce_GOTerm <- function(...) {
 
 #' @rdname GeneExprLupusMx-deprecated
 #' @export
-create_heatmap <- function(...) {
+create_heatmap <- function(..., common_names = NULL) {
+  # common_names only sized the side bar, which now always has one cell per row
   .Deprecated("create_expression_heatmap", package = "GeneExprLupusMx")
   create_expression_heatmap(...)
 }

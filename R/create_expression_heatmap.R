@@ -14,9 +14,6 @@
 #' @param split A factor, character vector or data frame used to split the
 #'   columns of the heatmap (for example, by group). Default \code{NULL}, no
 #'   split.
-#' @param common_names A character vector with one name per row of \code{mat},
-#'   used to size the side bar, so \code{length(common_names)} must equal
-#'   \code{nrow(mat)}. By default, the row names of \code{mat}.
 #' @param use_raster_flag Logical. If \code{TRUE}, rasterization is enabled for
 #'   faster rendering of large matrices (requires the \pkg{magick} package and a
 #'   working Cairo/X11 installation). Default \code{FALSE}.
@@ -40,16 +37,10 @@
 #' }
 #'
 #' @export
-create_expression_heatmap <- function(mat, color, split = NULL,
-                                      common_names = rownames(mat),
-                                      use_raster_flag = FALSE) {
+create_expression_heatmap <- function(mat, color, split = NULL, use_raster_flag = FALSE) {
   rlang::check_installed("ComplexHeatmap", reason = "to use `create_expression_heatmap()`.")
-  if (length(common_names) != nrow(mat)) {
-    stop("`common_names` must have one name per row of `mat` (", nrow(mat),
-         "), not ", length(common_names), ".", call. = FALSE)
-  }
   ha <- ComplexHeatmap::rowAnnotation(
-    m = rep("1", length(common_names)),
+    m = rep("1", nrow(mat)),
     show_legend = FALSE,
     col = list(m = c("1" = color)),
     show_annotation_name = FALSE,

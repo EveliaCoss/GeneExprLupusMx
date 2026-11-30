@@ -80,8 +80,19 @@ reference:
 - title: Funciones / Functions
   contents:
   - download_data
-  - create_expression_heatmap
+- subtitle: Expresión diferencial / Differential expression
+  contents:
+  - classify_degs
+  - plot_volcano
   - get_heatmap_mat
+  - create_expression_heatmap
+  - plot_gene_dots
+  - plot_lfc_heatmap
+  - plot_interaction
+- subtitle: Enriquecimiento funcional / Functional enrichment
+  contents:
+  - expand_go_genes
+  - gene_processes
   - process_go
   - reduce_go_terms
 - title: Datos de las participantes / Participant data

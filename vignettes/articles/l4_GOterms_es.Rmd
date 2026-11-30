@@ -91,8 +91,7 @@ Si aún no tienes los paquetes de esta lección, instálalos (solo una vez):
 ```{r install, eval = FALSE}
 # install.packages("pak")
 pak::pak(c("EveliaCoss/GeneExprLupusMx", "ComplexHeatmap", "circlize",
-           "dplyr", "tidyr", "tibble", "stringr", "ggplot2",
-           "cowplot", "ggh4x"))
+           "dplyr", "tidyr", "tibble", "stringr", "ggplot2", "cowplot"))
 ```
 
 ```{r setup}
@@ -124,15 +123,15 @@ padj_threshold <- 0.05
 
 ### Punto de partida: los DEG de la lección anterior
 
-El checkpoint `de_results` contiene los resultados de `DESeq2` de los tres tipos celulares. Recuperamos los DEG en una sola tabla:
+El checkpoint `de_results` contiene los resultados de `DESeq2` de los tres tipos celulares. Recuperamos los DEG en una sola tabla, clasificados con `classify_degs()` como en la lección anterior:
 
 ```{r deg_df}
 deg_df <- bind_rows(lapply(names(de_results), function(cell) {
-  de_results[[cell]] %>%
-    filter(!is.na(padj), padj < padj_threshold, abs(log2FoldChange) >= lfc_threshold) %>%
-    mutate(Cell_type  = cell,
-           Expression = ifelse(log2FoldChange > 0, "Up-regulated", "Down-regulated"),
-           query      = paste("SLE", ifelse(log2FoldChange > 0, "UP", "DOWN"), cell, sep = "_"))
+  classify_degs(de_results[[cell]], lfc_threshold, padj_threshold) %>%
+    filter(Expression != "Unchanged") %>%
+    mutate(Cell_type = cell,
+           query     = paste("SLE", ifelse(Expression == "Up-regulated", "UP", "DOWN"), cell,
+                             sep = "_"))
 }))
 
 dplyr::count(deg_df, query)
@@ -349,13 +348,11 @@ ht_lfc <- Heatmap(
 
 ### 4.3 Heatmap de anotaciones
 
-¿En qué bases de datos tiene cada gen al menos un término significativo? Separamos la columna `intersection` (genes separados por comas) en una fila por gen:
+¿En qué bases de datos tiene cada gen al menos un término significativo? Separamos la columna `intersection` (genes separados por comas) en una fila por gen, con la función `expand_go_genes()` del paquete:
 
 ```{r fig3a_presence}
-gene_source <- go_results %>%
-  dplyr::select(source, intersection) %>%
-  separate_rows(intersection, sep = ",") %>%
-  distinct(gene = intersection, source = str_remove(source, "GO:"))
+gene_source <- expand_go_genes(go_results) %>%
+  distinct(gene, source = str_remove(source, "GO:"))
 
 presence_mat <- gene_source %>%
   mutate(present = "yes") %>%
@@ -412,54 +409,30 @@ sle_deg
 length(isg_deg)
 ```
 
-**13 DEG** ya estaban asociados al lupus y **32** son ISG. Los graficamos como en la lección anterior: un *dot plot* con la expresión media (z-score) por grupo y tipo celular. Como lo haremos dos veces, lo guardamos en una función:
+**13 DEG** ya estaban asociados al lupus y **32** son ISG. Los graficamos con un *dot plot* con la expresión media (z-score) por grupo y tipo celular, con la función `plot_gene_dots()` del paquete. Le indicamos el orden de los grupos (filas, de abajo hacia arriba) y el panel de cada gen: su patrón (`pattern`). Como la función pone los títulos de las leyendas en inglés, los cambiamos con `labs()`, igual que en cualquier gráfica de `ggplot2`:
 
-```{r dotplot_fun}
-plot_gene_dots <- function(genes, x_label, gene_levels = sort(genes)) {
-  dots_df <- as.data.frame(zscore_mat[genes, ]) %>%
-    rownames_to_column("gene") %>%
-    pivot_longer(-gene, names_to = "sample_ID", values_to = "expression") %>%
-    left_join(dplyr::select(metadata_cleaned, sample_ID, Group, Cell_type), by = "sample_ID") %>%
-    group_by(Group, Cell_type, gene) %>%
-    summarise(mean_expression = mean(expression),
-              pct_expressed   = 100 * mean(expression > 0), .groups = "drop") %>%
-    left_join(dplyr::select(gene_info, gene, pattern), by = "gene") %>%
-    mutate(condition = factor(paste(Group, Cell_type, sep = "_"),
-                              levels = c("SLE_tolDC", "Ctrl_tolDC", "SLE_moDC",
-                                         "Ctrl_moDC", "SLE_monocyte", "Ctrl_monocyte")),
-           pattern = factor(pattern, levels = c("Tri-lineage (UP)", "monocyte (UP)", "moDC (DOWN)")),
-           gene    = factor(gene, levels = gene_levels))
-
-  min_val <- min(dots_df$mean_expression)
-  max_val <- max(dots_df$mean_expression)
-
-  ggplot(dots_df, aes(x = gene, y = condition, color = mean_expression, size = pct_expressed)) +
-    geom_point(alpha = 0.8) +
-    scale_color_gradientn(colors = c("darkblue", "dodgerblue", "white", "red", "darkred"),
-                          values = scales::rescale(c(-2, min_val, 0, max_val, 2)),
-                          limits = c(-2, 2), oob = scales::squish) +
-    ggh4x::facet_grid2(~ pattern, scales = "free_x", space = "free_x",
-                       strip = ggh4x::strip_vanilla(clip = "off")) +
-    labs(x = x_label, y = NULL,
-         color = "Expresión media\nen el grupo (z-score)",
-         size = "% de muestras\npor encima del promedio") +
-    theme_minimal(base_size = 12) +
-    theme(legend.position = "top", legend.box = "vertical",
-          strip.text.x = element_text(face = "bold"),
-          axis.text.x = element_text(angle = 45, hjust = 1),
-          plot.margin = margin(5.5, 40, 5.5, 5.5)) # margen para que no se corte la última etiqueta
-}
+```{r dotplot_setup}
+condition_levels <- c("SLE_tolDC", "Ctrl_tolDC", "SLE_moDC", "Ctrl_moDC", "SLE_monocyte", "Ctrl_monocyte")
+gene_pattern <- setNames(factor(gene_info$pattern,
+                                levels = c("Tri-lineage (UP)", "monocyte (UP)", "moDC (DOWN)")),
+                         gene_info$gene)
+dots_labs <- labs(color = "Expresión media\nen el grupo (z-score)",
+                  size  = "% de muestras\npor encima del promedio")
 ```
 
 ```{r fig3b, fig.width = 8, fig.height = 5}
-p_sle <- plot_gene_dots(sle_deg, "Genes asociados a SLE compartidos",
-                        gene_levels = c("IFI27", "CMPK2", "EIF2AK2", "IFI44L", "IFI6", "IFIT1",
-                                        "IFIT3", "ISG15", "OAS1", "OAS2", "RSAD2", "USP18", "LBH"))
+p_sle <- plot_gene_dots(zscore_mat,
+                        c("IFI27", "CMPK2", "EIF2AK2", "IFI44L", "IFI6", "IFIT1",
+                          "IFIT3", "ISG15", "OAS1", "OAS2", "RSAD2", "USP18", "LBH"),
+                        group_levels = condition_levels, gene_groups = gene_pattern,
+                        x_label = "Genes asociados a SLE compartidos") + dots_labs
 p_sle
 ```
 
 ```{r fig3c, fig.width = 12, fig.height = 5}
-p_isg <- plot_gene_dots(isg_deg, "Genes estimulados por interferón (ISG)")
+p_isg <- plot_gene_dots(zscore_mat, sort(isg_deg),
+                        group_levels = condition_levels, gene_groups = gene_pattern,
+                        x_label = "Genes estimulados por interferón (ISG)") + dots_labs
 p_isg
 ```
 
@@ -528,15 +501,10 @@ Para cada ISG buscamos sus términos de **Reactome (REAC)** y **GO:BP**. Como ca
 - **Proceso específico:** el término con **menos** genes (`term_size` mínimo), el más concreto.
 - **Proceso padre:** el término con **más** genes (`term_size` máximo), el más general.
 
+La función `gene_processes()` del paquete calcula los dos; con `by = "source"` lo hace por separado para cada base de datos:
+
 ```{r process_info}
-process_info <- go_results %>%
-  filter(source %in% c("REAC", "GO:BP")) %>%
-  separate_rows(intersection, sep = ",") %>%
-  dplyr::rename(gene = intersection) %>%
-  group_by(source, gene) %>%
-  summarise(specific_process = term_name[which.min(term_size)],
-            parent_process   = term_name[which.max(term_size)],
-            .groups = "drop")
+process_info <- gene_processes(go_results, sources = c("REAC", "GO:BP"), by = "source")
 
 process_info %>% filter(gene %in% c("ISG15", "OAS1"))
 ```
@@ -878,7 +846,7 @@ La tabla original (Tabla suplementaria 8) se encuentra en el [material suplement
 | Enriquecimiento | `gprofiler2::gost()` | Encontrar funciones sobrerrepresentadas |
 | Reproducibilidad | `set_base_url()` | Fijar la versión de las bases de datos |
 | Explorar términos | `slice_min(p_value)` | Ver los procesos más significativos |
-| Genes por término | `separate_rows()` | Pasar de "término → genes" a "gen → términos" |
+| Genes por término | `expand_go_genes()` | Pasar de "término → genes" a "gen → términos" |
 | Listas de referencia | `intersect()` | Encontrar genes de SLE e ISG entre los DEG |
 | Enriquecimiento de ISG | `phyper()`, `fisher.test()` | Probar si hay más ISG de los esperados por azar |
 | Integrar | heatmaps con `+` | Ver expresión, LFC y anotaciones juntas |

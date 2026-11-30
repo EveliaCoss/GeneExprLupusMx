@@ -82,16 +82,20 @@ test_that("create_expression_heatmap splits columns and can be drawn and stacked
   expect_no_error(suppressWarnings(ComplexHeatmap::draw(ComplexHeatmap::`%v%`(ht_mo, ht_dc))))
 })
 
-test_that("create_expression_heatmap checks the length of common_names", {
+test_that("create_expression_heatmap works with a matrix without row names", {
   skip_if_not_installed("ComplexHeatmap")
-  mat <- make_small_zscores()
-  expect_error(create_expression_heatmap(mat, color = "black", common_names = "gene1"),
-               "one name per row of `mat` \\(50\\), not 1")
+  mat <- unname(make_small_zscores())
+  ht <- create_expression_heatmap(mat, color = "black")
+  expect_identical(ht@right_annotation@anno_list$m@fun@n, 50L)
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  expect_no_error(ComplexHeatmap::draw(ht))
 })
 
 test_that("create_heatmap is a deprecated alias", {
   skip_if_not_installed("ComplexHeatmap")
   mat <- make_small_zscores()
-  expect_warning(ht <- create_heatmap(mat, color = "black"), "create_expression_heatmap")
+  expect_warning(ht <- create_heatmap(mat, color = "black", common_names = rownames(mat)),
+                 "create_expression_heatmap")
   expect_s4_class(ht, "Heatmap")
 })

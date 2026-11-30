@@ -129,12 +129,12 @@ Cada categoría tiene dos partes:
 
 ## 3. **Paso 2:** ¿qué genes de la firma cambian en nuestros datos?
 
-Usamos los resultados de la lección anterior (`de_celltype_results`): cada célula dendrítica comparada contra los monocitos, en controles y pacientes. Nos quedamos con los genes de la firma que son DEG en **al menos una** de las cuatro comparaciones:
+Usamos los resultados de la lección anterior (`de_celltype_results`): cada célula dendrítica comparada contra los monocitos, en controles y pacientes. Nos quedamos con los genes de la firma que son DEG (según `classify_degs()`) en **al menos una** de las cuatro comparaciones:
 
 ```{r signature_deg}
 deg_genes <- function(comparison) {
-  df <- de_celltype_results[[comparison]]
-  df$gene[!is.na(df$padj) & df$padj < padj_threshold & abs(df$log2FoldChange) >= lfc_threshold]
+  df <- classify_degs(de_celltype_results[[comparison]], lfc_threshold, padj_threshold)
+  df$gene[df$Expression != "Unchanged"]
 }
 all_deg <- unique(unlist(lapply(names(de_celltype_results), deg_genes)))
 
@@ -366,8 +366,8 @@ Una forma común de resumir la comparación con una firma es **contar**: para ca
 
 ```{r concordance}
 concordance_df <- imap_dfr(de_celltype_results, function(df, comparison) {
-  df %>%
-    filter(!is.na(padj), padj < padj_threshold, abs(log2FoldChange) >= lfc_threshold) %>%
+  classify_degs(df, lfc_threshold, padj_threshold) %>%
+    filter(Expression != "Unchanged") %>%
     inner_join(tolDC_genes, by = "gene") %>%
     mutate(comparison = comparison,
            Group      = sub("_.*", "", comparison),

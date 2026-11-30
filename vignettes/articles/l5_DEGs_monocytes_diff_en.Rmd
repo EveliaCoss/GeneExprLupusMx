@@ -195,14 +195,12 @@ A positive LFC means the gene is **higher in the dendritic cell** than in the mo
 
 ## 4. **Step 3:** how many genes change? (Figure 4B)
 
-With the same thresholds as in the previous lessons (|LFC| ≥ 1 and padj < 0.05), we split the DEGs of each comparison by direction:
+With the same thresholds as in the previous lessons (|LFC| ≥ 1 and padj < 0.05), we split the DEGs of each comparison by direction with `classify_degs()`:
 
 ```{r deg_lists}
 deg_genes <- function(comparison, direction) {
-  df <- de_celltype_results[[comparison]]
-  df <- df[!is.na(df$padj) & df$padj < padj_threshold, ]
-  if (direction == "UP") df$gene[df$log2FoldChange >= lfc_threshold]
-  else df$gene[df$log2FoldChange <= -lfc_threshold]
+  df <- classify_degs(de_celltype_results[[comparison]], lfc_threshold, padj_threshold)
+  df$gene[df$Expression == if (direction == "UP") "Up-regulated" else "Down-regulated"]
 }
 
 deg_counts <- tibble(comparison = names(de_celltype_results)) %>%
@@ -304,7 +302,7 @@ rownames(lfc_mat) <- all_deg
 lfc_mat[1:4, ]
 ```
 
-Since we will show them several times, we write a function that draws an LFC *heatmap* with one row per comparison and one column per gene, grouping the genes by process:
+To show them we use the package's `plot_lfc_heatmap()` function, which draws an LFC *heatmap* with one row per comparison (the columns of `lfc_mat`, in their order) and one column per gene, and can group the genes by process. We prepare once the order of the comparisons, the annotation of the rows (group and cell type) and how to split them:
 
 ```{r heatmap_fun}
 # row order: patients on top, tolDC before moDC
@@ -312,22 +310,12 @@ comparison_info <- tibble(comparison = c("SLE_tolDC", "SLE_moDC", "Ctrl_tolDC", 
                           Group      = sub("_.*", "", comparison),
                           Cell_type  = sub(".*_", "", comparison))
 
-plot_lfc_heatmap <- function(genes, process = NULL, process_levels = unique(process),
-                             title = NULL, title_rot = 90) {
-  mat <- t(lfc_mat[genes, comparison_info$comparison, drop = FALSE]) # rows = comparisons
-  Heatmap(
-    mat, name = "log2FC", col = lfc_color, na_col = "gray",
-    cluster_rows = FALSE, cluster_columns = FALSE,
-    show_row_names = FALSE, column_names_gp = gpar(fontsize = 8),
-    left_annotation = rowAnnotation(
-      Group = comparison_info$Group, "Cell type" = comparison_info$Cell_type,
-      col = list(Group = group_color, "Cell type" = cell_color)),
-    row_split = factor(comparison_info$Group, levels = c("SLE", "Ctrl")), row_title = NULL,
-    column_split = if (is.null(process)) NULL else factor(process, levels = process_levels),
-    column_title = title, column_title_rot = title_rot, column_title_side = "bottom",
-    column_title_gp = gpar(fontsize = 9), column_gap = unit(2, "mm"),
-    heatmap_legend_param = list(direction = "horizontal"))
-}
+# annotation and split of the rows, the same in all the heatmaps
+lfc_rows <- rowAnnotation(
+  Group = comparison_info$Group, "Cell type" = comparison_info$Cell_type,
+  col = list(Group = group_color, "Cell type" = cell_color))
+lfc_split <- factor(comparison_info$Group, levels = c("SLE", "Ctrl"))
+lfc_sorted <- lfc_mat[, comparison_info$comparison] # columns in the order of the rows
 ```
 
 ## 6. **Step 4:** do the genes we expected change? (Figure 4C)
@@ -367,9 +355,10 @@ mean(observed == fig4c_genes$Expression)
 About 80% of the genes change in the expected direction: *in vitro* differentiation reproduces the known program.
 
 ```{r fig4c, fig.width = 16, fig.height = 4}
-ht_fig4c <- plot_lfc_heatmap(fig4c_genes$gene, process = fig4c_genes$process,
+ht_fig4c <- plot_lfc_heatmap(lfc_sorted, fig4c_genes$gene, process = fig4c_genes$process,
                              process_levels = fig4c_processes,
-                             title = levels(fig4c_genes$process))
+                             title = levels(fig4c_genes$process),
+                             row_annotation = lfc_rows, row_split = lfc_split, col = lfc_color)
 draw(ht_fig4c, heatmap_legend_side = "right", annotation_legend_side = "right")
 ```
 
@@ -423,16 +412,13 @@ go_celltype_results %>%
 
 ### 7.2 Summarizing into Reactome parent pathways
 
-Thousands of terms are too many to look at. We summarize them as in lesson 4: to each gene we assign its Reactome **parent pathway**, the most general term (with the most genes) in which it appears. If a gene has a parent pathway in controls, we use that same pathway in patients, so that both groups are compared with the same categories:
+Thousands of terms are too many to look at. We summarize them as in lesson 4: to each gene we assign its Reactome **parent pathway**, the most general term (with the most genes) in which it appears, with `gene_processes()` and its `parent_process` column. If a gene has a parent pathway in controls, we use that same pathway in patients, so that both groups are compared with the same categories:
 
 ```{r reac_parent}
 reac_parent <- go_celltype_results %>%
-  filter(source == "REAC") %>%
   mutate(Group = sub("_.*", "", query)) %>%
-  separate_rows(intersection, sep = ",") %>%
-  dplyr::rename(gene = intersection) %>%
-  group_by(Group, gene) %>%
-  summarise(parent = term_name[which.max(term_size)], .groups = "drop")
+  gene_processes(sources = "REAC", by = "Group") %>%
+  dplyr::select(Group, gene, parent = parent_process)
 
 ctrl_parent <- reac_parent %>% filter(Group == "Ctrl") %>% dplyr::select(gene, ctrl_parent = parent)
 
@@ -520,10 +506,8 @@ Remember that a circle indicates **enrichment**, not an expression value: to con
 A dendritic cell does not only change its markers: it also changes its **metabolism**. We take the genes of the Reactome term "Fatty acid metabolism" in any of the lists:
 
 ```{r fatty_genes}
-fatty_term <- go_celltype_results %>%
-  filter(source == "REAC", term_name == "Fatty acid metabolism") %>%
-  separate_rows(intersection, sep = ",") %>%
-  dplyr::rename(gene = intersection)
+fatty_term <- expand_go_genes(go_celltype_results, sources = "REAC") %>%
+  filter(term_name == "Fatty acid metabolism")
 
 # Order: list by list (controls first) and, within each
 # list, the most significant genes first (lowest padj, highest |LFC|)
@@ -538,7 +522,9 @@ head(fatty_genes, 10)
 ```
 
 ```{r fig5a, fig.width = 16, fig.height = 3.5}
-ht_fig5a <- plot_lfc_heatmap(fatty_genes, title = "Fatty acid metabolism", title_rot = 0)
+ht_fig5a <- plot_lfc_heatmap(lfc_sorted, fatty_genes, title = "Fatty acid metabolism",
+                             title_rot = 0, row_annotation = lfc_rows, row_split = lfc_split,
+                             col = lfc_color)
 draw(ht_fig5a, heatmap_legend_side = "right", annotation_legend_side = "right")
 ```
 
@@ -556,8 +542,9 @@ dplyr::count(fig5b_genes, process)
 ```
 
 ```{r fig5b, fig.width = 18, fig.height = 4}
-ht_fig5b <- plot_lfc_heatmap(fig5b_genes$gene, process = fig5b_genes$process,
-                             title = sort(unique(fig5b_genes$process)))
+ht_fig5b <- plot_lfc_heatmap(lfc_sorted, fig5b_genes$gene, process = fig5b_genes$process,
+                             title = sort(unique(fig5b_genes$process)),
+                             row_annotation = lfc_rows, row_split = lfc_split, col = lfc_color)
 draw(ht_fig5b, heatmap_legend_side = "right", annotation_legend_side = "right")
 ```
 

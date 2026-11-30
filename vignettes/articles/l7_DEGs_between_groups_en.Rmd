@@ -129,27 +129,14 @@ sapply(de_celltype_results, function(df) round(df$log2FoldChange[df$gene == "ISG
 
 $$\text{interaction} = \text{LFC}_{\text{SLE}} - \text{LFC}_{\text{Ctrl}} = -3.41 - (-1.69) = -1.72$$
 
-A line plot makes it evident. We plot the mean z-score of each group in each cell type, using the `zscore_mat` checkpoint:
+A line plot makes it evident. We plot the mean z-score of each group in each cell type with the package's `plot_interaction()` function, using the `zscore_mat` checkpoint. We give it the order of the cell types and the colors of the groups:
 
 ```{r plot_interaction_fun}
-plot_interaction <- function(gene) {
-  metadata_cleaned %>%
-    mutate(zscore    = zscore_mat[gene, as.character(sample_ID)],
-           Cell_type = factor(Cell_type, levels = c("monocyte", "moDC", "tolDC"))) %>%
-    group_by(Group, Cell_type) %>%
-    summarise(mean_z = mean(zscore), se = sd(zscore) / sqrt(n()), .groups = "drop") %>%
-    ggplot(aes(x = Cell_type, y = mean_z, color = Group, group = Group)) +
-    geom_line(linewidth = 1) +
-    geom_point(size = 3) +
-    geom_errorbar(aes(ymin = mean_z - se, ymax = mean_z + se), width = 0.1) +
-    scale_color_manual(values = group_color) +
-    labs(title = gene, x = "Cell type", y = "Mean z-score (± standard error)", color = "Group") +
-    theme_classic(base_size = 12)
-}
+cell_order <- c("monocyte", "moDC", "tolDC")
 ```
 
 ```{r isg15_plot, fig.width = 5, fig.height = 4}
-plot_interaction("ISG15")
+plot_interaction(zscore_mat, "ISG15", x_levels = cell_order, colors = group_color)
 ```
 
 - If the two lines were **parallel**, the gene would change the same way in both groups: there would be no interaction.
@@ -216,13 +203,13 @@ In moDCs we get −1.73, practically the −1.72 we calculated by subtracting. T
 
 ## 4. **Step 3:** which genes change differently?
 
-A gene has a significant interaction if its `padj < 0.05`. We classify it as `UP` or `DOWN` according to the sign of the LFC, and name each list `SLEvsCtrl_<direction>_<cell type>`:
+A gene has a significant interaction if its `padj < 0.05`. We classify it as `UP` or `DOWN` according to the sign of the LFC (with `classify_degs()` and `lfc_threshold = 0`, because here we do not require a minimum change), and name each list `SLEvsCtrl_<direction>_<cell type>`:
 
 ```{r deg_df}
 deg_df <- imap_dfr(de_interaction_results, function(df, cell) {
-  df %>%
-    filter(!is.na(padj), padj < padj_threshold) %>%
-    mutate(query = paste0("SLEvsCtrl_", ifelse(log2FoldChange > 0, "UP", "DOWN"), "_", cell))
+  classify_degs(df, lfc_threshold = 0, padj_threshold = padj_threshold) %>%
+    filter(Expression != "Unchanged") %>%
+    mutate(query = paste0("SLEvsCtrl_", ifelse(Expression == "Up-regulated", "UP", "DOWN"), "_", cell))
 })
 
 query_order <- c("SLEvsCtrl_UP_moDC", "SLEvsCtrl_DOWN_moDC", "SLEvsCtrl_UP_tolDC", "SLEvsCtrl_DOWN_tolDC")
@@ -258,7 +245,10 @@ Most of the genes in the `DOWN` lists have an interaction greater than 1: in pat
 <summary>Show solution</summary>
 
 ```{r reto2, fig.width = 10, fig.height = 4}
-plot_grid(plot_interaction("IL5RA"), plot_interaction("ABCG1"), nrow = 1)
+plot_grid(
+  plot_interaction(zscore_mat, "IL5RA", x_levels = cell_order, colors = group_color),
+  plot_interaction(zscore_mat, "ABCG1", x_levels = cell_order, colors = group_color),
+  nrow = 1)
 ```
 
 - **`IL5RA`** goes down in the tolDCs of both groups, but much more in patients (interaction in tolDC, LFC ≈ −4.3).
@@ -288,15 +278,11 @@ go_interaction_results %>%
   pivot_wider(names_from = source, values_from = n)
 ```
 
-For the figure we use only **Reactome (REAC)**. To each gene we assign its **specific process**: the Reactome term with the fewest genes in which it appears (as in lesson 4):
+For the figure we use only **Reactome (REAC)**. To each gene we assign its **specific process**: the Reactome term with the fewest genes in which it appears, with `gene_processes()` (as in lesson 4):
 
 ```{r reac_specific}
-reac_specific <- go_interaction_results %>%
-  filter(source == "REAC") %>%
-  separate_rows(intersection, sep = ",") %>%
-  dplyr::rename(gene = intersection) %>%
-  group_by(gene) %>%
-  summarise(specific_process = term_name[which.min(term_size)], .groups = "drop")
+reac_specific <- gene_processes(go_interaction_results, sources = "REAC") %>%
+  dplyr::select(gene, specific_process)
 
 deg_reac <- inner_join(deg_df, reac_specific, by = "gene")
 dplyr::n_distinct(deg_reac$gene) # genes with annotation in Reactome

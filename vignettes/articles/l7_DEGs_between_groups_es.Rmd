@@ -129,27 +129,15 @@ sapply(de_celltype_results, function(df) round(df$log2FoldChange[df$gene == "ISG
 
 $$\text{interacción} = \text{LFC}_{\text{SLE}} - \text{LFC}_{\text{Ctrl}} = -3.41 - (-1.69) = -1.72$$
 
-Una gráfica de líneas lo hace evidente. Graficamos el z-score medio de cada grupo en cada tipo celular, usando el checkpoint `zscore_mat`:
+Una gráfica de líneas lo hace evidente. Graficamos el z-score medio de cada grupo en cada tipo celular con la función `plot_interaction()` del paquete, usando el checkpoint `zscore_mat`. Le indicamos el orden de los tipos celulares y los colores de los grupos; como pone los títulos de los ejes en inglés, los cambiamos con `labs()`, igual que en cualquier gráfica de `ggplot2`:
 
 ```{r plot_interaction_fun}
-plot_interaction <- function(gene) {
-  metadata_cleaned %>%
-    mutate(zscore    = zscore_mat[gene, as.character(sample_ID)],
-           Cell_type = factor(Cell_type, levels = c("monocyte", "moDC", "tolDC"))) %>%
-    group_by(Group, Cell_type) %>%
-    summarise(mean_z = mean(zscore), se = sd(zscore) / sqrt(n()), .groups = "drop") %>%
-    ggplot(aes(x = Cell_type, y = mean_z, color = Group, group = Group)) +
-    geom_line(linewidth = 1) +
-    geom_point(size = 3) +
-    geom_errorbar(aes(ymin = mean_z - se, ymax = mean_z + se), width = 0.1) +
-    scale_color_manual(values = group_color) +
-    labs(title = gene, x = "Tipo celular", y = "z-score medio (± error estándar)", color = "Grupo") +
-    theme_classic(base_size = 12)
-}
+cell_order <- c("monocyte", "moDC", "tolDC")
+interaction_labs <- labs(x = "Tipo celular", y = "z-score medio (± error estándar)", color = "Grupo")
 ```
 
 ```{r isg15_plot, fig.width = 5, fig.height = 4}
-plot_interaction("ISG15")
+plot_interaction(zscore_mat, "ISG15", x_levels = cell_order, colors = group_color) + interaction_labs
 ```
 
 - Si las dos líneas fueran **paralelas**, el gen cambiaría igual en ambos grupos: no habría interacción.
@@ -216,13 +204,13 @@ En las moDC obtenemos −1.73, prácticamente el −1.72 que calculamos restando
 
 ## 4. **Paso 3:** ¿qué genes cambian distinto?
 
-Un gen tiene una interacción significativa si su `padj < 0.05`. Lo clasificamos como `UP` o `DOWN` según el signo del LFC, y nombramos cada lista como `SLEvsCtrl_<dirección>_<tipo celular>`:
+Un gen tiene una interacción significativa si su `padj < 0.05`. Lo clasificamos como `UP` o `DOWN` según el signo del LFC (con `classify_degs()` y `lfc_threshold = 0`, porque aquí no pedimos un cambio mínimo), y nombramos cada lista como `SLEvsCtrl_<dirección>_<tipo celular>`:
 
 ```{r deg_df}
 deg_df <- imap_dfr(de_interaction_results, function(df, cell) {
-  df %>%
-    filter(!is.na(padj), padj < padj_threshold) %>%
-    mutate(query = paste0("SLEvsCtrl_", ifelse(log2FoldChange > 0, "UP", "DOWN"), "_", cell))
+  classify_degs(df, lfc_threshold = 0, padj_threshold = padj_threshold) %>%
+    filter(Expression != "Unchanged") %>%
+    mutate(query = paste0("SLEvsCtrl_", ifelse(Expression == "Up-regulated", "UP", "DOWN"), "_", cell))
 })
 
 query_order <- c("SLEvsCtrl_UP_moDC", "SLEvsCtrl_DOWN_moDC", "SLEvsCtrl_UP_tolDC", "SLEvsCtrl_DOWN_tolDC")
@@ -258,7 +246,12 @@ La mayoría de los genes de las listas `DOWN` tienen una interacción mayor a 1:
 <summary>Ver solución</summary>
 
 ```{r reto2, fig.width = 10, fig.height = 4}
-plot_grid(plot_interaction("IL5RA"), plot_interaction("ABCG1"), nrow = 1)
+plot_grid(
+  plot_interaction(zscore_mat, "IL5RA", x_levels = cell_order, colors = group_color) +
+    interaction_labs,
+  plot_interaction(zscore_mat, "ABCG1", x_levels = cell_order, colors = group_color) +
+    interaction_labs,
+  nrow = 1)
 ```
 
 - **`IL5RA`** baja en las tolDC de ambos grupos, pero mucho más en las pacientes (interacción en tolDC, LFC ≈ −4.3).
@@ -288,15 +281,11 @@ go_interaction_results %>%
   pivot_wider(names_from = source, values_from = n)
 ```
 
-Para la figura usamos solo **Reactome (REAC)**. A cada gen le asignamos su **proceso específico**: el término de Reactome con menos genes en el que aparece (como en la lección 4):
+Para la figura usamos solo **Reactome (REAC)**. A cada gen le asignamos su **proceso específico**: el término de Reactome con menos genes en el que aparece, con `gene_processes()` (como en la lección 4):
 
 ```{r reac_specific}
-reac_specific <- go_interaction_results %>%
-  filter(source == "REAC") %>%
-  separate_rows(intersection, sep = ",") %>%
-  dplyr::rename(gene = intersection) %>%
-  group_by(gene) %>%
-  summarise(specific_process = term_name[which.min(term_size)], .groups = "drop")
+reac_specific <- gene_processes(go_interaction_results, sources = "REAC") %>%
+  dplyr::select(gene, specific_process)
 
 deg_reac <- inner_join(deg_df, reac_specific, by = "gene")
 dplyr::n_distinct(deg_reac$gene) # genes con anotación en Reactome

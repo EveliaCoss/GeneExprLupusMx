@@ -129,12 +129,12 @@ Each category has two parts:
 
 ## 3. **Step 2:** which signature genes change in our data?
 
-We use the results from the previous lesson (`de_celltype_results`): each dendritic cell type compared against monocytes, in controls and patients. We keep the signature genes that are DEGs in **at least one** of the four comparisons:
+We use the results from the previous lesson (`de_celltype_results`): each dendritic cell type compared against monocytes, in controls and patients. We keep the signature genes that are DEGs (according to `classify_degs()`) in **at least one** of the four comparisons:
 
 ```{r signature_deg}
 deg_genes <- function(comparison) {
-  df <- de_celltype_results[[comparison]]
-  df$gene[!is.na(df$padj) & df$padj < padj_threshold & abs(df$log2FoldChange) >= lfc_threshold]
+  df <- classify_degs(de_celltype_results[[comparison]], lfc_threshold, padj_threshold)
+  df$gene[df$Expression != "Unchanged"]
 }
 all_deg <- unique(unlist(lapply(names(de_celltype_results), deg_genes)))
 
@@ -366,8 +366,8 @@ A common way to summarize the comparison with a signature is to **count**: for e
 
 ```{r concordance}
 concordance_df <- imap_dfr(de_celltype_results, function(df, comparison) {
-  df %>%
-    filter(!is.na(padj), padj < padj_threshold, abs(log2FoldChange) >= lfc_threshold) %>%
+  classify_degs(df, lfc_threshold, padj_threshold) %>%
+    filter(Expression != "Unchanged") %>%
     inner_join(tolDC_genes, by = "gene") %>%
     mutate(comparison = comparison,
            Group      = sub("_.*", "", comparison),

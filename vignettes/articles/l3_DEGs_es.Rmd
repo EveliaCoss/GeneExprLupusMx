@@ -103,7 +103,6 @@ library(tibble)          # nombres de fila a columna y viceversa
 library(ggplot2)         # gráficas
 library(ComplexHeatmap)  # heatmaps
 library(circlize)        # escalas de color para ComplexHeatmap
-library(ggrepel)         # etiquetas que no se enciman
 library(cowplot)         # unir gráficas en un panel
 
 # Objetos grandes del paquete: cárgalos con download_data() en cada sesión.
@@ -354,17 +353,11 @@ Un gen es **diferencialmente expresado (DEG)** si cumple dos condiciones:
 
 Pedir las dos cosas evita quedarnos con genes que cambian "significativamente" pero muy poco, y con genes que cambian mucho pero de forma poco confiable.
 
-```{r classify}
-classify_deg <- function(df) {
-  df %>%
-    filter(!is.na(padj)) %>%
-    mutate(Expression = case_when(
-      log2FoldChange >=  lfc_threshold & padj < padj_threshold ~ "Up-regulated",
-      log2FoldChange <= -lfc_threshold & padj < padj_threshold ~ "Down-regulated",
-      TRUE                                                     ~ "Unchanged"))
-}
+La función `classify_degs()` del paquete aplica las dos condiciones: quita los genes sin `padj` (los que `DESeq2` descartó) y agrega la columna `Expression`, con `"Up-regulated"` si `padj < padj_threshold` y `log2FoldChange ≥ lfc_threshold`, `"Down-regulated"` si `padj < padj_threshold` y `log2FoldChange ≤ -lfc_threshold`, y `"Unchanged"` en otro caso:
 
-de_classified <- lapply(de_results, classify_deg)
+```{r classify}
+de_classified <- lapply(de_results, classify_degs,
+                        lfc_threshold = lfc_threshold, padj_threshold = padj_threshold)
 
 sapply(de_classified, function(df) table(factor(df$Expression,
   levels = c("Up-regulated", "Down-regulated", "Unchanged"))))
@@ -381,17 +374,15 @@ En los monocitos todos los cambios son **aumentos**; en las células dendrítica
 ::: {.callout-note}
 **Reto 1.** ¿Cuántos genes suben y bajan en cada tipo celular si usas `|LFC| ≥ 0.5` en lugar de 1?
 
-*Pista:* cambia `lfc_threshold` y vuelve a aplicar `classify_deg()`.
+*Pista:* usa el argumento `lfc_threshold` de `classify_degs()`.
 :::
 
 <details class="callout-tip">
 <summary>Ver solución</summary>
 
 ```{r reto1}
-lfc_threshold <- 0.5
-sapply(lapply(de_results, classify_deg), function(df) table(factor(df$Expression,
-  levels = c("Up-regulated", "Down-regulated", "Unchanged"))))
-lfc_threshold <- 1 # regresamos al umbral original
+sapply(lapply(de_results, classify_degs, lfc_threshold = 0.5), function(df)
+  table(factor(df$Expression, levels = c("Up-regulated", "Down-regulated", "Unchanged"))))
 ```
 
 Con un umbral más permisivo aparecen más DEG (por ejemplo, 58 en lugar de 37 en monocitos). La elección del umbral cambia los resultados, por eso siempre hay que reportarlo.
@@ -412,47 +403,13 @@ La forma de "volcán" aparece porque los genes con cambios grandes suelen ser ta
 
 ### 6.2 Una función para los tres tipos celulares
 
-Escribimos una función que colorea los genes según su clasificación, dibuja los umbrales y etiqueta los 5 genes más significativos de cada dirección (puedes cambiarlo con `n_labels`):
+La función `plot_volcano()` del paquete clasifica los genes con `classify_degs()`, los colorea según su clasificación, dibuja los umbrales y etiqueta los 5 genes más significativos de cada dirección (puedes cambiarlo con `n_labels`). Los umbrales por defecto son los mismos que usamos aquí (`lfc_threshold = 1` y `padj_threshold = 0.05`). Como regresa un objeto de `ggplot2`, puedes agregarle capas con `+`.
 
-```{r volcano_fun}
-plot_volcano <- function(df, title, n_labels = 5) {
-  n_up   <- sum(df$Expression == "Up-regulated")
-  n_down <- sum(df$Expression == "Down-regulated")
-  df <- df %>%
-    mutate(DEG = factor(Expression,
-                        levels = c("Up-regulated", "Down-regulated", "Unchanged"),
-                        labels = c(paste0("Up-regulated (", n_up, ")"),
-                                   paste0("Down-regulated (", n_down, ")"),
-                                   "Unchanged")))
-  deg_colors <- setNames(c("firebrick3", "dodgerblue3", "gray50"), levels(df$DEG))
-
-  # genes a etiquetar: los más significativos de cada dirección
-  top_genes <- df %>%
-    filter(Expression != "Unchanged") %>%
-    group_by(Expression) %>%
-    arrange(padj, desc(abs(log2FoldChange)), .by_group = TRUE) %>%
-    slice_head(n = n_labels) %>%
-    ungroup()
-
-  ggplot(df, aes(x = log2FoldChange, y = -log10(padj))) +
-    geom_point(aes(color = DEG), size = 0.7) +
-    geom_vline(xintercept = c(-lfc_threshold, lfc_threshold), linetype = "dashed", alpha = 0.5) +
-    geom_hline(yintercept = -log10(padj_threshold), linetype = "dashed", alpha = 0.5) +
-    geom_label_repel(data = top_genes, aes(label = gene), size = 3, max.overlaps = Inf) +
-    scale_color_manual(values = deg_colors) +
-    guides(color = guide_legend(override.aes = list(size = 1.5))) +
-    labs(title = title, color = "DEG",
-         x = expression("log"[2] * "FC"), y = expression("-log"[10] * "p-adj")) +
-    theme_classic(base_size = 12) +
-    theme(plot.title = element_text(face = "bold"), legend.position = "top",
-          legend.direction = "vertical")
-}
-```
 
 ### 6.3 Monocitos
 
 ```{r volcano_mo, fig.width = 5, fig.height = 5.5}
-p_volcano_mo <- plot_volcano(de_classified$monocyte, "monocyte\nSLE vs Ctrl")
+p_volcano_mo <- plot_volcano(de_results$monocyte, "monocyte\nSLE vs Ctrl")
 p_volcano_mo
 ```
 
@@ -461,7 +418,7 @@ Los 37 DEG de los monocitos **suben** en las pacientes, y casi ninguno baja. Los
 ### 6.4 moDC
 
 ```{r volcano_modc, fig.width = 5, fig.height = 5.5}
-p_volcano_modc <- plot_volcano(de_classified$moDC, "moDC\nSLE vs Ctrl")
+p_volcano_modc <- plot_volcano(de_results$moDC, "moDC\nSLE vs Ctrl")
 p_volcano_modc
 ```
 
@@ -474,7 +431,7 @@ En las moDC el patrón se invierte: **predominan los genes que bajan** (40) y so
 ### 6.5 tolDC
 
 ```{r volcano_toldc, fig.width = 5, fig.height = 5.5}
-p_volcano_toldc <- plot_volcano(de_classified$tolDC, "tolDC\nSLE vs Ctrl")
+p_volcano_toldc <- plot_volcano(de_results$tolDC, "tolDC\nSLE vs Ctrl")
 p_volcano_toldc
 ```
 
@@ -583,8 +540,8 @@ No necesitas guardar nada: el paquete incluye el resultado de esta lección con 
 | Validar tipos celulares | *dot plot* de biomarcadores | Confirmar la identidad de las muestras |
 | Vista global | `get_heatmap_mat()`, `create_expression_heatmap()` | Ver la expresión de todos los genes |
 | Expresión diferencial | `DESeq()`, `results()` | Probar cada gen: SLE contra Ctrl |
-| Definir DEG | `padj < 0.05` y `|LFC| ≥ 1` | Quedarnos con cambios confiables y relevantes |
-| Visualizar | volcano plot | Ver magnitud y significancia de todos los genes |
+| Definir DEG | `classify_degs()`: `padj < 0.05` y `|LFC| ≥ 1` | Quedarnos con cambios confiables y relevantes |
+| Visualizar | `plot_volcano()` | Ver magnitud y significancia de todos los genes |
 | Comparar tipos celulares | `intersect()` | Encontrar cambios compartidos |
 
 ### Errores comunes de principiante

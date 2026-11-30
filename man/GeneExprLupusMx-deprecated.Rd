@@ -11,10 +11,12 @@ processGO(...)
 
 Reduce_GOTerm(...)
 
-create_heatmap(...)
+create_heatmap(..., common_names = NULL)
 }
 \arguments{
 \item{...}{Arguments passed to the new function.}
+
+\item{common_names}{Ignored. Only in \code{create_heatmap()}, for compatibility.}
 }
 \value{
 The value returned by the new function.

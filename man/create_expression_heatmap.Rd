@@ -4,13 +4,7 @@
 \alias{create_expression_heatmap}
 \title{Create a gene expression heatmap with a colored side bar}
 \usage{
-create_expression_heatmap(
-  mat,
-  color,
-  split = NULL,
-  common_names = rownames(mat),
-  use_raster_flag = FALSE
-)
+create_expression_heatmap(mat, color, split = NULL, use_raster_flag = FALSE)
 }
 \arguments{
 \item{mat}{A numeric matrix of expression values (e.g., Z-scores from
@@ -23,10 +17,6 @@ columns.}
 \item{split}{A factor, character vector or data frame used to split the
 columns of the heatmap (for example, by group). Default \code{NULL}, no
 split.}
-
-\item{common_names}{A character vector with one name per row of \code{mat},
-used to size the side bar, so \code{length(common_names)} must equal
-\code{nrow(mat)}. By default, the row names of \code{mat}.}
 
 \item{use_raster_flag}{Logical. If \code{TRUE}, rasterization is enabled for
 faster rendering of large matrices (requires the \pkg{magick} package and a

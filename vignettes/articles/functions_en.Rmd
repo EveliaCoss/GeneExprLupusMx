@@ -29,7 +29,7 @@ has_go_pkgs <- requireNamespace("rrvgo", quietly = TRUE) && requireNamespace("or
 
 ## Welcome
 
-Besides the data, `GeneExprLupusMx` includes four functions used throughout the lessons. This guide shows **how to use them with your own data**, step by step and with examples you can copy.
+Besides the data, `GeneExprLupusMx` includes functions used throughout the lessons. This guide shows **how to use the first four with your own data**, step by step and with examples you can copy.
 
 | Function | What is it for? | Used in |
 |---------|------------------|-----------|
@@ -37,6 +37,18 @@ Besides the data, `GeneExprLupusMx` includes four functions used throughout the 
 | `create_expression_heatmap()` | Draws a `ComplexHeatmap` *heatmap* with a color annotation; several can be stacked | Lesson 3 |
 | `process_go()` | Reduces the redundant GO terms of **one** enrichment file and plots the parent terms | — |
 | `reduce_go_terms()` | Applies `process_go()` to **all** the enrichment files in a folder | — |
+
+The other functions are explained in the lessons where they are used, and their help pages (for example, `?plot_volcano`) include examples:
+
+| Function | What is it for? | Used in |
+|---------|------------------|-----------|
+| `classify_degs()` | Classifies the genes as `Up-regulated`, `Down-regulated` or `Unchanged` by `padj` and LFC | Lessons 3 to 7 |
+| `plot_volcano()` | Draws a *volcano plot* with the thresholds and the most significant genes | Lesson 3 |
+| `plot_gene_dots()` | Draws a *dot plot* with the mean expression of each gene by group | Lesson 4 |
+| `expand_go_genes()` | Splits the genes of a g:Profiler enrichment table: one row per term and gene | Lessons 4 and 5 |
+| `gene_processes()` | Assigns each gene its specific process (term with the fewest genes) and its parent process (with the most genes) | Lessons 4, 5 and 7 |
+| `plot_lfc_heatmap()` | Draws a *heatmap* with the LFC of several genes in several comparisons | Lesson 5 |
+| `plot_interaction()` | Plots the mean expression of a gene by group and cell type, to see an interaction | Lesson 7 |
 
 **What you need to know beforehand:** you should have completed the lessons [From RNA-seq counts to data exploration](intro_RNAseq_en.html) (VST and z-scores) and [Biological functions of differentially expressed genes](l4_GOterms_en.html) (functional enrichment).
 
