@@ -45,6 +45,7 @@
 ## Documentation
 
 - `?isg_genes` now cites the correct DOI of the list of interferon-stimulated genes of Yu et al. (2025) (@peremoles).
+- The example of `get_heatmap_mat()` is now inside `\donttest{}`, because loading DESeq2 can take more than 5 seconds, the time limit of `R CMD check --as-cran` (@peremoles).
 
 ## Website
 

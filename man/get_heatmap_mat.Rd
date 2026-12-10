@@ -26,6 +26,8 @@ Requires the Bioconductor packages \pkg{DESeq2} and
 \pkg{SummarizedExperiment}.
 }
 \examples{
+\donttest{
+# Takes about 5 seconds, mostly to load DESeq2
 if (requireNamespace("DESeq2", quietly = TRUE)) {
   # small simulated DESeqDataSet: 1,200 genes x 6 samples
   # (with the lesson data: dds <- download_data("dds"))
@@ -37,6 +39,7 @@ if (requireNamespace("DESeq2", quietly = TRUE)) {
   sim_dds <- DESeq2::DESeqDataSetFromMatrix(counts, col_data, design = ~ Group)
   sim_mat <- get_heatmap_mat(sim_dds)
   dim(sim_mat)
+}
 }
 
 }
