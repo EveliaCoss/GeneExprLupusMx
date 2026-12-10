@@ -41,6 +41,10 @@
 - Lesson 7 explains why it fits a new `dds` instead of reusing the one from lesson 2 (@mariameraz).
 - The "Common beginner mistakes" sections are now called "Common mistakes" (@mariameraz).
 
+## Documentation
+
+- `?isg_genes` now cites the correct DOI of the list of interferon-stimulated genes of Yu et al. (2025) (@peremoles).
+
 ## Website
 
 - On wide screens (1400 px or more) with a large browser font, the sidebar no longer moves to the end of the page (@mariameraz).

@@ -11,8 +11,9 @@ A data frame with 423 rows and 1 column:
 }
 }
 \source{
-Yu et al. (2025), Table S3: "The list of interferon-stimulated genes"
-(\doi{10.6084/m9.figshare.28353289}).
+Yu et al. (2025) \doi{10.1371/journal.pbio.3002702}, Table S3:
+"The list of interferon-stimulated genes"
+(\doi{10.1371/journal.pbio.3002702.s008}).
 }
 \usage{
 isg_genes

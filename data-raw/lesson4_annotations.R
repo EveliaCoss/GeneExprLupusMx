@@ -3,7 +3,7 @@
 #   - biotype.RData: biotipo de cada gen (objeto biotype_summary).
 #   - SLE_associated_genes.csv: genes asociados a SLE reunidos de la literatura.
 #   - Yu_etal_2025_ISG.xlsx: lista de genes estimulados por interferón (ISG),
-#     Yu et al. 2025, Table S3 (https://doi.org/10.6084/m9.figshare.28353289).
+#     Yu et al. 2025, Table S3 (https://doi.org/10.1371/journal.pbio.3002702.s008).
 # Ejecutar desde la raíz del paquete: source("data-raw/lesson4_annotations.R")
 
 # --- Biotipos ---
