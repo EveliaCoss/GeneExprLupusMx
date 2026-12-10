@@ -327,13 +327,17 @@ objetos como tablas:</p>
 la carpeta <a href="https://github.com/EveliaCoss/GeneExprLupusMx/tree/main/data" class="external-link"><code>data/</code></a>
 del repositorio, y los tres más grandes como archivos <code>.rds</code>
 en el <a href="https://github.com/EveliaCoss/GeneExprLupusMx/releases/tag/v0.1.0" class="external-link"><em>release</em>
-v0.1.0</a>. Puedes cargarlos sin instalar el paquete:</p>
+v0.1.0</a>. Puedes cargarlos sin instalar el paquete. Primero se
+descarga el archivo y luego se carga (los <code>.rda</code> están
+comprimidos con xz, por lo que <code><a href="https://rdrr.io/r/base/load.html" class="external-link">load()</a></code> no puede leerlos
+directamente desde la URL):</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">url</span> <span class="op">&lt;-</span> <span class="st">"https://github.com/EveliaCoss/GeneExprLupusMx/raw/main/data/metadata_cleaned.rda"</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/load.html" class="external-link">load</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/connections.html" class="external-link">url</a></span><span class="op">(</span><span class="va">url</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/download.file.html" class="external-link">download.file</a></span><span class="op">(</span><span class="va">url</span>, <span class="st">"metadata_cleaned.rda"</span>, mode <span class="op">=</span> <span class="st">"wb"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/load.html" class="external-link">load</a></span><span class="op">(</span><span class="st">"metadata_cleaned.rda"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">metadata_cleaned</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Los objetos grandes: primero se descarga el archivo y luego se lee</span></span>
+<span><span class="co"># Los objetos grandes (.rds) se descargan igual y se leen con readRDS()</span></span>
 <span><span class="va">url</span> <span class="op">&lt;-</span> <span class="st">"https://github.com/EveliaCoss/GeneExprLupusMx/releases/download/v0.1.0/filtered_txi.rds"</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/download.file.html" class="external-link">download.file</a></span><span class="op">(</span><span class="va">url</span>, <span class="st">"filtered_txi.rds"</span>, mode <span class="op">=</span> <span class="st">"wb"</span><span class="op">)</span></span>
 <span><span class="va">filtered_txi</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="st">"filtered_txi.rds"</span><span class="op">)</span></span></code></pre></div>
