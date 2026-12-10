@@ -40,6 +40,7 @@
 - Lesson 3 warns that lowly expressed genes pass the filter of `get_heatmap_mat()` and shows how to remove them before computing the matrix (@mariameraz).
 - Lesson 7 explains why it fits a new `dds` instead of reusing the one from lesson 2 (@mariameraz).
 - The "Common beginner mistakes" sections are now called "Common mistakes" (@mariameraz).
+- The example to load the data from GitHub in "Data download" now downloads the `.rda` file before loading it, since `load()` cannot read the xz-compressed files directly from the URL (@peremoles).
 
 ## Documentation
 

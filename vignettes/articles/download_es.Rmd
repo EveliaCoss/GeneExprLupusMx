@@ -79,14 +79,15 @@ for (cell in names(de_results)) {
 
 ## 5. Descarga directa desde GitHub
 
-Cada objeto también está disponible como archivo `.rda` en la carpeta [`data/`](https://github.com/EveliaCoss/GeneExprLupusMx/tree/main/data) del repositorio, y los tres más grandes como archivos `.rds` en el [*release* v0.1.0](https://github.com/EveliaCoss/GeneExprLupusMx/releases/tag/v0.1.0). Puedes cargarlos sin instalar el paquete:
+Cada objeto también está disponible como archivo `.rda` en la carpeta [`data/`](https://github.com/EveliaCoss/GeneExprLupusMx/tree/main/data) del repositorio, y los tres más grandes como archivos `.rds` en el [*release* v0.1.0](https://github.com/EveliaCoss/GeneExprLupusMx/releases/tag/v0.1.0). Puedes cargarlos sin instalar el paquete. Primero se descarga el archivo y luego se carga (los `.rda` están comprimidos con xz, por lo que `load()` no puede leerlos directamente desde la URL):
 
 ```{r}
 url <- "https://github.com/EveliaCoss/GeneExprLupusMx/raw/main/data/metadata_cleaned.rda"
-load(url(url))
+download.file(url, "metadata_cleaned.rda", mode = "wb")
+load("metadata_cleaned.rda")
 head(metadata_cleaned)
 
-# Los objetos grandes: primero se descarga el archivo y luego se lee
+# Los objetos grandes (.rds) se descargan igual y se leen con readRDS()
 url <- "https://github.com/EveliaCoss/GeneExprLupusMx/releases/download/v0.1.0/filtered_txi.rds"
 download.file(url, "filtered_txi.rds", mode = "wb")
 filtered_txi <- readRDS("filtered_txi.rds")
