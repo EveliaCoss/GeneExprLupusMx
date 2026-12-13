@@ -136,3 +136,27 @@ test_that("plot_lfc_heatmap checks its arguments", {
   expect_s4_class(plot_lfc_heatmap(as.data.frame(lfc_mat)), "Heatmap")
   expect_s4_class(plot_lfc_heatmap(lfc_mat, col = c("blue", "white", "red")), "Heatmap")
 })
+
+test_that("plot_gene_dots uses a fixed color scale centered at zero", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("scales")
+  dot_colors <- function(p) {
+    b <- ggplot2::ggplot_build(p)
+    stats::setNames(b$data[[1]]$colour, paste(p$data$group, p$data$gene))
+  }
+  mat <- make_sample_mat()
+  sle_mo <- as.character(metadata_cleaned$sample_ID[metadata_cleaned$Group == "SLE" &
+                                                      metadata_cleaned$Cell_type == "monocyte"])
+  # solo medias positivas (como los ISG en monocitos de pacientes): todas rojas
+  pos <- abs(mat[, sle_mo]) + 0.5
+  info <- metadata_cleaned[metadata_cleaned$sample_ID %in% sle_mo, ]
+  p <- plot_gene_dots(pos, c("A", "B", "C"), sample_info = info)
+  rgb <- grDevices::col2rgb(dot_colors(p))
+  expect_true(all(rgb["red", ] > rgb["blue", ]))
+
+  # el mismo z-score tiene el mismo color con otros genes en la gráfica
+  mat["C", ] <- mat["C", ] * 10
+  c_ab <- dot_colors(plot_gene_dots(mat, c("A", "B")))
+  c_abc <- dot_colors(plot_gene_dots(mat, c("A", "B", "C")))
+  expect_identical(c_abc[names(c_ab)], c_ab)
+})

@@ -6,8 +6,10 @@
 #' Z-scores (for example, \code{\link{zscore_mat}}), above zero means above the
 #' gene's average across all samples.
 #'
-#' @param mat A numeric matrix (or data frame) of expression values (e.g., Z-scores), with
-#'   genes in rows and samples in columns.
+#' @param mat A numeric matrix (or data frame) of Z-scores, with genes in rows
+#'   and samples in columns, such as \code{\link{zscore_mat}} or the output
+#'   of \code{\link{get_heatmap_mat}()}. Other values (for example, VST) do
+#'   not fit the fixed color scale or the "above zero" size.
 #' @param genes Character vector of genes (row names of \code{mat}), in the
 #'   order they are shown on the x axis.
 #' @param sample_info A data frame with one row per sample: the sample IDs
@@ -33,7 +35,11 @@
 #' @return A \code{ggplot} object. Add layers with \code{+}, for example
 #'   \code{+ ggplot2::labs(size = "...")} to change the legend titles.
 #'
-#' @details Requires the packages \pkg{ggplot2} and \pkg{scales}.
+#' @details The color scale is fixed, so the same Z-score has the same color in
+#'   every plot: white at 0, blue below the average and red above it, from -2
+#'   to 2. Means outside that range get the color of the closest end.
+#'
+#'   Requires the packages \pkg{ggplot2} and \pkg{scales}.
 #'
 #' @examples
 #' if (requireNamespace("ggplot2", quietly = TRUE) &&
@@ -97,14 +103,12 @@ plot_gene_dots <- function(mat, genes, sample_info = GeneExprLupusMx::metadata_c
                                                  else unique(gene_groups))
   }
 
-  min_val <- min(dots_df$mean_expression)
-  max_val <- max(dots_df$mean_expression)
   p <- ggplot2::ggplot(dots_df, ggplot2::aes(x = .data$gene, y = .data$group,
                                              color = .data$mean_expression,
                                              size = .data$pct_expressed)) +
     ggplot2::geom_point(alpha = 0.8) +
     ggplot2::scale_color_gradientn(colors = c("darkblue", "dodgerblue", "white", "red", "darkred"),
-                                   values = scales::rescale(c(-2, min_val, 0, max_val, 2)),
+                                   values = scales::rescale(c(-2, -1, 0, 1, 2)),
                                    limits = c(-2, 2), oob = scales::squish) +
     ggplot2::labs(x = x_label, y = NULL,
                   color = "Mean expression\nin the group (z-score)",

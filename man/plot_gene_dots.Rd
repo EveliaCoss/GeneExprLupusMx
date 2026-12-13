@@ -16,8 +16,10 @@ plot_gene_dots(
 )
 }
 \arguments{
-\item{mat}{A numeric matrix (or data frame) of expression values (e.g., Z-scores), with
-genes in rows and samples in columns.}
+\item{mat}{A numeric matrix (or data frame) of Z-scores, with genes in rows
+and samples in columns, such as \code{\link{zscore_mat}} or the output
+of \code{\link{get_heatmap_mat}()}. Other values (for example, VST) do
+not fit the fixed color scale or the "above zero" size.}
 
 \item{genes}{Character vector of genes (row names of \code{mat}), in the
 order they are shown on the x axis.}
@@ -59,6 +61,10 @@ Z-scores (for example, \code{\link{zscore_mat}}), above zero means above the
 gene's average across all samples.
 }
 \details{
+The color scale is fixed, so the same Z-score has the same color in
+every plot: white at 0, blue below the average and red above it, from -2
+to 2. Means outside that range get the color of the closest end.
+
 Requires the packages \pkg{ggplot2} and \pkg{scales}.
 }
 \examples{
