@@ -73,8 +73,19 @@ using the "Rel" method.
 Internal errors in similarity computation are caught with \code{tryCatch()}
 to allow uninterrupted batch processing across datasets.
 
-Requires the Bioconductor packages \pkg{rrvgo} and \pkg{org.Hs.eg.db}.
+The information content of GO:BP (\code{GOSemSim::godata()}), which takes
+several seconds, is computed once and reused for every file.
+
+Requires the Bioconductor packages \pkg{rrvgo}, \pkg{GOSemSim} and
+\pkg{org.Hs.eg.db}.
 }
+\section{Messages}{
+
+To silence the messages of every step, set
+\code{options(GeneExprLupusMx.quiet = TRUE)}. Warnings and errors are
+still shown.
+}
+
 \examples{
 \donttest{
 if (all(vapply(c("rrvgo", "org.Hs.eg.db", "dplyr", "ggplot2"),

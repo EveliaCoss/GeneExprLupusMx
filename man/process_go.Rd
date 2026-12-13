@@ -13,7 +13,8 @@ process_go(
   threshold = 0.7,
   width = 30,
   height = 25,
-  dpi = 300
+  dpi = 300,
+  semdata = NULL
 )
 }
 \arguments{
@@ -44,6 +45,12 @@ centimeters. Default \code{30} x \code{25}.}
 
 \item{dpi}{Numeric, \code{> 0}. Resolution of the bar plot, in dots per
 inch. Default \code{300}.}
+
+\item{semdata}{Optional information content of GO:BP, made with
+\code{GOSemSim::godata(annoDb = "org.Hs.eg.db", ont = "BP")}. It takes
+several seconds to compute and is always the same, so pass it when you call
+\code{process_go()} several times (\code{\link{reduce_go_terms}()} does
+it for you). Default \code{NULL}, computed for each file.}
 }
 \value{
 Invisibly, \code{NULL}. Saves four files, where \code{<name>} comes
@@ -68,10 +75,20 @@ from either UP or DOWN regulated genes. Includes validation, semantic
 similarity reduction, merging metadata, and plotting.
 }
 \details{
-Requires the Bioconductor packages \pkg{rrvgo} and
+Requires the Bioconductor packages \pkg{rrvgo}, \pkg{GOSemSim} and
 \pkg{org.Hs.eg.db}. Datasets with fewer than \code{min_terms} unique GO
-terms are skipped.
+terms are skipped. The input table is joined with the output of
+\pkg{rrvgo} by GO ID, so terms whose name differs between your table and
+\pkg{GO.db} are kept.
 }
+\section{Messages}{
+
+The function reports each step with messages. To silence them (including
+those of \pkg{rrvgo} and \pkg{GOSemSim}), set
+\code{options(GeneExprLupusMx.quiet = TRUE)}. Warnings and errors are
+still shown.
+}
+
 \examples{
 \donttest{
 if (all(vapply(c("rrvgo", "org.Hs.eg.db", "dplyr", "ggplot2"),

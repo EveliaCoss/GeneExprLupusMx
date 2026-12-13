@@ -47,6 +47,7 @@ Suggests:
     ggh4x,
     ggplot2,
     ggrepel,
+    GOSemSim,
     gprofiler2,
     knitr,
     org.Hs.eg.db,

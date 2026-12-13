@@ -1,7 +1,7 @@
 # Pruebas de process_go() y reduce_go_terms()
 
 skip_if_no_go_pkgs <- function() {
-  for (p in c("rrvgo", "org.Hs.eg.db", "GO.db", "treemap", "dplyr", "ggplot2")) {
+  for (p in c("rrvgo", "GOSemSim", "org.Hs.eg.db", "GO.db", "treemap", "dplyr", "ggplot2")) {
     skip_if_not_installed(p)
   }
 }
@@ -164,7 +164,7 @@ test_that("reduce_go_similarity returns NULL with a message if rrvgo fails", {
   bar_data <- data.frame(go_id = c("GO:0006955", "GO:0045087"), p.adjust = c(0.01, 0.02))
 
   local_mocked_bindings(calculateSimMatrix = function(...) stop("boom"), .package = "rrvgo")
-  expect_snapshot(res <- reduce_go_similarity(bar_data, "test"))
+  expect_snapshot(res <- reduce_go_similarity(bar_data, "test", semdata = "mocked"))
   expect_null(res)
 })
 
@@ -175,6 +175,53 @@ test_that("reduce_go_similarity returns NULL with a message if the reduction fai
 
   local_mocked_bindings(calculateSimMatrix = function(...) sim,
                         reduceSimMatrix = function(...) stop("boom"), .package = "rrvgo")
-  expect_snapshot(res <- reduce_go_similarity(bar_data, "test"))
+  expect_snapshot(res <- reduce_go_similarity(bar_data, "test", semdata = "mocked"))
   expect_null(res)
+})
+
+test_that("process_go joins by GO ID and keeps terms whose name differs from GO.db", {
+  skip_if_no_go_pkgs()
+  dirs <- local_dirs()
+  f <- save_go_file(dirs$indir, "UP_GO_names.RData")
+  load(f)
+  # el nombre de g:Profiler no siempre coincide con el de GO.db
+  go_table$term[1] <- "a term name that is not in GO.db"
+  save(go_table, file = f)
+  suppressMessages(suppressWarnings(process_go(f, "UP", dirs$outdir, dirs$figdir)))
+  env <- new.env()
+  load(file.path(dirs$outdir, "geneListAndGOterms_UP_names.RData"), envir = env)
+  expect_contains(env$joined_data$go_id, go_table$go_id[1])
+  expect_contains(env$joined_data$term, "a term name that is not in GO.db")
+  expect_false(anyNA(env$joined_data$parentTerm))
+})
+
+test_that("process_go reuses semdata and gives the same result", {
+  skip_if_no_go_pkgs()
+  dirs <- local_dirs()
+  f <- save_go_file(dirs$indir, "UP_GO_sem.RData")
+  semdata <- suppressMessages(GOSemSim::godata(annoDb = "org.Hs.eg.db", ont = "BP"))
+  read_reduced <- function() {
+    env <- new.env()
+    load(file.path(dirs$outdir, "reducedTerms_simMatrix_UP_sem.RData"), envir = env)
+    env$reducedTerms
+  }
+  suppressMessages(suppressWarnings(process_go(f, "UP", dirs$outdir, dirs$figdir)))
+  computed <- read_reduced()
+  suppressMessages(suppressWarnings(
+    process_go(f, "UP", dirs$outdir, dirs$figdir, semdata = semdata)
+  ))
+  expect_identical(read_reduced(), computed)
+  expect_snapshot(process_go(f, "UP", dirs$outdir, dirs$figdir, semdata = "x"), error = TRUE)
+})
+
+test_that("options(GeneExprLupusMx.quiet = TRUE) silences the messages", {
+  skip_if_no_go_pkgs()
+  dirs <- local_dirs()
+  withr::local_options(GeneExprLupusMx.quiet = TRUE)
+  save_go_file(dirs$indir, "UP_GO_quiet.RData")
+  expect_no_message(suppressWarnings(reduce_go_terms(dirs$indir, dirs$outdir, dirs$figdir)))
+  expect_length(list.files(dirs$outdir), 2)
+  expect_length(list.files(dirs$figdir), 2)
+  empty <- withr::local_tempdir()
+  expect_no_message(reduce_go_terms(empty, dirs$outdir, dirs$figdir))
 })

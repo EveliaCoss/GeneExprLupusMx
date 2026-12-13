@@ -25,10 +25,23 @@
 #'   centimeters. Default \code{30} x \code{25}.
 #' @param dpi Numeric, \code{> 0}. Resolution of the bar plot, in dots per
 #'   inch. Default \code{300}.
+#' @param semdata Optional information content of GO:BP, made with
+#'   \code{GOSemSim::godata(annoDb = "org.Hs.eg.db", ont = "BP")}. It takes
+#'   several seconds to compute and is always the same, so pass it when you call
+#'   \code{process_go()} several times (\code{\link{reduce_go_terms}()} does
+#'   it for you). Default \code{NULL}, computed for each file.
 #'
-#' @details Requires the Bioconductor packages \pkg{rrvgo} and
+#' @details Requires the Bioconductor packages \pkg{rrvgo}, \pkg{GOSemSim} and
 #'   \pkg{org.Hs.eg.db}. Datasets with fewer than \code{min_terms} unique GO
-#'   terms are skipped.
+#'   terms are skipped. The input table is joined with the output of
+#'   \pkg{rrvgo} by GO ID, so terms whose name differs between your table and
+#'   \pkg{GO.db} are kept.
+#'
+#' @section Messages:
+#'   The function reports each step with messages. To silence them (including
+#'   those of \pkg{rrvgo} and \pkg{GOSemSim}), set
+#'   \code{options(GeneExprLupusMx.quiet = TRUE)}. Warnings and errors are
+#'   still shown.
 #'
 #' @return Invisibly, \code{NULL}. Saves four files, where \code{<name>} comes
 #'   from the name of \code{f}:
@@ -73,8 +86,8 @@
 #' @export
 process_go <- function(f, direction = c("UP", "DOWN"), outdir, figdir,
                        min_terms = 40, threshold = 0.7,
-                       width = 30, height = 25, dpi = 300) {
-  rlang::check_installed(c("rrvgo", "org.Hs.eg.db", "dplyr", "ggplot2"),
+                       width = 30, height = 25, dpi = 300, semdata = NULL) {
+  rlang::check_installed(c("rrvgo", "GOSemSim", "org.Hs.eg.db", "dplyr", "ggplot2"),
                          reason = "to use `process_go()`.")
   direction <- match.arg(direction)
   if (!is.character(f) || length(f) != 1 || !file.exists(f)) {
@@ -98,23 +111,29 @@ process_go <- function(f, direction = c("UP", "DOWN"), outdir, figdir,
       threshold < 0 || threshold > 1) {
     stop("`threshold` must be a single number between 0 and 1.", call. = FALSE)
   }
+  if (!is.null(semdata) && !inherits(semdata, "GOSemSimDATA")) {
+    stop("`semdata` must be made with ",
+         "GOSemSim::godata(annoDb = \"org.Hs.eg.db\", ont = \"BP\").", call. = FALSE)
+  }
   plot_name <- gsub(paste0("^", direction, "_GO_(.+)\\.RData$"), "\\1", basename(f))
 
-  message("\n------------------------------------")
-  message("Dataset: ", plot_name)
-  message("------------------------------------")
+  # options(GeneExprLupusMx.quiet = TRUE) silences all the messages of the steps
+  run <- if (isTRUE(getOption("GeneExprLupusMx.quiet"))) suppressMessages else force
+  run({
+    message("\n------------------------------------")
+    message("Dataset: ", plot_name)
+    message("------------------------------------")
 
-  bar_data <- read_go_file(f, min_terms)
-  if (is.null(bar_data)) {
-    return(invisible(NULL))
-  }
-  reduced <- reduce_go_similarity(bar_data, plot_name, threshold)
-  if (is.null(reduced)) {
-    return(invisible(NULL))
-  }
-  save_reduced_go(bar_data, reduced, direction, plot_name, outdir)
-  plot_reduced_go(reduced$reducedTerms, direction, plot_name, figdir,
-                  width = width, height = height, dpi = dpi)
+    bar_data <- read_go_file(f, min_terms)
+    reduced <- if (!is.null(bar_data)) {
+      reduce_go_similarity(bar_data, plot_name, threshold, semdata)
+    }
+    if (!is.null(reduced)) {
+      save_reduced_go(bar_data, reduced, direction, plot_name, outdir)
+      plot_reduced_go(reduced$reducedTerms, direction, plot_name, figdir,
+                      width = width, height = height, dpi = dpi)
+    }
+  })
   invisible(NULL)
 }
 
@@ -152,11 +171,12 @@ read_go_file <- function(f, min_terms = 40) {
 # Agrupa los términos GO por similitud semántica (rrvgo). Regresa
 # list(simMatrix, reducedTerms) o NULL (con un mensaje) si falla.
 #' @noRd
-reduce_go_similarity <- function(bar_data, plot_name, threshold = 0.7) {
+reduce_go_similarity <- function(bar_data, plot_name, threshold = 0.7, semdata = NULL) {
   message("Create simMatrix")
+  if (is.null(semdata)) semdata <- GOSemSim::godata(annoDb = "org.Hs.eg.db", ont = "BP")
   simMatrix <- tryCatch(
     rrvgo::calculateSimMatrix(bar_data$go_id, orgdb = "org.Hs.eg.db",
-                              ont = "BP", method = "Rel"),
+                              ont = "BP", method = "Rel", semdata = semdata),
     error = function(e) {
       message("Failed to calculate simMatrix: ", e$message)
       NULL
@@ -193,7 +213,10 @@ save_reduced_go <- function(bar_data, reduced, direction, plot_name, outdir) {
        file = file.path(outdir, paste0("reducedTerms_simMatrix_", suffix)))
 
   message("Merge metadata")
-  joined_data <- dplyr::left_join(bar_data, reducedTerms, by = "term")
+  # join by GO ID: the term names of g:Profiler and GO.db do not always match;
+  # the name kept is the one of the input table
+  joined_data <- dplyr::left_join(bar_data, reducedTerms[, names(reducedTerms) != "term"],
+                                  by = c("go_id" = "go"))
   joined_data <- joined_data[!is.na(joined_data$parentTerm), ]
   save(joined_data, file = file.path(outdir, paste0("geneListAndGOterms_", suffix)))
 }
@@ -269,7 +292,16 @@ save_treemap <- function(reducedTerms, path) {
 #' Internal errors in similarity computation are caught with \code{tryCatch()}
 #' to allow uninterrupted batch processing across datasets.
 #'
-#' Requires the Bioconductor packages \pkg{rrvgo} and \pkg{org.Hs.eg.db}.
+#' The information content of GO:BP (\code{GOSemSim::godata()}), which takes
+#' several seconds, is computed once and reused for every file.
+#'
+#' Requires the Bioconductor packages \pkg{rrvgo}, \pkg{GOSemSim} and
+#' \pkg{org.Hs.eg.db}.
+#'
+#' @section Messages:
+#'   To silence the messages of every step, set
+#'   \code{options(GeneExprLupusMx.quiet = TRUE)}. Warnings and errors are
+#'   still shown.
 #'
 #' @return Invisibly, \code{NULL}. Saves four files per dataset in
 #'   \code{outdir} and \code{figdir} (see \code{\link{process_go}()}). If
@@ -313,21 +345,26 @@ reduce_go_terms <- function(indir, outdir, figdir, min_terms = 40, threshold = 0
   }
   files_up   <- list.files(indir, pattern = "^UP_GO_(.+)\\.RData$", full.names = TRUE)
   files_down <- list.files(indir, pattern = "^DOWN_GO_(.+)\\.RData$", full.names = TRUE)
+  run <- if (isTRUE(getOption("GeneExprLupusMx.quiet"))) suppressMessages else force
   if (length(files_up) + length(files_down) == 0) {
-    message("No UP_GO_*.RData or DOWN_GO_*.RData files found in ", indir, ".")
+    run(message("No UP_GO_*.RData or DOWN_GO_*.RData files found in ", indir, "."))
     return(invisible(NULL))
   }
+  rlang::check_installed(c("rrvgo", "GOSemSim", "org.Hs.eg.db", "dplyr", "ggplot2"),
+                         reason = "to use `reduce_go_terms()`.")
+  # computed once: it takes several seconds and is the same for every file
+  semdata <- run(GOSemSim::godata(annoDb = "org.Hs.eg.db", ont = "BP"))
 
   # Process both UP and DOWN datasets using process_go()
   for (f in files_up) {
     process_go(f = f, direction = "UP", outdir = outdir, figdir = figdir,
                min_terms = min_terms, threshold = threshold,
-               width = width, height = height, dpi = dpi)
+               width = width, height = height, dpi = dpi, semdata = semdata)
   }
   for (f in files_down) {
     process_go(f = f, direction = "DOWN", outdir = outdir, figdir = figdir,
                min_terms = min_terms, threshold = threshold,
-               width = width, height = height, dpi = dpi)
+               width = width, height = height, dpi = dpi, semdata = semdata)
   }
   invisible(NULL)
 }

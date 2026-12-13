@@ -98,6 +98,8 @@
     Code
       res <- reduce_go_terms(dirs$indir, dirs$outdir, dirs$figdir)
     Message
+      preparing gene to GO mapping data...
+      preparing IC data...
       
       ------------------------------------
       Dataset: first
@@ -112,7 +114,7 @@
 # reduce_go_similarity returns NULL with a message if rrvgo fails
 
     Code
-      res <- reduce_go_similarity(bar_data, "test")
+      res <- reduce_go_similarity(bar_data, "test", semdata = "mocked")
     Message
       Create simMatrix
       Failed to calculate simMatrix: boom
@@ -121,10 +123,18 @@
 # reduce_go_similarity returns NULL with a message if the reduction fails
 
     Code
-      res <- reduce_go_similarity(bar_data, "test")
+      res <- reduce_go_similarity(bar_data, "test", semdata = "mocked")
     Message
       Create simMatrix
       Reduce semantic similarity
       reduceSimMatrix() failed: boom
       No reduced terms could be computed.
+
+# process_go reuses semdata and gives the same result
+
+    Code
+      process_go(f, "UP", dirs$outdir, dirs$figdir, semdata = "x")
+    Condition
+      Error:
+      ! `semdata` must be made with GOSemSim::godata(annoDb = "org.Hs.eg.db", ont = "BP").
 
