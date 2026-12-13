@@ -144,8 +144,10 @@ gene's average across all samples.</p>
 
 
 <dl><dt id="arg-mat">mat<a class="anchor" aria-label="anchor" href="#arg-mat"></a></dt>
-<dd><p>A numeric matrix (or data frame) of expression values (e.g., Z-scores), with
-genes in rows and samples in columns.</p></dd>
+<dd><p>A numeric matrix (or data frame) of Z-scores, with genes in rows
+and samples in columns, such as <code><a href="zscore_mat.html">zscore_mat</a></code> or the output
+of <code><a href="get_heatmap_mat.html">get_heatmap_mat()</a></code>. Other values (for example, VST) do
+not fit the fixed color scale or the "above zero" size.</p></dd>
 
 
 <dt id="arg-genes">genes<a class="anchor" aria-label="anchor" href="#arg-genes"></a></dt>
@@ -197,7 +199,10 @@ IDs. Default <code>"sample_ID"</code>.</p></dd>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Requires the packages <span class="pkg">ggplot2</span> and <span class="pkg">scales</span>.</p>
+    <p>The color scale is fixed, so the same Z-score has the same color in
+every plot: white at 0, blue below the average and red above it, from -2
+to 2. Means outside that range get the color of the closest end.</p>
+<p>Requires the packages <span class="pkg">ggplot2</span> and <span class="pkg">scales</span>.</p>
     </div>
 
     <div class="section level2">
