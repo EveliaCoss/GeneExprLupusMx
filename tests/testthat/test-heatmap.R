@@ -1,11 +1,11 @@
 # Pruebas de get_heatmap_mat() y create_expression_heatmap()
 
-# DESeqDataSet pequeño y simulado: 1,200 genes (vst() necesita al menos 1,000)
-# y un gen sin cuentas, que tiene varianza cero y debe eliminarse
-make_small_dds <- function() {
+# DESeqDataSet pequeño y simulado: 1,200 genes por defecto (vst() necesita al
+# menos 1,000) y un gen sin cuentas, que tiene varianza cero y debe eliminarse
+make_small_dds <- function(n_genes = 1200) {
   withr::local_seed(1)
-  counts <- matrix(stats::rnbinom(1200 * 6, mu = 100, size = 10), ncol = 6,
-                   dimnames = list(paste0("gene", 1:1200), paste0("S", 1:6)))
+  counts <- matrix(stats::rnbinom(n_genes * 6, mu = 100, size = 10), ncol = 6,
+                   dimnames = list(paste0("gene", seq_len(n_genes)), paste0("S", 1:6)))
   counts["gene1", ] <- 0L
   col_data <- data.frame(Group = factor(rep(c("Ctrl", "SLE"), each = 3)),
                          row.names = colnames(counts))
@@ -34,6 +34,15 @@ test_that("get_heatmap_mat returns Z-scores and drops zero-variance genes", {
   expect_shape(mat, nrow = 1199L)
   expect_lt(max(abs(rowMeans(mat))), 1e-8)
   expect_equal(unname(apply(mat, 1, stats::sd)), rep(1, nrow(mat)), tolerance = 1e-8)
+})
+
+test_that("get_heatmap_mat works with fewer than 1000 genes", {
+  skip_if_not_installed("DESeq2")
+  skip_if_not_installed("SummarizedExperiment")
+  small_dds <- make_small_dds(n_genes = 500)
+  mat <- suppressMessages(get_heatmap_mat(small_dds))
+  expect_shape(mat, dim = c(499L, 6L))
+  expect_lt(max(abs(rowMeans(mat))), 1e-8)
 })
 
 test_that("get_heatmap_mat orders the columns with sample_order", {

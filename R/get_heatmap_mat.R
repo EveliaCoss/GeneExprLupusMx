@@ -11,7 +11,11 @@
 #'
 #' @return A numeric matrix of Z-scores (genes in rows, samples in columns).
 #'
-#' @details Requires the Bioconductor packages \pkg{DESeq2} and
+#' @details Uses \code{DESeq2::vst()}, or
+#'   \code{DESeq2::varianceStabilizingTransformation()} when \code{dds_object}
+#'   has fewer than 1000 genes, the minimum of \code{vst()}.
+#'
+#'   Requires the Bioconductor packages \pkg{DESeq2} and
 #'   \pkg{SummarizedExperiment}.
 #'
 #' @examples
@@ -35,7 +39,13 @@
 get_heatmap_mat <- function(dds_object, sample_order = colnames(dds_object)) {
   rlang::check_installed(c("DESeq2", "SummarizedExperiment"),
                          reason = "to use `get_heatmap_mat()`.")
-  vsd <- DESeq2::vst(dds_object, blind = FALSE)
+  # vst() needs at least 1000 genes; with fewer, use the full transformation
+  vst_fun <- if (nrow(dds_object) < 1000) {
+    DESeq2::varianceStabilizingTransformation
+  } else {
+    DESeq2::vst
+  }
+  vsd <- vst_fun(dds_object, blind = FALSE)
   mat <- SummarizedExperiment::assay(vsd)
   mat <- mat[apply(mat, 1, stats::var) != 0, ] # filter out genes with zero variance
   zscores <- t(scale(t(mat)))

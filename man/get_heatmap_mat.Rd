@@ -22,6 +22,10 @@ removes genes with zero variance, converts each gene to Z-scores across
 samples and orders the columns.
 }
 \details{
+Uses \code{DESeq2::vst()}, or
+\code{DESeq2::varianceStabilizingTransformation()} when \code{dds_object}
+has fewer than 1000 genes, the minimum of \code{vst()}.
+
 Requires the Bioconductor packages \pkg{DESeq2} and
 \pkg{SummarizedExperiment}.
 }
