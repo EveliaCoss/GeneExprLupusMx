@@ -144,12 +144,13 @@ interaction.</p>
 
 
 <dl><dt id="arg-mat">mat<a class="anchor" aria-label="anchor" href="#arg-mat"></a></dt>
-<dd><p>A numeric matrix of expression values (e.g.,
+<dd><p>A numeric matrix (or data frame) of expression values (e.g.,
 <code><a href="zscore_mat.html">zscore_mat</a></code>), with genes in rows and samples in columns.</p></dd>
 
 
 <dt id="arg-gene">gene<a class="anchor" aria-label="anchor" href="#arg-gene"></a></dt>
-<dd><p>Character. A gene (row name of <code>mat</code>).</p></dd>
+<dd><p>Character. A single gene (row name of <code>mat</code>). To compare
+several genes, call the function once per gene.</p></dd>
 
 
 <dt id="arg-sample-info">sample_info<a class="anchor" aria-label="anchor" href="#arg-sample-info"></a></dt>
@@ -170,12 +171,14 @@ the columns <code>x</code> and <code>group</code>. Default
 
 
 <dt id="arg-x-levels">x_levels<a class="anchor" aria-label="anchor" href="#arg-x-levels"></a></dt>
-<dd><p>Order of the values of <code>x</code>. Default <code>NULL</code>, the
-levels of the factor (or alphabetical order).</p></dd>
+<dd><p>Order of the values of <code>x</code>. It must contain every
+value of <code>x</code> in the data. Default <code>NULL</code>, the levels of the
+factor (or alphabetical order).</p></dd>
 
 
 <dt id="arg-colors">colors<a class="anchor" aria-label="anchor" href="#arg-colors"></a></dt>
-<dd><p>Optional named vector with one color per group. Default
+<dd><p>Optional named vector with one color per group (names: every
+value of <code>group</code> in the data). Default
 <code>NULL</code>, the <span class="pkg">ggplot2</span> colors.</p></dd>
 
 

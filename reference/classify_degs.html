@@ -138,14 +138,14 @@ thresholds: statistical significance (<code>padj</code>) and magnitude of change
 
 
 <dt id="arg-lfc-threshold">lfc_threshold<a class="anchor" aria-label="anchor" href="#arg-lfc-threshold"></a></dt>
-<dd><p>Numeric. Minimum absolute log2 fold change. Default
-<code>1</code> (at least double or half). Use <code>0</code> to classify by
-significance and sign only.</p></dd>
+<dd><p>Numeric, <code>&gt;= 0</code>. Minimum absolute log2 fold
+change. Default <code>1</code> (at least double or half). Use <code>0</code> to
+classify by significance and sign only.</p></dd>
 
 
 <dt id="arg-padj-threshold">padj_threshold<a class="anchor" aria-label="anchor" href="#arg-padj-threshold"></a></dt>
-<dd><p>Numeric. Maximum adjusted p-value. Default
-<code>0.05</code>.</p></dd>
+<dd><p>Numeric, greater than 0 and up to 1. Maximum adjusted
+p-value. Default <code>0.05</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

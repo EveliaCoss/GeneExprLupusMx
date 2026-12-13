@@ -139,7 +139,9 @@ names of the most significant genes of each direction.</p>
 
 <dl><dt id="arg-res">res<a class="anchor" aria-label="anchor" href="#arg-res"></a></dt>
 <dd><p>A data frame with the columns <code>gene</code>, <code>log2FoldChange</code>
-and <code>padj</code>, such as the tables of <code><a href="de_results.html">de_results</a></code>.</p></dd>
+and <code>padj</code>, such as the tables of <code><a href="de_results.html">de_results</a></code>, or the
+output of <code><a href="https://rdrr.io/pkg/DESeq2/man/results.html" class="external-link">DESeq2::results()</a></code>. If there is no <code>gene</code> column,
+the gene names are taken from the row names.</p></dd>
 
 
 <dt id="arg-title">title<a class="anchor" aria-label="anchor" href="#arg-title"></a></dt>
@@ -147,18 +149,19 @@ and <code>padj</code>, such as the tables of <code><a href="de_results.html">de_
 
 
 <dt id="arg-lfc-threshold">lfc_threshold<a class="anchor" aria-label="anchor" href="#arg-lfc-threshold"></a></dt>
-<dd><p>Numeric. Minimum absolute log2 fold change. Default
-<code>1</code> (at least double or half). Use <code>0</code> to classify by
-significance and sign only.</p></dd>
+<dd><p>Numeric, <code>&gt;= 0</code>. Minimum absolute log2 fold
+change. Default <code>1</code> (at least double or half). Use <code>0</code> to
+classify by significance and sign only.</p></dd>
 
 
 <dt id="arg-padj-threshold">padj_threshold<a class="anchor" aria-label="anchor" href="#arg-padj-threshold"></a></dt>
-<dd><p>Numeric. Maximum adjusted p-value. Default
-<code>0.05</code>.</p></dd>
+<dd><p>Numeric, greater than 0 and up to 1. Maximum adjusted
+p-value. Default <code>0.05</code>.</p></dd>
 
 
 <dt id="arg-n-labels">n_labels<a class="anchor" aria-label="anchor" href="#arg-n-labels"></a></dt>
-<dd><p>Integer. Number of genes to label in each direction, the
+<dd><p>Integer, <code>&gt;= 0</code>. Number of genes to label in each
+direction (<code>0</code>, no labels), the
 ones with the lowest <code>padj</code> (ties broken by the largest absolute
 log2 fold change). Default <code>5</code>.</p></dd>
 
@@ -177,9 +180,17 @@ log2 fold change). Default <code>5</code>.</p></dd>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"ggplot2"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span></span>
 <span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"ggrepel"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
-<span class="r-in"><span>  <span class="fu">plot_volcano</span><span class="op">(</span><span class="va">de_results</span><span class="op">$</span><span class="va">monocyte</span>, title <span class="op">=</span> <span class="st">"monocyte\nSLE vs Ctrl"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu">plot_volcano</span><span class="op">(</span><span class="va">de_results</span><span class="op">$</span><span class="va">monocyte</span>, title <span class="op">=</span> <span class="st">"monocyte\nSLE vs Ctrl"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span>  <span class="co"># DESeq2::results() keeps the genes in the row names instead of a</span></span></span>
+<span class="r-in"><span>  <span class="co"># `gene` column; plot_volcano() takes them from there</span></span></span>
+<span class="r-in"><span>  <span class="va">res</span> <span class="op">&lt;-</span> <span class="va">de_results</span><span class="op">$</span><span class="va">monocyte</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">res</span><span class="op">$</span><span class="va">gene</span></span></span>
+<span class="r-in"><span>  <span class="va">res</span><span class="op">$</span><span class="va">gene</span> <span class="op">&lt;-</span> <span class="cn">NULL</span></span></span>
+<span class="r-in"><span>  <span class="fu">plot_volcano</span><span class="op">(</span><span class="va">res</span>, n_labels <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-plt img"><img src="plot_volcano-1.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="plot_volcano-2.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

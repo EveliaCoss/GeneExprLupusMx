@@ -141,23 +141,25 @@ generate visualizations.</p>
 
 
 <dl><dt id="arg-indir">indir<a class="anchor" aria-label="anchor" href="#arg-indir"></a></dt>
-<dd><p>Character. Input directory containing GO enrichment
+<dd><p>Character. Existing input directory containing GO enrichment
 <code>.RData</code> files. Expected filenames follow the pattern
-<code>UP_GO_&lt;name&gt;.RData</code> and <code>DOWN_GO_&lt;name&gt;.RData</code>.</p></dd>
+<code>UP_GO_&lt;name&gt;.RData</code> and <code>DOWN_GO_&lt;name&gt;.RData</code>; other files
+are ignored.</p></dd>
 
 
 <dt id="arg-outdir">outdir<a class="anchor" aria-label="anchor" href="#arg-outdir"></a></dt>
-<dd><p>Character. Output directory to save reduced GO term
+<dd><p>Character. Existing output directory to save reduced GO term
 <code>.RData</code> files.</p></dd>
 
 
 <dt id="arg-figdir">figdir<a class="anchor" aria-label="anchor" href="#arg-figdir"></a></dt>
-<dd><p>Character. Directory to save output plots (treemaps and bar plots).</p></dd>
+<dd><p>Character. Existing directory to save output plots (treemaps
+and bar plots).</p></dd>
 
 
 <dt id="arg-min-terms">min_terms<a class="anchor" aria-label="anchor" href="#arg-min-terms"></a></dt>
-<dd><p>Integer. Minimum number of unique GO terms; datasets with
-fewer terms are skipped. Default <code>40</code>.</p></dd>
+<dd><p>Integer, <code>&gt; 0</code>. Minimum number of unique GO terms;
+datasets with fewer terms are skipped. Default <code>40</code>.</p></dd>
 
 
 <dt id="arg-threshold">threshold<a class="anchor" aria-label="anchor" href="#arg-threshold"></a></dt>
@@ -167,19 +169,21 @@ fewer terms are skipped. Default <code>40</code>.</p></dd>
 
 
 <dt id="arg-width-height">width, height<a class="anchor" aria-label="anchor" href="#arg-width-height"></a></dt>
-<dd><p>Numeric. Size of the bar plot, in centimeters. Default
-<code>30</code> x <code>25</code>.</p></dd>
+<dd><p>Numeric, <code>&gt; 0</code>. Size of the bar plot, in
+centimeters. Default <code>30</code> x <code>25</code>.</p></dd>
 
 
 <dt id="arg-dpi">dpi<a class="anchor" aria-label="anchor" href="#arg-dpi"></a></dt>
-<dd><p>Numeric. Resolution of the bar plot, in dots per inch. Default
-<code>300</code>.</p></dd>
+<dd><p>Numeric, <code>&gt; 0</code>. Resolution of the bar plot, in dots per
+inch. Default <code>300</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>Invisibly, <code>NULL</code>. It generates and saves <code>.RData</code> and
-<code>.png</code> files in the specified output directories.</p>
+    <p>Invisibly, <code>NULL</code>. Saves four files per dataset in
+<code>outdir</code> and <code>figdir</code> (see <code><a href="process_go.html">process_go()</a></code>). If
+<code>indir</code> has no <code>UP_GO_*.RData</code> or <code>DOWN_GO_*.RData</code> files,
+it shows a message and saves nothing.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -224,7 +228,11 @@ to allow uninterrupted batch processing across datasets.</p>
 <span class="r-in"><span>    <span class="fu"><a href="https://rdrr.io/r/base/save.html" class="external-link">save</a></span><span class="op">(</span><span class="va">go_table</span>, file <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">indir</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">direction</span>, <span class="st">"_GO_moDC.RData"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="op">}</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span>  <span class="fu">reduce_go_terms</span><span class="op">(</span>indir <span class="op">=</span> <span class="va">indir</span>, outdir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, figdir <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="co"># outdir and figdir must exist</span></span></span>
+<span class="r-in"><span>  <span class="va">outdir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"reduce_go_terms_results"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">outdir</span>, showWarnings <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu">reduce_go_terms</span><span class="op">(</span>indir <span class="op">=</span> <span class="va">indir</span>, outdir <span class="op">=</span> <span class="va">outdir</span>, figdir <span class="op">=</span> <span class="va">outdir</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="va">outdir</span><span class="op">)</span> <span class="co"># four files per dataset</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ------------------------------------</span>
@@ -249,6 +257,14 @@ to allow uninterrupted batch processing across datasets.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> 'select()' returned 1:many mapping between keys and columns</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Merge metadata</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Save treemap plot</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "GOTerm_DOWN_ReducedBar_moDC.png"       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2] "GOTerm_DOWN_Treemap_moDC.png"          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3] "GOTerm_UP_ReducedBar_moDC.png"         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4] "GOTerm_UP_Treemap_moDC.png"            </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5] "geneListAndGOterms_DOWN_moDC.RData"    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [6] "geneListAndGOterms_UP_moDC.RData"      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [7] "reducedTerms_simMatrix_DOWN_moDC.RData"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [8] "reducedTerms_simMatrix_UP_moDC.RData"  </span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

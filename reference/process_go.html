@@ -140,8 +140,11 @@ similarity reduction, merging metadata, and plotting.</p>
 
 <dl><dt id="arg-f">f<a class="anchor" aria-label="anchor" href="#arg-f"></a></dt>
 <dd><p>Character. Path to the <code>.RData</code> file (must include full or
-relative path). The file must contain exactly one data frame with the
-columns <code>go_id</code>, <code>term</code> and <code>p.adjust</code>.</p></dd>
+relative path), named <code>UP_GO_&lt;name&gt;.RData</code> or
+<code>DOWN_GO_&lt;name&gt;.RData</code>; <code>&lt;name&gt;</code> is used in the output files.
+The file must contain exactly one data frame with the columns
+<code>go_id</code>, <code>term</code> and <code>p.adjust</code>; otherwise it is skipped
+with a message.</p></dd>
 
 
 <dt id="arg-direction">direction<a class="anchor" aria-label="anchor" href="#arg-direction"></a></dt>
@@ -150,16 +153,17 @@ the type of enrichment.</p></dd>
 
 
 <dt id="arg-outdir">outdir<a class="anchor" aria-label="anchor" href="#arg-outdir"></a></dt>
-<dd><p>Character. Directory to save <code>.RData</code> output files.</p></dd>
+<dd><p>Character. Existing directory to save the <code>.RData</code>
+output files.</p></dd>
 
 
 <dt id="arg-figdir">figdir<a class="anchor" aria-label="anchor" href="#arg-figdir"></a></dt>
-<dd><p>Character. Directory to save PNG plots.</p></dd>
+<dd><p>Character. Existing directory to save the PNG plots.</p></dd>
 
 
 <dt id="arg-min-terms">min_terms<a class="anchor" aria-label="anchor" href="#arg-min-terms"></a></dt>
-<dd><p>Integer. Minimum number of unique GO terms; datasets with
-fewer terms are skipped. Default <code>40</code>.</p></dd>
+<dd><p>Integer, <code>&gt; 0</code>. Minimum number of unique GO terms;
+datasets with fewer terms are skipped. Default <code>40</code>.</p></dd>
 
 
 <dt id="arg-threshold">threshold<a class="anchor" aria-label="anchor" href="#arg-threshold"></a></dt>
@@ -169,19 +173,29 @@ fewer terms are skipped. Default <code>40</code>.</p></dd>
 
 
 <dt id="arg-width-height">width, height<a class="anchor" aria-label="anchor" href="#arg-width-height"></a></dt>
-<dd><p>Numeric. Size of the bar plot, in centimeters. Default
-<code>30</code> x <code>25</code>.</p></dd>
+<dd><p>Numeric, <code>&gt; 0</code>. Size of the bar plot, in
+centimeters. Default <code>30</code> x <code>25</code>.</p></dd>
 
 
 <dt id="arg-dpi">dpi<a class="anchor" aria-label="anchor" href="#arg-dpi"></a></dt>
-<dd><p>Numeric. Resolution of the bar plot, in dots per inch. Default
-<code>300</code>.</p></dd>
+<dd><p>Numeric, <code>&gt; 0</code>. Resolution of the bar plot, in dots per
+inch. Default <code>300</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>Invisibly, <code>NULL</code>. Saves processed files and figures in
-<code>outdir</code> and <code>figdir</code>.</p>
+    <p>Invisibly, <code>NULL</code>. Saves four files, where <code>&lt;name&gt;</code> comes
+from the name of <code>f</code>:</p><ul><li><p>In <code>outdir</code>, <code>reducedTerms_simMatrix_&lt;direction&gt;_&lt;name&gt;.RData</code>:
+the objects <code>reducedTerms</code> (output of
+<code><a href="https://rdrr.io/pkg/rrvgo/man/reduceSimMatrix.html" class="external-link">rrvgo::reduceSimMatrix()</a></code>) and <code>simMatrix</code>.</p></li>
+<li><p>In <code>outdir</code>, <code>geneListAndGOterms_&lt;direction&gt;_&lt;name&gt;.RData</code>:
+the object <code>joined_data</code>, the input table with the parent term
+of each GO term.</p></li>
+<li><p>In <code>figdir</code>, <code>GOTerm_&lt;direction&gt;_Treemap_&lt;name&gt;.png</code>:
+treemap of the parent terms.</p></li>
+<li><p>In <code>figdir</code>, <code>GOTerm_&lt;direction&gt;_ReducedBar_&lt;name&gt;.png</code>:
+bar plot with the number of terms of the 50 largest parent terms.</p></li>
+</ul><p>Skipped datasets save nothing.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
