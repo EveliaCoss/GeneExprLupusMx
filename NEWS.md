@@ -31,6 +31,7 @@
 - `create_heatmap()` was renamed `create_expression_heatmap()`, to make clear that it draws gene expression heatmaps. The old name still works, but is deprecated and shows a warning. `split` is now `NULL` by default, and the `common_names` argument was removed: it only set the size of the side bar, which now always has one cell per row of `mat`, so they can no longer differ (@mariameraz).
 - `process_go()` and `reduce_go_terms()` have new arguments for the minimum number of GO terms (`min_terms`, 40 by default), the similarity threshold of `rrvgo::reduceSimMatrix()` (`threshold`, 0.7 by default) and the size and resolution of the bar plot (`width`, `height` and `dpi`). Their error message about files with more than one object is now in English, like the other messages (@mariameraz).
 - `get_heatmap_mat()` now works with fewer than 1000 genes: it uses `DESeq2::varianceStabilizingTransformation()` instead of `DESeq2::vst()`, which needs at least 1000 (@peremoles).
+- `plot_volcano()` now accepts the output of `DESeq2::results()`: if there is no `gene` column, it takes the gene names from the row names (@peremoles).
 - `create_expression_heatmap()`, `get_heatmap_mat()` and `process_go()` check their suggested packages with `rlang::check_installed()`, which offers to install the missing ones in interactive sessions.
 
 ## Lessons

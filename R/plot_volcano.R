@@ -6,7 +6,9 @@
 #' names of the most significant genes of each direction.
 #'
 #' @param res A data frame with the columns \code{gene}, \code{log2FoldChange}
-#'   and \code{padj}, such as the tables of \code{\link{de_results}}.
+#'   and \code{padj}, such as the tables of \code{\link{de_results}}, or the
+#'   output of \code{DESeq2::results()}. If there is no \code{gene} column,
+#'   the gene names are taken from the row names.
 #' @param title Character. Plot title. Default \code{NULL}, no title.
 #' @inheritParams classify_degs
 #' @param n_labels Integer. Number of genes to label in each direction, the
@@ -28,6 +30,11 @@
 plot_volcano <- function(res, title = NULL, lfc_threshold = 1, padj_threshold = 0.05,
                          n_labels = 5) {
   rlang::check_installed(c("ggplot2", "ggrepel"), reason = "to use `plot_volcano()`.")
+  # DESeq2::results() keeps the genes in the row names
+  if (!"gene" %in% colnames(res) && !is.null(rownames(res)) &&
+      !identical(rownames(res), as.character(seq_len(nrow(res))))) {
+    res$gene <- rownames(res)
+  }
   check_columns(res, c("gene", "log2FoldChange", "padj"), "res")
   df <- as.data.frame(classify_degs(res, lfc_threshold, padj_threshold))
 

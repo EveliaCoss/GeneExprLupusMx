@@ -43,3 +43,16 @@ test_that("plot_volcano returns a ggplot with the DEGs and labels", {
   on.exit(grDevices::dev.off(), add = TRUE)
   expect_no_error(print(p))
 })
+
+test_that("plot_volcano takes the genes from the row names, as in DESeq2::results()", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggrepel")
+  res <- small_res()
+  rownames(res) <- res$gene
+  res$gene <- NULL
+  p <- plot_volcano(res, n_labels = 1)
+  expect_setequal(p$layers[[4]]$data$gene, c("g1", "g3"))
+
+  # sin columna gene ni nombres de fila: error
+  expect_error(plot_volcano(small_res()[, -1]), "must have the column\\(s\\): gene")
+})

@@ -14,7 +14,9 @@ plot_volcano(
 }
 \arguments{
 \item{res}{A data frame with the columns \code{gene}, \code{log2FoldChange}
-and \code{padj}, such as the tables of \code{\link{de_results}}.}
+and \code{padj}, such as the tables of \code{\link{de_results}}, or the
+output of \code{DESeq2::results()}. If there is no \code{gene} column,
+the gene names are taken from the row names.}
 
 \item{title}{Character. Plot title. Default \code{NULL}, no title.}
 
