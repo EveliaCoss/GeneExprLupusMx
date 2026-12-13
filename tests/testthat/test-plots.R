@@ -87,3 +87,16 @@ test_that("plot_interaction ignores samples that are not in the matrix", {
   expect_shape(p$data, nrow = 2L)
   expect_error(plot_interaction(mat, "Z"), "not found in the row names")
 })
+
+test_that("plot_gene_dots and plot_interaction check the order of the groups", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("scales")
+  mat <- make_sample_mat()
+  levels <- c("SLE_tolDC", "Ctrl_tolDC", "SLE_moDC", "ctrl_moDC", "SLE_monocyte", "Ctrl_monocyte")
+  expect_snapshot(error = TRUE, {
+    plot_gene_dots(mat, "A", group_levels = levels) # errata
+    plot_gene_dots(mat, "A", group_levels = levels[-4]) # falta un grupo
+    plot_interaction(mat, "A", x_levels = c("monocyte", "moDc", "tolDC"))
+    plot_interaction(mat, "A", x_levels = c("monocyte", "moDC"))
+  })
+})

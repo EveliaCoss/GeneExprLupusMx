@@ -32,7 +32,8 @@ define the groups (rows of the plot). Their values are joined with
 \code{c("Group", "Cell_type")}.}
 
 \item{group_levels}{Character vector with the order of the groups, from
-bottom to top. Default \code{NULL}, alphabetical order.}
+bottom to top. It must contain every group in the data. Default
+\code{NULL}, alphabetical order.}
 
 \item{gene_groups}{Optional named vector (or factor) that assigns each gene
 (names) to a panel (values), for example the cell types where it changes.

@@ -32,8 +32,9 @@ the columns \code{x} and \code{group}. Default
 \item{group}{Character. Column of \code{sample_info} for the lines. Default
 \code{"Group"}.}
 
-\item{x_levels}{Order of the values of \code{x}. Default \code{NULL}, the
-levels of the factor (or alphabetical order).}
+\item{x_levels}{Order of the values of \code{x}. It must contain every
+value of \code{x} in the data. Default \code{NULL}, the levels of the
+factor (or alphabetical order).}
 
 \item{colors}{Optional named vector with one color per group. Default
 \code{NULL}, the \pkg{ggplot2} colors.}

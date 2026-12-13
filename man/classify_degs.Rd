@@ -11,12 +11,12 @@ classify_degs(res, lfc_threshold = 1, padj_threshold = 0.05)
 \code{log2FoldChange} and \code{padj}, such as the tables of
 \code{\link{de_results}}.}
 
-\item{lfc_threshold}{Numeric. Minimum absolute log2 fold change. Default
-\code{1} (at least double or half). Use \code{0} to classify by
-significance and sign only.}
+\item{lfc_threshold}{Numeric, \code{>= 0}. Minimum absolute log2 fold
+change. Default \code{1} (at least double or half). Use \code{0} to
+classify by significance and sign only.}
 
-\item{padj_threshold}{Numeric. Maximum adjusted p-value. Default
-\code{0.05}.}
+\item{padj_threshold}{Numeric, greater than 0 and up to 1. Maximum adjusted
+p-value. Default \code{0.05}.}
 }
 \value{
 \code{res} without the genes with \code{NA} in \code{padj}, and a

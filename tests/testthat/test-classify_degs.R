@@ -56,3 +56,15 @@ test_that("plot_volcano takes the genes from the row names, as in DESeq2::result
   # sin columna gene ni nombres de fila: error
   expect_error(plot_volcano(small_res()[, -1]), "must have the column\\(s\\): gene")
 })
+
+test_that("classify_degs checks the thresholds and the column types", {
+  expect_snapshot(error = TRUE, {
+    classify_degs(small_res(), lfc_threshold = -1)
+    classify_degs(small_res(), lfc_threshold = c(1, 2))
+    classify_degs(small_res(), padj_threshold = 0)
+    classify_degs(small_res(), padj_threshold = 2)
+  })
+  res <- small_res()
+  res$log2FoldChange <- as.character(res$log2FoldChange)
+  expect_snapshot(classify_degs(res), error = TRUE)
+})

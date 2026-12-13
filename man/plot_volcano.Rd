@@ -20,12 +20,12 @@ the gene names are taken from the row names.}
 
 \item{title}{Character. Plot title. Default \code{NULL}, no title.}
 
-\item{lfc_threshold}{Numeric. Minimum absolute log2 fold change. Default
-\code{1} (at least double or half). Use \code{0} to classify by
-significance and sign only.}
+\item{lfc_threshold}{Numeric, \code{>= 0}. Minimum absolute log2 fold
+change. Default \code{1} (at least double or half). Use \code{0} to
+classify by significance and sign only.}
 
-\item{padj_threshold}{Numeric. Maximum adjusted p-value. Default
-\code{0.05}.}
+\item{padj_threshold}{Numeric, greater than 0 and up to 1. Maximum adjusted
+p-value. Default \code{0.05}.}
 
 \item{n_labels}{Integer. Number of genes to label in each direction, the
 ones with the lowest \code{padj} (ties broken by the largest absolute

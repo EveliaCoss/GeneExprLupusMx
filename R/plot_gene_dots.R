@@ -18,7 +18,8 @@
 #'   \code{"_"}, for example \code{"SLE_moDC"}. Default
 #'   \code{c("Group", "Cell_type")}.
 #' @param group_levels Character vector with the order of the groups, from
-#'   bottom to top. Default \code{NULL}, alphabetical order.
+#'   bottom to top. It must contain every group in the data. Default
+#'   \code{NULL}, alphabetical order.
 #' @param gene_groups Optional named vector (or factor) that assigns each gene
 #'   (names) to a panel (values), for example the cell types where it changes.
 #'   If it is a factor, its levels give the order of the panels. Default
@@ -67,6 +68,7 @@ plot_gene_dots <- function(mat, genes, sample_info = GeneExprLupusMx::metadata_c
     data.frame(group = group[idx[1]], gene = genes,
                mean_expression = rowMeans(x), pct_expressed = 100 * rowMeans(x > 0))
   }))
+  if (!is.null(group_levels)) check_levels(group_levels, group, "group_levels")
   dots_df$group <- factor(dots_df$group, levels = if (is.null(group_levels)) sort(unique(group))
                                                   else group_levels)
   dots_df$gene <- factor(dots_df$gene, levels = unique(genes))

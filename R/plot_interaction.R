@@ -17,8 +17,9 @@
 #'   \code{"Cell_type"}.
 #' @param group Character. Column of \code{sample_info} for the lines. Default
 #'   \code{"Group"}.
-#' @param x_levels Order of the values of \code{x}. Default \code{NULL}, the
-#'   levels of the factor (or alphabetical order).
+#' @param x_levels Order of the values of \code{x}. It must contain every
+#'   value of \code{x} in the data. Default \code{NULL}, the levels of the
+#'   factor (or alphabetical order).
 #' @param colors Optional named vector with one color per group. Default
 #'   \code{NULL}, the \pkg{ggplot2} colors.
 #' @param sample_col Character. Column of \code{sample_info} with the sample
@@ -55,6 +56,7 @@ plot_interaction <- function(mat, gene, sample_info = GeneExprLupusMx::metadata_
   }
 
   zscore <- mat[gene, as.character(info[[sample_col]])]
+  if (!is.null(x_levels)) check_levels(x_levels, info[[x]], "x_levels")
   x_values <- factor(info[[x]], levels = if (is.null(x_levels)) {
     if (is.factor(info[[x]])) levels(info[[x]]) else sort(unique(info[[x]]))
   } else x_levels)
