@@ -27,6 +27,9 @@ to get one row per term and gene, to go from "term -> genes" to "gene ->
 terms".
 }
 \examples{
+# databases available in the table, the values accepted by `sources`
+unique(go_results$source)
+
 reac <- expand_go_genes(go_results, sources = "REAC")
 head(reac[, c("query", "term_name", "gene")])
 

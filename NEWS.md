@@ -39,6 +39,7 @@
   - `get_heatmap_mat()` requires a `DESeqDataSet` and checks the sample IDs in `sample_order`.
   - `expand_go_genes()` and `gene_processes()` warn about `sources` that are not in the table, and list the available ones.
   - `process_go()` checks that `f`, `outdir` and `figdir` exist and the numeric arguments, and skips (with a message) files whose object is not a data frame or lacks `go_id`, `term` or `p.adjust`. `reduce_go_terms()` checks that `indir` exists and tells when it has no `UP_GO_*.RData` or `DOWN_GO_*.RData` files (@peremoles).
+- New examples in the help pages: `plot_volcano()` with the genes in the row names (as in `DESeq2::results()`), `get_heatmap_mat()` with a subset of samples, `create_expression_heatmap()` with `split`, `plot_gene_dots()` with `group_levels`, `plot_lfc_heatmap()` with `process_levels`, one title per block and other colors, `expand_go_genes()` with the available `sources`, and `reduce_go_terms()` with the files it saves.
 - The help pages describe the restrictions of each argument, the files saved by `process_go()` and `reduce_go_terms()`, and that `get_heatmap_mat()` computes the Z-scores with all the samples of `dds_object` even when `sample_order` is a subset.
 - `create_expression_heatmap()`, `get_heatmap_mat()` and `process_go()` check their suggested packages with `rlang::check_installed()`, which offers to install the missing ones in interactive sessions.
 

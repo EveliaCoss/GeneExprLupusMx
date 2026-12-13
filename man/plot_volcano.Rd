@@ -48,7 +48,14 @@ Requires the packages \pkg{ggplot2} and \pkg{ggrepel}.
 \examples{
 if (requireNamespace("ggplot2", quietly = TRUE) &&
     requireNamespace("ggrepel", quietly = TRUE)) {
-  plot_volcano(de_results$monocyte, title = "monocyte\nSLE vs Ctrl")
+  print(plot_volcano(de_results$monocyte, title = "monocyte\nSLE vs Ctrl"))
+
+  # DESeq2::results() keeps the genes in the row names instead of a
+  # `gene` column; plot_volcano() takes them from there
+  res <- de_results$monocyte
+  rownames(res) <- res$gene
+  res$gene <- NULL
+  plot_volcano(res, n_labels = 3)
 }
 
 }

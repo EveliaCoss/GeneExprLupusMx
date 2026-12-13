@@ -73,6 +73,15 @@ if (requireNamespace("ComplexHeatmap", quietly = TRUE) &&
   rownames(lfc_mat) <- genes
   ht <- plot_lfc_heatmap(lfc_mat, process = c("Monocyte", "DC", "DC", "DC", "Tolerance"))
   ComplexHeatmap::draw(ht)
+
+  # order of the blocks (it must include all of them), one title per block
+  # and other colors, with white at LFC 0
+  ht <- plot_lfc_heatmap(lfc_mat, process = c("Monocyte", "DC", "DC", "DC", "Tolerance"),
+                         process_levels = c("DC", "Monocyte", "Tolerance"),
+                         title = c("DC", "Monocyte", "Tolerance"), title_rot = 0,
+                         col = circlize::colorRamp2(c(-3, 0, 3),
+                                                    c("dodgerblue", "white", "firebrick")))
+  ComplexHeatmap::draw(ht)
 }
 
 }

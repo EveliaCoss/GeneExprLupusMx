@@ -19,6 +19,9 @@
 #' @seealso \code{\link{gene_processes}()} to summarize the terms of each gene.
 #'
 #' @examples
+#' # databases available in the table, the values accepted by `sources`
+#' unique(go_results$source)
+#'
 #' reac <- expand_go_genes(go_results, sources = "REAC")
 #' head(reac[, c("query", "term_name", "gene")])
 #'

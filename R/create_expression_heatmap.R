@@ -34,6 +34,11 @@
 #'   mat <- t(scale(t(matrix(rnorm(50 * 20), nrow = 50))))
 #'   ht <- create_expression_heatmap(mat, color = "black")
 #'   ComplexHeatmap::draw(ht)
+#'
+#'   # split the columns by group: one value per column of mat
+#'   ht <- create_expression_heatmap(mat, color = "gold1",
+#'                                   split = rep(c("Ctrl", "SLE"), each = 10))
+#'   ComplexHeatmap::draw(ht)
 #' }
 #'
 #' @export

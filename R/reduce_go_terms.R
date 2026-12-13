@@ -296,7 +296,11 @@ save_treemap <- function(reducedTerms, path) {
 #'     save(go_table, file = file.path(indir, paste0(direction, "_GO_moDC.RData")))
 #'   }
 #'
-#'   reduce_go_terms(indir = indir, outdir = tempdir(), figdir = tempdir())
+#'   # outdir and figdir must exist
+#'   outdir <- file.path(tempdir(), "reduce_go_terms_results")
+#'   dir.create(outdir, showWarnings = FALSE)
+#'   reduce_go_terms(indir = indir, outdir = outdir, figdir = outdir)
+#'   list.files(outdir) # four files per dataset
 #' }
 #' }
 #'

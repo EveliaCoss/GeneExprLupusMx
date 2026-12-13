@@ -38,7 +38,11 @@
 #'                          row.names = colnames(counts))
 #'   sim_dds <- DESeq2::DESeqDataSetFromMatrix(counts, col_data, design = ~ Group)
 #'   sim_mat <- get_heatmap_mat(sim_dds)
-#'   dim(sim_mat)
+#'   print(dim(sim_mat))
+#'
+#'   # only some samples, in a new order (the Z-scores still use all 6)
+#'   sim_mat2 <- get_heatmap_mat(sim_dds, sample_order = c("S6", "S1", "S2"))
+#'   colnames(sim_mat2)
 #' }
 #' }
 #'
