@@ -12,8 +12,9 @@ gene_processes(go_res, sources = NULL, by = NULL)
 by \code{gprofiler2::gost(evcodes = TRUE)}.}
 
 \item{sources}{Optional character vector of databases (values of
-\code{source}) to keep, for example \code{"REAC"} or \code{"GO:BP"}.
-Default \code{NULL}, all.}
+\code{source}) to keep, for example \code{"REAC"} or \code{"GO:BP"}. A
+warning lists the ones that are not in \code{go_res}. Default
+\code{NULL}, all.}
 
 \item{by}{Optional character vector of columns of \code{go_res} to
 summarize separately, for example \code{"source"} (one row per database

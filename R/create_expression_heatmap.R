@@ -6,14 +6,14 @@
 #' cell type, each with its own color) with consistent formatting. For other
 #' kinds of heatmaps, use \code{ComplexHeatmap::Heatmap()} directly.
 #'
-#' @param mat A numeric matrix of expression values (e.g., Z-scores from
+#' @param mat A numeric matrix (or data frame) of expression values (e.g., Z-scores from
 #'   \code{\link{get_heatmap_mat}()}), with genes in rows and samples in
 #'   columns.
-#' @param color A character string specifying the annotation color
-#'   (e.g., \code{"black"}, \code{"gold1"}).
+#' @param color A single color for the side bar (e.g., \code{"black"},
+#'   \code{"gold1"}). Required.
 #' @param split A factor, character vector or data frame used to split the
-#'   columns of the heatmap (for example, by group). Default \code{NULL}, no
-#'   split.
+#'   columns of the heatmap (for example, by group), with one value (or row)
+#'   per column of \code{mat}. Default \code{NULL}, no split.
 #' @param use_raster_flag Logical. If \code{TRUE}, rasterization is enabled for
 #'   faster rendering of large matrices (requires the \pkg{magick} package and a
 #'   working Cairo/X11 installation). Default \code{FALSE}.
@@ -39,6 +39,24 @@
 #' @export
 create_expression_heatmap <- function(mat, color, split = NULL, use_raster_flag = FALSE) {
   rlang::check_installed("ComplexHeatmap", reason = "to use `create_expression_heatmap()`.")
+  if (is.data.frame(mat)) mat <- as.matrix(mat)
+  if (!is.matrix(mat) || !is.numeric(mat)) {
+    stop("`mat` must be a numeric matrix or data frame ",
+         "(genes in rows, samples in columns).", call. = FALSE)
+  }
+  if (!is.character(color) || length(color) != 1 || is.na(color)) {
+    stop("`color` must be a single color, for example \"black\" or \"gold1\".", call. = FALSE)
+  }
+  if (!is.null(split)) {
+    n_split <- if (is.data.frame(split)) nrow(split) else length(split)
+    if (n_split != ncol(mat)) {
+      stop("`split` must have one value per column of `mat` (", ncol(mat), "), not ",
+           n_split, ".", call. = FALSE)
+    }
+  }
+  if (!is.logical(use_raster_flag) || length(use_raster_flag) != 1 || is.na(use_raster_flag)) {
+    stop("`use_raster_flag` must be TRUE or FALSE.", call. = FALSE)
+  }
   ha <- ComplexHeatmap::rowAnnotation(
     m = rep("1", nrow(mat)),
     show_legend = FALSE,

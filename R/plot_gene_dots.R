@@ -6,7 +6,7 @@
 #' Z-scores (for example, \code{\link{zscore_mat}}), above zero means above the
 #' gene's average across all samples.
 #'
-#' @param mat A numeric matrix of expression values (e.g., Z-scores), with
+#' @param mat A numeric matrix (or data frame) of expression values (e.g., Z-scores), with
 #'   genes in rows and samples in columns.
 #' @param genes Character vector of genes (row names of \code{mat}), in the
 #'   order they are shown on the x axis.
@@ -21,7 +21,8 @@
 #'   bottom to top. It must contain every group in the data. Default
 #'   \code{NULL}, alphabetical order.
 #' @param gene_groups Optional named vector (or factor) that assigns each gene
-#'   (names) to a panel (values), for example the cell types where it changes.
+#'   (names, every gene in \code{genes}) to a panel (values), for example the
+#'   cell types where it changes.
 #'   If it is a factor, its levels give the order of the panels. Default
 #'   \code{NULL}, a single panel.
 #' @param x_label Character. Title of the x axis. Default \code{NULL}, no
@@ -52,6 +53,18 @@ plot_gene_dots <- function(mat, genes, sample_info = GeneExprLupusMx::metadata_c
                            group_cols = c("Group", "Cell_type"), group_levels = NULL,
                            gene_groups = NULL, x_label = NULL, sample_col = "sample_ID") {
   rlang::check_installed(c("ggplot2", "scales"), reason = "to use `plot_gene_dots()`.")
+  if (is.data.frame(mat)) mat <- as.matrix(mat)
+  if (!is.matrix(mat) || !is.numeric(mat)) {
+    stop("`mat` must be a numeric matrix or data frame ",
+         "(genes in rows, samples in columns).", call. = FALSE)
+  }
+  if (!is.null(gene_groups)) {
+    missing_genes <- setdiff(genes, names(gene_groups))
+    if (length(missing_genes) > 0) {
+      stop("`gene_groups` must assign every gene in `genes` to a panel. Missing: ",
+           toString(missing_genes), ".", call. = FALSE)
+    }
+  }
   check_columns(sample_info, c(sample_col, group_cols), "sample_info")
   check_genes(genes, mat)
   info <- sample_info[match(colnames(mat), as.character(sample_info[[sample_col]])), ,

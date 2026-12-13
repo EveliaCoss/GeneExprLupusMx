@@ -16,7 +16,7 @@ plot_gene_dots(
 )
 }
 \arguments{
-\item{mat}{A numeric matrix of expression values (e.g., Z-scores), with
+\item{mat}{A numeric matrix (or data frame) of expression values (e.g., Z-scores), with
 genes in rows and samples in columns.}
 
 \item{genes}{Character vector of genes (row names of \code{mat}), in the
@@ -36,7 +36,8 @@ bottom to top. It must contain every group in the data. Default
 \code{NULL}, alphabetical order.}
 
 \item{gene_groups}{Optional named vector (or factor) that assigns each gene
-(names) to a panel (values), for example the cell types where it changes.
+(names, every gene in \code{genes}) to a panel (values), for example the
+cell types where it changes.
 If it is a factor, its levels give the order of the panels. Default
 \code{NULL}, a single panel.}
 

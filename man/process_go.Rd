@@ -18,32 +18,49 @@ process_go(
 }
 \arguments{
 \item{f}{Character. Path to the \code{.RData} file (must include full or
-relative path). The file must contain exactly one data frame with the
-columns \code{go_id}, \code{term} and \code{p.adjust}.}
+relative path), named \code{UP_GO_<name>.RData} or
+\code{DOWN_GO_<name>.RData}; \code{<name>} is used in the output files.
+The file must contain exactly one data frame with the columns
+\code{go_id}, \code{term} and \code{p.adjust}; otherwise it is skipped
+with a message.}
 
 \item{direction}{Character. Either \code{"UP"} or \code{"DOWN"} to specify
 the type of enrichment.}
 
-\item{outdir}{Character. Directory to save \code{.RData} output files.}
+\item{outdir}{Character. Existing directory to save the \code{.RData}
+output files.}
 
-\item{figdir}{Character. Directory to save PNG plots.}
+\item{figdir}{Character. Existing directory to save the PNG plots.}
 
-\item{min_terms}{Integer. Minimum number of unique GO terms; datasets with
-fewer terms are skipped. Default \code{40}.}
+\item{min_terms}{Integer, \code{> 0}. Minimum number of unique GO terms;
+datasets with fewer terms are skipped. Default \code{40}.}
 
 \item{threshold}{Numeric between 0 and 1. Similarity threshold passed to
 \code{rrvgo::reduceSimMatrix()}; higher values group fewer terms. Default
 \code{0.7}.}
 
-\item{width, height}{Numeric. Size of the bar plot, in centimeters. Default
-\code{30} x \code{25}.}
+\item{width, height}{Numeric, \code{> 0}. Size of the bar plot, in
+centimeters. Default \code{30} x \code{25}.}
 
-\item{dpi}{Numeric. Resolution of the bar plot, in dots per inch. Default
-\code{300}.}
+\item{dpi}{Numeric, \code{> 0}. Resolution of the bar plot, in dots per
+inch. Default \code{300}.}
 }
 \value{
-Invisibly, \code{NULL}. Saves processed files and figures in
-\code{outdir} and \code{figdir}.
+Invisibly, \code{NULL}. Saves four files, where \code{<name>} comes
+from the name of \code{f}:
+\itemize{
+\item In \code{outdir}, \code{reducedTerms_simMatrix_<direction>_<name>.RData}:
+the objects \code{reducedTerms} (output of
+\code{rrvgo::reduceSimMatrix()}) and \code{simMatrix}.
+\item In \code{outdir}, \code{geneListAndGOterms_<direction>_<name>.RData}:
+the object \code{joined_data}, the input table with the parent term
+of each GO term.
+\item In \code{figdir}, \code{GOTerm_<direction>_Treemap_<name>.png}:
+treemap of the parent terms.
+\item In \code{figdir}, \code{GOTerm_<direction>_ReducedBar_<name>.png}:
+bar plot with the number of terms of the 50 largest parent terms.
+}
+Skipped datasets save nothing.
 }
 \description{
 Load and analyze a single \code{.RData} file containing GO enrichment results

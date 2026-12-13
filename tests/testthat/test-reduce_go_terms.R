@@ -60,10 +60,40 @@ test_that("process_go validates direction and the file contents", {
                "exactly one object")
 })
 
-test_that("process_go skips files without go_id or with few GO terms", {
+test_that("process_go checks the file, the folders and the numbers", {
+  skip_if_no_go_pkgs()
+  dirs <- local_dirs()
+  f <- save_go_file(dirs$indir, "UP_GO_x.RData")
+  expect_snapshot(error = TRUE, {
+    process_go("missing.RData", "UP", dirs$outdir, dirs$figdir)
+    process_go(f, "UP", "missing_dir", dirs$figdir)
+    process_go(f, "UP", dirs$outdir, "missing_dir")
+    process_go(f, "UP", dirs$outdir, dirs$figdir, min_terms = 0)
+    process_go(f, "UP", dirs$outdir, dirs$figdir, dpi = "high")
+    process_go(f, "UP", dirs$outdir, dirs$figdir, threshold = 2)
+  })
+})
+
+test_that("reduce_go_terms checks indir and tells when there are no files", {
+  skip_if_no_go_pkgs()
+  dirs <- local_dirs()
+  expect_snapshot(reduce_go_terms("missing_dir", dirs$outdir, dirs$figdir), error = TRUE)
+  expect_snapshot(res <- reduce_go_terms(dirs$indir, dirs$outdir, dirs$figdir),
+                  transform = function(x) gsub(dirs$indir, "<indir>", x, fixed = TRUE))
+  expect_null(res)
+})
+
+test_that("process_go skips files without the required columns or with few GO terms", {
   skip_if_no_go_pkgs()
   dirs <- local_dirs()
   no_id <- data.frame(term = "immune response", p.adjust = 0.01)
+  not_df <- c("GO:0006955", "GO:0045087")
+  f_not_df <- file.path(dirs$indir, "UP_GO_notdf.RData")
+  save(not_df, file = f_not_df)
+  expect_snapshot(
+    process_go(f_not_df, "UP", dirs$outdir, dirs$figdir),
+    transform = function(x) gsub(dirs$indir, "<indir>", x, fixed = TRUE)
+  )
   f_no_id <- file.path(dirs$indir, "UP_GO_noid.RData")
   save(no_id, file = f_no_id)
   expect_snapshot(

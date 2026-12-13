@@ -8,10 +8,16 @@ get_heatmap_mat(dds_object, sample_order = colnames(dds_object))
 }
 \arguments{
 \item{dds_object}{A \code{DESeqDataSet} (for example, the samples of a
-single cell type).}
+single cell type), such as \code{download_data("dds")}. A count matrix
+is not accepted: create the object first with
+\code{DESeq2::DESeqDataSetFromMatrix()}.}
 
-\item{sample_order}{Character vector with the sample IDs in the order in
-which the columns should appear. By default, the order of \code{dds_object}.}
+\item{sample_order}{Character vector with the sample IDs (column names of
+\code{dds_object}) in the order in which the columns should appear. It can
+be a subset of the samples, but the Z-scores are always computed with all
+the samples of \code{dds_object}: to compute them within a subset, subset
+\code{dds_object} first. By default, all the samples, in the order of
+\code{dds_object}.}
 }
 \value{
 A numeric matrix of Z-scores (genes in rows, samples in columns).
@@ -22,7 +28,8 @@ removes genes with zero variance, converts each gene to Z-scores across
 samples and orders the columns.
 }
 \details{
-Uses \code{DESeq2::vst()}, or
+The transformation uses the design of \code{dds_object}
+(\code{blind = FALSE}). It uses \code{DESeq2::vst()}, or
 \code{DESeq2::varianceStabilizingTransformation()} when \code{dds_object}
 has fewer than 1000 genes, the minimum of \code{vst()}.
 

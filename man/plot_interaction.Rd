@@ -16,10 +16,11 @@ plot_interaction(
 )
 }
 \arguments{
-\item{mat}{A numeric matrix of expression values (e.g.,
+\item{mat}{A numeric matrix (or data frame) of expression values (e.g.,
 \code{\link{zscore_mat}}), with genes in rows and samples in columns.}
 
-\item{gene}{Character. A gene (row name of \code{mat}).}
+\item{gene}{Character. A single gene (row name of \code{mat}). To compare
+several genes, call the function once per gene.}
 
 \item{sample_info}{A data frame with one row per sample: the sample IDs
 (column \code{sample_col}, matching the column names of \code{mat}) and
@@ -36,7 +37,8 @@ the columns \code{x} and \code{group}. Default
 value of \code{x} in the data. Default \code{NULL}, the levels of the
 factor (or alphabetical order).}
 
-\item{colors}{Optional named vector with one color per group. Default
+\item{colors}{Optional named vector with one color per group (names: every
+value of \code{group} in the data). Default
 \code{NULL}, the \pkg{ggplot2} colors.}
 
 \item{sample_col}{Character. Column of \code{sample_info} with the sample

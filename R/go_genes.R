@@ -9,8 +9,9 @@
 #' @param go_res A data frame with the columns \code{source} and
 #'   \code{intersection}, as returned by \code{gprofiler2::gost(evcodes = TRUE)}.
 #' @param sources Optional character vector of databases (values of
-#'   \code{source}) to keep, for example \code{"REAC"} or \code{"GO:BP"}.
-#'   Default \code{NULL}, all.
+#'   \code{source}) to keep, for example \code{"REAC"} or \code{"GO:BP"}. A
+#'   warning lists the ones that are not in \code{go_res}. Default
+#'   \code{NULL}, all.
 #'
 #' @return A data frame with the columns of \code{go_res}, except
 #'   \code{intersection}, and a new column \code{gene}.
@@ -25,6 +26,11 @@
 expand_go_genes <- function(go_res, sources = NULL) {
   check_columns(go_res, c("source", "intersection"), "go_res")
   if (!is.null(sources)) {
+    missing_sources <- setdiff(sources, go_res$source)
+    if (length(missing_sources) > 0) {
+      warning("Source(s) not found in `go_res$source`: ", toString(missing_sources),
+              ". Available: ", toString(sort(unique(go_res$source))), ".", call. = FALSE)
+    }
     go_res <- go_res[go_res$source %in% sources, , drop = FALSE]
   }
   genes <- strsplit(as.character(go_res$intersection), ",", fixed = TRUE)

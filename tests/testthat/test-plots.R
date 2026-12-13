@@ -100,3 +100,39 @@ test_that("plot_gene_dots and plot_interaction check the order of the groups", {
     plot_interaction(mat, "A", x_levels = c("monocyte", "moDC"))
   })
 })
+
+test_that("plot_gene_dots and plot_interaction check mat, gene and the colors", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("scales")
+  mat <- make_sample_mat()
+  expect_snapshot(error = TRUE, {
+    plot_gene_dots(matrix(as.character(mat), 3, dimnames = dimnames(mat)), "A")
+    plot_gene_dots(mat, c("A", "B"), gene_groups = c(A = "UP"))
+    plot_interaction(matrix(as.character(mat), 3, dimnames = dimnames(mat)), "A")
+    plot_interaction(mat, c("A", "B"))
+    plot_interaction(mat, "A", colors = c(SLE = "red"))
+  })
+  # un data frame numérico se convierte en matriz
+  expect_identical(plot_interaction(as.data.frame(mat), "A")$data,
+                   plot_interaction(mat, "A")$data)
+  expect_identical(plot_gene_dots(as.data.frame(mat), "A")$data,
+                   plot_gene_dots(mat, "A")$data)
+})
+
+test_that("plot_lfc_heatmap checks its arguments", {
+  skip_if_not_installed("ComplexHeatmap")
+  skip_if_not_installed("circlize")
+  lfc_mat <- matrix(c(1, -2, NA, 3, 0.5, -1), nrow = 3,
+                    dimnames = list(c("A", "B", "C"), c("x", "y")))
+  expect_snapshot(error = TRUE, {
+    plot_lfc_heatmap(list(1, 2))
+    plot_lfc_heatmap(lfc_mat, process = c("p1", "p2", "p2"), process_levels = "p1")
+    plot_lfc_heatmap(lfc_mat, row_annotation = "x")
+    plot_lfc_heatmap(lfc_mat, row_split = c("a", "b", "c"))
+    plot_lfc_heatmap(lfc_mat, col = 1:3)
+    plot_lfc_heatmap(lfc_mat, process = c("p1", "p2", "p2"), title = c("a", "b", "c"))
+    plot_lfc_heatmap(lfc_mat, title_rot = "90")
+  })
+  expect_s4_class(plot_lfc_heatmap(as.data.frame(lfc_mat)), "Heatmap")
+  expect_s4_class(plot_lfc_heatmap(lfc_mat, col = c("blue", "white", "red")), "Heatmap")
+})

@@ -11,7 +11,8 @@
 #'   the gene names are taken from the row names.
 #' @param title Character. Plot title. Default \code{NULL}, no title.
 #' @inheritParams classify_degs
-#' @param n_labels Integer. Number of genes to label in each direction, the
+#' @param n_labels Integer, \code{>= 0}. Number of genes to label in each
+#'   direction (\code{0}, no labels), the
 #'   ones with the lowest \code{padj} (ties broken by the largest absolute
 #'   log2 fold change). Default \code{5}.
 #'
@@ -36,6 +37,9 @@ plot_volcano <- function(res, title = NULL, lfc_threshold = 1, padj_threshold = 
     res$gene <- rownames(res)
   }
   check_columns(res, c("gene", "log2FoldChange", "padj"), "res")
+  if (!is.numeric(n_labels) || length(n_labels) != 1 || is.na(n_labels) || n_labels < 0) {
+    stop("`n_labels` must be a single number >= 0.", call. = FALSE)
+  }
   df <- as.data.frame(classify_degs(res, lfc_threshold, padj_threshold))
 
   directions <- c("Up-regulated", "Down-regulated")

@@ -68,3 +68,12 @@ test_that("classify_degs checks the thresholds and the column types", {
   res$log2FoldChange <- as.character(res$log2FoldChange)
   expect_snapshot(classify_degs(res), error = TRUE)
 })
+
+test_that("plot_volcano checks n_labels", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("ggrepel")
+  expect_snapshot(error = TRUE, {
+    plot_volcano(small_res(), n_labels = -1)
+    plot_volcano(small_res(), n_labels = "a")
+  })
+})

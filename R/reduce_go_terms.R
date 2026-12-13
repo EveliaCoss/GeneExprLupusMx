@@ -6,28 +6,45 @@
 #' similarity reduction, merging metadata, and plotting.
 #'
 #' @param f Character. Path to the \code{.RData} file (must include full or
-#'   relative path). The file must contain exactly one data frame with the
-#'   columns \code{go_id}, \code{term} and \code{p.adjust}.
+#'   relative path), named \code{UP_GO_<name>.RData} or
+#'   \code{DOWN_GO_<name>.RData}; \code{<name>} is used in the output files.
+#'   The file must contain exactly one data frame with the columns
+#'   \code{go_id}, \code{term} and \code{p.adjust}; otherwise it is skipped
+#'   with a message.
 #' @param direction Character. Either \code{"UP"} or \code{"DOWN"} to specify
 #'   the type of enrichment.
-#' @param outdir Character. Directory to save \code{.RData} output files.
-#' @param figdir Character. Directory to save PNG plots.
-#' @param min_terms Integer. Minimum number of unique GO terms; datasets with
-#'   fewer terms are skipped. Default \code{40}.
+#' @param outdir Character. Existing directory to save the \code{.RData}
+#'   output files.
+#' @param figdir Character. Existing directory to save the PNG plots.
+#' @param min_terms Integer, \code{> 0}. Minimum number of unique GO terms;
+#'   datasets with fewer terms are skipped. Default \code{40}.
 #' @param threshold Numeric between 0 and 1. Similarity threshold passed to
 #'   \code{rrvgo::reduceSimMatrix()}; higher values group fewer terms. Default
 #'   \code{0.7}.
-#' @param width,height Numeric. Size of the bar plot, in centimeters. Default
-#'   \code{30} x \code{25}.
-#' @param dpi Numeric. Resolution of the bar plot, in dots per inch. Default
-#'   \code{300}.
+#' @param width,height Numeric, \code{> 0}. Size of the bar plot, in
+#'   centimeters. Default \code{30} x \code{25}.
+#' @param dpi Numeric, \code{> 0}. Resolution of the bar plot, in dots per
+#'   inch. Default \code{300}.
 #'
 #' @details Requires the Bioconductor packages \pkg{rrvgo} and
 #'   \pkg{org.Hs.eg.db}. Datasets with fewer than \code{min_terms} unique GO
 #'   terms are skipped.
 #'
-#' @return Invisibly, \code{NULL}. Saves processed files and figures in
-#'   \code{outdir} and \code{figdir}.
+#' @return Invisibly, \code{NULL}. Saves four files, where \code{<name>} comes
+#'   from the name of \code{f}:
+#'   \itemize{
+#'     \item In \code{outdir}, \code{reducedTerms_simMatrix_<direction>_<name>.RData}:
+#'       the objects \code{reducedTerms} (output of
+#'       \code{rrvgo::reduceSimMatrix()}) and \code{simMatrix}.
+#'     \item In \code{outdir}, \code{geneListAndGOterms_<direction>_<name>.RData}:
+#'       the object \code{joined_data}, the input table with the parent term
+#'       of each GO term.
+#'     \item In \code{figdir}, \code{GOTerm_<direction>_Treemap_<name>.png}:
+#'       treemap of the parent terms.
+#'     \item In \code{figdir}, \code{GOTerm_<direction>_ReducedBar_<name>.png}:
+#'       bar plot with the number of terms of the 50 largest parent terms.
+#'   }
+#'   Skipped datasets save nothing.
 #'
 #' @seealso \code{\link{reduce_go_terms}} for batch processing of multiple
 #'   enrichment files.
@@ -60,6 +77,27 @@ process_go <- function(f, direction = c("UP", "DOWN"), outdir, figdir,
   rlang::check_installed(c("rrvgo", "org.Hs.eg.db", "dplyr", "ggplot2"),
                          reason = "to use `process_go()`.")
   direction <- match.arg(direction)
+  if (!is.character(f) || length(f) != 1 || !file.exists(f)) {
+    stop("`f` must be the path of an existing .RData file. Not found: ", toString(f),
+         ".", call. = FALSE)
+  }
+  for (d in c("outdir", "figdir")) {
+    path <- get(d)
+    if (!is.character(path) || length(path) != 1 || !dir.exists(path)) {
+      stop("`", d, "` must be an existing directory. Not found: ", toString(path),
+           ". Create it with dir.create().", call. = FALSE)
+    }
+  }
+  for (arg in c("min_terms", "width", "height", "dpi")) {
+    x <- get(arg)
+    if (!is.numeric(x) || length(x) != 1 || is.na(x) || x <= 0) {
+      stop("`", arg, "` must be a single number > 0.", call. = FALSE)
+    }
+  }
+  if (!is.numeric(threshold) || length(threshold) != 1 || is.na(threshold) ||
+      threshold < 0 || threshold > 1) {
+    stop("`threshold` must be a single number between 0 and 1.", call. = FALSE)
+  }
   plot_name <- gsub(paste0("^", direction, "_GO_(.+)\\.RData$"), "\\1", basename(f))
 
   message("\n------------------------------------")
@@ -93,8 +131,13 @@ read_go_file <- function(f, min_terms = 40) {
   }
 
   bar_data <- env[[obj_names]]
-  if (!("go_id" %in% colnames(bar_data))) {
-    message("No 'go_id' column found. Skipping file: ", f)
+  if (!is.data.frame(bar_data)) {
+    message("The object in the file is not a data frame. Skipping file: ", f)
+    return(NULL)
+  }
+  missing_cols <- setdiff(c("go_id", "term", "p.adjust"), colnames(bar_data))
+  if (length(missing_cols) > 0) {
+    message("Missing column(s) ", toString(missing_cols), ". Skipping file: ", f)
     return(NULL)
   }
 
@@ -200,12 +243,14 @@ save_treemap <- function(reducedTerms, path) {
 #' naming pattern \code{UP_GO_<name>.RData} or \code{DOWN_GO_<name>.RData},
 #' typically produced by GO enrichment pipelines.
 #'
-#' @param indir Character. Input directory containing GO enrichment
+#' @param indir Character. Existing input directory containing GO enrichment
 #'   \code{.RData} files. Expected filenames follow the pattern
-#'   \code{UP_GO_<name>.RData} and \code{DOWN_GO_<name>.RData}.
-#' @param outdir Character. Output directory to save reduced GO term
+#'   \code{UP_GO_<name>.RData} and \code{DOWN_GO_<name>.RData}; other files
+#'   are ignored.
+#' @param outdir Character. Existing output directory to save reduced GO term
 #'   \code{.RData} files.
-#' @param figdir Character. Directory to save output plots (treemaps and bar plots).
+#' @param figdir Character. Existing directory to save output plots (treemaps
+#'   and bar plots).
 #' @inheritParams process_go
 #'
 #' @details For each file, the function:
@@ -226,8 +271,10 @@ save_treemap <- function(reducedTerms, path) {
 #'
 #' Requires the Bioconductor packages \pkg{rrvgo} and \pkg{org.Hs.eg.db}.
 #'
-#' @return Invisibly, \code{NULL}. It generates and saves \code{.RData} and
-#'   \code{.png} files in the specified output directories.
+#' @return Invisibly, \code{NULL}. Saves four files per dataset in
+#'   \code{outdir} and \code{figdir} (see \code{\link{process_go}()}). If
+#'   \code{indir} has no \code{UP_GO_*.RData} or \code{DOWN_GO_*.RData} files,
+#'   it shows a message and saves nothing.
 #'
 #' @seealso \code{\link{process_go}} for analyzing individual files.
 #'
@@ -256,8 +303,16 @@ save_treemap <- function(reducedTerms, path) {
 #' @export
 reduce_go_terms <- function(indir, outdir, figdir, min_terms = 40, threshold = 0.7,
                             width = 30, height = 25, dpi = 300) {
+  if (!is.character(indir) || length(indir) != 1 || !dir.exists(indir)) {
+    stop("`indir` must be an existing directory. Not found: ", toString(indir), ".",
+         call. = FALSE)
+  }
   files_up   <- list.files(indir, pattern = "^UP_GO_(.+)\\.RData$", full.names = TRUE)
   files_down <- list.files(indir, pattern = "^DOWN_GO_(.+)\\.RData$", full.names = TRUE)
+  if (length(files_up) + length(files_down) == 0) {
+    message("No UP_GO_*.RData or DOWN_GO_*.RData files found in ", indir, ".")
+    return(invisible(NULL))
+  }
 
   # Process both UP and DOWN datasets using process_go()
   for (f in files_up) {

@@ -27,7 +27,8 @@ classify by significance and sign only.}
 \item{padj_threshold}{Numeric, greater than 0 and up to 1. Maximum adjusted
 p-value. Default \code{0.05}.}
 
-\item{n_labels}{Integer. Number of genes to label in each direction, the
+\item{n_labels}{Integer, \code{>= 0}. Number of genes to label in each
+direction (\code{0}, no labels), the
 ones with the lowest \code{padj} (ties broken by the largest absolute
 log2 fold change). Default \code{5}.}
 }

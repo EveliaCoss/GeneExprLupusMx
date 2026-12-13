@@ -33,6 +33,13 @@
 - `get_heatmap_mat()` now works with fewer than 1000 genes: it uses `DESeq2::varianceStabilizingTransformation()` instead of `DESeq2::vst()`, which needs at least 1000 (@peremoles).
 - `plot_volcano()` now accepts the output of `DESeq2::results()`: if there is no `gene` column, it takes the gene names from the row names (@peremoles).
 - `classify_degs()` (and so `plot_volcano()`) checks that `lfc_threshold` is a single number >= 0, that `padj_threshold` is a single number in (0, 1], and that the `log2FoldChange` and `padj` columns are numeric. `plot_gene_dots()` and `plot_interaction()` check that `group_levels` and `x_levels` contain exactly the categories in the data, instead of silently returning `NA` (@peremoles).
+- All the functions check their arguments and stop with a message that names the argument and the values it accepts, instead of returning wrong results without a warning or failing with errors from other packages:
+  - `plot_interaction()` accepts a single `gene` and requires one color per group in `colors`; `plot_gene_dots()` requires a panel for every gene in `gene_groups`; `plot_lfc_heatmap()` checks `process_levels`, `row_split`, `row_annotation`, `col`, `title` and `title_rot`; and `plot_volcano()` requires `n_labels >= 0`.
+  - `plot_gene_dots()`, `plot_interaction()`, `plot_lfc_heatmap()` and `create_expression_heatmap()` require a numeric matrix or data frame (data frames are converted to a matrix, so `plot_interaction()` no longer returns `NA` means with them); `create_expression_heatmap()` also checks `color`, `split` and `use_raster_flag`.
+  - `get_heatmap_mat()` requires a `DESeqDataSet` and checks the sample IDs in `sample_order`.
+  - `expand_go_genes()` and `gene_processes()` warn about `sources` that are not in the table, and list the available ones.
+  - `process_go()` checks that `f`, `outdir` and `figdir` exist and the numeric arguments, and skips (with a message) files whose object is not a data frame or lacks `go_id`, `term` or `p.adjust`. `reduce_go_terms()` checks that `indir` exists and tells when it has no `UP_GO_*.RData` or `DOWN_GO_*.RData` files (@peremoles).
+- The help pages describe the restrictions of each argument, the files saved by `process_go()` and `reduce_go_terms()`, and that `get_heatmap_mat()` computes the Z-scores with all the samples of `dds_object` even when `sample_order` is a subset.
 - `create_expression_heatmap()`, `get_heatmap_mat()` and `process_go()` check their suggested packages with `rlang::check_installed()`, which offers to install the missing ones in interactive sessions.
 
 ## Lessons

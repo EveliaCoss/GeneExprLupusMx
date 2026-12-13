@@ -16,31 +16,35 @@ reduce_go_terms(
 )
 }
 \arguments{
-\item{indir}{Character. Input directory containing GO enrichment
+\item{indir}{Character. Existing input directory containing GO enrichment
 \code{.RData} files. Expected filenames follow the pattern
-\code{UP_GO_<name>.RData} and \code{DOWN_GO_<name>.RData}.}
+\code{UP_GO_<name>.RData} and \code{DOWN_GO_<name>.RData}; other files
+are ignored.}
 
-\item{outdir}{Character. Output directory to save reduced GO term
+\item{outdir}{Character. Existing output directory to save reduced GO term
 \code{.RData} files.}
 
-\item{figdir}{Character. Directory to save output plots (treemaps and bar plots).}
+\item{figdir}{Character. Existing directory to save output plots (treemaps
+and bar plots).}
 
-\item{min_terms}{Integer. Minimum number of unique GO terms; datasets with
-fewer terms are skipped. Default \code{40}.}
+\item{min_terms}{Integer, \code{> 0}. Minimum number of unique GO terms;
+datasets with fewer terms are skipped. Default \code{40}.}
 
 \item{threshold}{Numeric between 0 and 1. Similarity threshold passed to
 \code{rrvgo::reduceSimMatrix()}; higher values group fewer terms. Default
 \code{0.7}.}
 
-\item{width, height}{Numeric. Size of the bar plot, in centimeters. Default
-\code{30} x \code{25}.}
+\item{width, height}{Numeric, \code{> 0}. Size of the bar plot, in
+centimeters. Default \code{30} x \code{25}.}
 
-\item{dpi}{Numeric. Resolution of the bar plot, in dots per inch. Default
-\code{300}.}
+\item{dpi}{Numeric, \code{> 0}. Resolution of the bar plot, in dots per
+inch. Default \code{300}.}
 }
 \value{
-Invisibly, \code{NULL}. It generates and saves \code{.RData} and
-\code{.png} files in the specified output directories.
+Invisibly, \code{NULL}. Saves four files per dataset in
+\code{outdir} and \code{figdir} (see \code{\link{process_go}()}). If
+\code{indir} has no \code{UP_GO_*.RData} or \code{DOWN_GO_*.RData} files,
+it shows a message and saves nothing.
 }
 \description{
 Applies semantic similarity reduction to GO enrichment results from a batch

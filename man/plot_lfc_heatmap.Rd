@@ -17,7 +17,7 @@ plot_lfc_heatmap(
 )
 }
 \arguments{
-\item{lfc_mat}{A numeric matrix of LFCs, with genes in rows and comparisons
+\item{lfc_mat}{A numeric matrix (or data frame) of LFCs, with genes in rows and comparisons
 in columns. The rows of the heatmap follow the order of its columns.}
 
 \item{genes}{Character vector of genes (row names of \code{lfc_mat}), in the
@@ -26,22 +26,26 @@ order they are shown. Default, all the rows of \code{lfc_mat}.}
 \item{process}{Optional vector with one value per gene in \code{genes}, used
 to split the columns into blocks. Default \code{NULL}, no blocks.}
 
-\item{process_levels}{Order of the blocks. Default, the order in which they
-appear in \code{process}.}
+\item{process_levels}{Order of the blocks. It must contain every value of
+\code{process}. Default, the order in which they appear in
+\code{process}.}
 
 \item{row_annotation}{Optional annotation of the comparisons made with
-\code{ComplexHeatmap::rowAnnotation()}, drawn on the left (for example,
+\code{ComplexHeatmap::rowAnnotation()}, with one row per comparison
+(column of \code{lfc_mat}), drawn on the left (for example,
 group and cell type). If \code{NULL} (default), the names of the
 comparisons are shown instead.}
 
-\item{row_split}{Optional vector with one value per comparison, used to
-split the rows. Default \code{NULL}.}
+\item{row_split}{Optional vector with one value per comparison (column of
+\code{lfc_mat}), used to split the rows. Default \code{NULL}.}
 
-\item{col}{Color function made with \code{circlize::colorRamp2()}. By
-default, from dark blue (LFC -5) to white (0) to dark red (5).}
+\item{col}{Color function made with \code{circlize::colorRamp2()}, or a
+character vector of colors. By default, from dark blue (LFC -5) to white
+(0) to dark red (5).}
 
-\item{title}{Character vector with the title of the heatmap or one title per
-block, shown below the genes. Default \code{NULL}.}
+\item{title}{Character vector with the title of the heatmap (length 1) or
+one title per block (the length of \code{process_levels}), shown below
+the genes. Default \code{NULL}.}
 
 \item{title_rot}{Numeric. Rotation of the titles, in degrees. Default
 \code{90}.}

@@ -29,3 +29,16 @@
       Error:
       ! Column(s) of `res` must be numeric: log2FoldChange.
 
+# plot_volcano checks n_labels
+
+    Code
+      plot_volcano(small_res(), n_labels = -1)
+    Condition
+      Error:
+      ! `n_labels` must be a single number >= 0.
+    Code
+      plot_volcano(small_res(), n_labels = "a")
+    Condition
+      Error:
+      ! `n_labels` must be a single number >= 0.
+

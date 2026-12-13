@@ -7,16 +7,16 @@
 create_expression_heatmap(mat, color, split = NULL, use_raster_flag = FALSE)
 }
 \arguments{
-\item{mat}{A numeric matrix of expression values (e.g., Z-scores from
+\item{mat}{A numeric matrix (or data frame) of expression values (e.g., Z-scores from
 \code{\link{get_heatmap_mat}()}), with genes in rows and samples in
 columns.}
 
-\item{color}{A character string specifying the annotation color
-(e.g., \code{"black"}, \code{"gold1"}).}
+\item{color}{A single color for the side bar (e.g., \code{"black"},
+\code{"gold1"}). Required.}
 
 \item{split}{A factor, character vector or data frame used to split the
-columns of the heatmap (for example, by group). Default \code{NULL}, no
-split.}
+columns of the heatmap (for example, by group), with one value (or row)
+per column of \code{mat}. Default \code{NULL}, no split.}
 
 \item{use_raster_flag}{Logical. If \code{TRUE}, rasterization is enabled for
 faster rendering of large matrices (requires the \pkg{magick} package and a

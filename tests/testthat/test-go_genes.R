@@ -37,3 +37,8 @@ test_that("expand_go_genes and gene_processes check the columns", {
   expect_error(expand_go_genes(data.frame(source = "REAC")), "intersection")
   expect_error(gene_processes(small_go(), by = "Group"), "Group")
 })
+
+test_that("expand_go_genes warns about sources that are not in go_res", {
+  expect_snapshot(long <- expand_go_genes(small_go(), sources = c("REAC", "GO:BPP")))
+  expect_identical(unique(long$source), "REAC")
+})

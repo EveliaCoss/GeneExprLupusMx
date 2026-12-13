@@ -11,8 +11,9 @@ expand_go_genes(go_res, sources = NULL)
 \code{intersection}, as returned by \code{gprofiler2::gost(evcodes = TRUE)}.}
 
 \item{sources}{Optional character vector of databases (values of
-\code{source}) to keep, for example \code{"REAC"} or \code{"GO:BP"}.
-Default \code{NULL}, all.}
+\code{source}) to keep, for example \code{"REAC"} or \code{"GO:BP"}. A
+warning lists the ones that are not in \code{go_res}. Default
+\code{NULL}, all.}
 }
 \value{
 A data frame with the columns of \code{go_res}, except

@@ -108,3 +108,26 @@ test_that("create_heatmap is a deprecated alias", {
                  "create_expression_heatmap")
   expect_s4_class(ht, "Heatmap")
 })
+
+test_that("get_heatmap_mat checks dds_object and sample_order", {
+  skip_if_not_installed("DESeq2")
+  skip_if_not_installed("SummarizedExperiment")
+  small_dds <- make_small_dds()
+  expect_snapshot(error = TRUE, {
+    get_heatmap_mat(matrix(1:4, 2))
+    get_heatmap_mat(small_dds, sample_order = c("S1", "S9"))
+  })
+})
+
+test_that("create_expression_heatmap checks its arguments", {
+  skip_if_not_installed("ComplexHeatmap")
+  mat <- make_small_zscores()
+  expect_snapshot(error = TRUE, {
+    create_expression_heatmap(list(1, 2), color = "black")
+    create_expression_heatmap(mat, color = c("red", "blue"))
+    create_expression_heatmap(mat, color = "black", split = 1:3)
+    create_expression_heatmap(mat, color = "black", use_raster_flag = "yes")
+  })
+  # un data frame numérico se convierte en matriz
+  expect_s4_class(create_expression_heatmap(as.data.frame(mat), color = "black"), "Heatmap")
+})
