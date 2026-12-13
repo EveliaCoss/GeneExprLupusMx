@@ -23,7 +23,8 @@ the samples of \code{dds_object}: to compute them within a subset, subset
 A numeric matrix of Z-scores (genes in rows, samples in columns).
 }
 \description{
-Applies the variance stabilizing transformation (VST) to a \code{DESeqDataSet},
+Applies the variance stabilizing transformation (VST) to a
+\code{DESeqDataSet},
 removes genes with zero variance, converts each gene to Z-scores across
 samples and orders the columns.
 }
@@ -47,7 +48,8 @@ if (requireNamespace("DESeq2", quietly = TRUE)) {
                    dimnames = list(paste0("gene", 1:1200), paste0("S", 1:6)))
   col_data <- data.frame(Group = factor(rep(c("Ctrl", "SLE"), each = 3)),
                          row.names = colnames(counts))
-  sim_dds <- DESeq2::DESeqDataSetFromMatrix(counts, col_data, design = ~ Group)
+  sim_dds <- DESeq2::DESeqDataSetFromMatrix(counts, col_data,
+                                            design = ~ Group)
   sim_mat <- get_heatmap_mat(sim_dds)
   print(dim(sim_mat))
 

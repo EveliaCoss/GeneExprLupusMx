@@ -8,7 +8,8 @@
 A data frame with 21,699 rows and 3 columns:
 \describe{
 \item{gene}{Gene symbol.}
-\item{gene_biotype}{Ensembl biotype (e.g., \code{"protein_coding"}, \code{"lncRNA"}).}
+\item{gene_biotype}{Ensembl biotype (e.g., \code{"protein_coding"},
+\code{"lncRNA"}).}
 \item{Group_biotype}{Grouped biotype: \code{PCG}, \code{lncRNA},
 \code{Pseudogene}, \code{small ncRNAs} or \code{TEC}.}
 }
@@ -21,10 +22,12 @@ biotype_summary
 }
 \description{
 Biotype of each gene in \code{filtered_txi}, used to annotate differentially
-expressed genes as protein-coding genes (PCG) or long non-coding RNAs (lncRNA).
+expressed genes as protein-coding genes (PCG) or long non-coding RNAs
+(lncRNA).
 }
 \details{
-The script that generates it is \code{data-raw/lesson4_annotations.R}.
+The script that generates it is
+\code{data-raw/lesson4_annotations.R}.
 }
 \examples{
 table(biotype_summary$Group_biotype)

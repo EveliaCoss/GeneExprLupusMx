@@ -8,10 +8,13 @@
 A data frame with 90 rows and 7 columns:
 \describe{
 \item{gene}{Gene symbol.}
-\item{Gene_name}{Name used in the source publication (e.g., \code{"IL-1beta"}).}
-\item{process}{Biological process (e.g., \code{"Maturation"}, \code{"Cytokines"}).}
+\item{Gene_name}{Name used in the source publication (e.g.,
+\code{"IL-1beta"}).}
+\item{process}{Biological process (e.g., \code{"Maturation"},
+\code{"Cytokines"}).}
 \item{Associated_pathways}{Pathway or description reported in the source.}
-\item{Expression}{Reported direction: \code{Upregulated} or \code{Downregulated}.}
+\item{Expression}{Reported direction: \code{Upregulated} or
+\code{Downregulated}.}
 \item{link}{Link to the source publication.}
 \item{contrast}{Comparison in which the change was reported.}
 }

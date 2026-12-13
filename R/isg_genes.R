@@ -8,7 +8,8 @@
 #'   \item{genes}{Gene symbol.}
 #' }
 #'
-#' @details The script that generates it is \code{data-raw/lesson4_annotations.R}.
+#' @details The script that generates it is
+#'   \code{data-raw/lesson4_annotations.R}.
 #'
 #' @source Yu et al. (2025) \doi{10.1371/journal.pbio.3002702}, Table S3:
 #'   "The list of interferon-stimulated genes"

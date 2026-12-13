@@ -76,14 +76,16 @@ if (requireNamespace("ggplot2", quietly = TRUE) &&
   samples <- as.character(metadata_cleaned$sample_ID)
   mat <- matrix(rnorm(4 * 99), nrow = 4,
                 dimnames = list(c("IFI27", "ISG15", "OAS1", "LBH"), samples))
-  print(plot_gene_dots(mat, c("IFI27", "ISG15", "OAS1", "LBH"),
-                       gene_groups = c(IFI27 = "UP", ISG15 = "UP", OAS1 = "UP",
-                                       LBH = "DOWN")))
+  genes <- c("IFI27", "ISG15", "OAS1", "LBH")
+  print(plot_gene_dots(mat, genes,
+                       gene_groups = c(IFI27 = "UP", ISG15 = "UP",
+                                       OAS1 = "UP", LBH = "DOWN")))
 
   # order of the groups, from bottom to top (it must include all six)
-  plot_gene_dots(mat, c("IFI27", "ISG15", "OAS1", "LBH"),
+  plot_gene_dots(mat, genes,
                  group_levels = c("SLE_tolDC", "Ctrl_tolDC", "SLE_moDC",
-                                  "Ctrl_moDC", "SLE_monocyte", "Ctrl_monocyte"))
+                                  "Ctrl_moDC", "SLE_monocyte",
+                                  "Ctrl_monocyte"))
 }
 
 }

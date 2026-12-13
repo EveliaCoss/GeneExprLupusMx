@@ -1,4 +1,4 @@
-# --------- process_go (function) / REDUCE GO TERMS by file----------------------
+# --------- process_go (function) / REDUCE GO TERMS by file -----------------
 #' Process GO Enrichment Result from a Single File
 #'
 #' Load and analyze a single \code{.RData} file containing GO enrichment results
@@ -46,10 +46,12 @@
 #' @return Invisibly, \code{NULL}. Saves four files, where \code{<name>} comes
 #'   from the name of \code{f}:
 #'   \itemize{
-#'     \item In \code{outdir}, \code{reducedTerms_simMatrix_<direction>_<name>.RData}:
+#'     \item In \code{outdir},
+#'     \code{reducedTerms_simMatrix_<direction>_<name>.RData}:
 #'       the objects \code{reducedTerms} (output of
 #'       \code{rrvgo::reduceSimMatrix()}) and \code{simMatrix}.
-#'     \item In \code{outdir}, \code{geneListAndGOterms_<direction>_<name>.RData}:
+#'     \item In \code{outdir},
+#'     \code{geneListAndGOterms_<direction>_<name>.RData}:
 #'       the object \code{joined_data}, the input table with the parent term
 #'       of each GO term.
 #'     \item In \code{figdir}, \code{GOTerm_<direction>_Treemap_<name>.png}:
@@ -84,21 +86,42 @@
 #' }
 #'
 #' @export
-process_go <- function(f, direction = c("UP", "DOWN"), outdir, figdir,
-                       min_terms = 40, threshold = 0.7,
-                       width = 30, height = 25, dpi = 300, semdata = NULL) {
-  rlang::check_installed(c("rrvgo", "GOSemSim", "org.Hs.eg.db", "dplyr", "ggplot2"),
-                         reason = "to use `process_go()`.")
+process_go <- function(
+  f,
+  direction = c("UP", "DOWN"),
+  outdir,
+  figdir,
+  min_terms = 40,
+  threshold = 0.7,
+  width = 30,
+  height = 25,
+  dpi = 300,
+  semdata = NULL
+) {
+  rlang::check_installed(
+    c("rrvgo", "GOSemSim", "org.Hs.eg.db", "dplyr", "ggplot2"),
+    reason = "to use `process_go()`."
+  )
   direction <- match.arg(direction)
   if (!is.character(f) || length(f) != 1 || !file.exists(f)) {
-    stop("`f` must be the path of an existing .RData file. Not found: ", toString(f),
-         ".", call. = FALSE)
+    stop(
+      "`f` must be the path of an existing .RData file. Not found: ",
+      toString(f),
+      ".",
+      call. = FALSE
+    )
   }
   for (d in c("outdir", "figdir")) {
     path <- get(d)
     if (!is.character(path) || length(path) != 1 || !dir.exists(path)) {
-      stop("`", d, "` must be an existing directory. Not found: ", toString(path),
-           ". Create it with dir.create().", call. = FALSE)
+      stop(
+        "`",
+        d,
+        "` must be an existing directory. Not found: ",
+        toString(path),
+        ". Create it with dir.create().",
+        call. = FALSE
+      )
     }
   }
   for (arg in c("min_terms", "width", "height", "dpi")) {
@@ -107,18 +130,34 @@ process_go <- function(f, direction = c("UP", "DOWN"), outdir, figdir,
       stop("`", arg, "` must be a single number > 0.", call. = FALSE)
     }
   }
-  if (!is.numeric(threshold) || length(threshold) != 1 || is.na(threshold) ||
-      threshold < 0 || threshold > 1) {
+  if (
+    !is.numeric(threshold) ||
+      length(threshold) != 1 ||
+      is.na(threshold) ||
+      threshold < 0 ||
+      threshold > 1
+  ) {
     stop("`threshold` must be a single number between 0 and 1.", call. = FALSE)
   }
   if (!is.null(semdata) && !inherits(semdata, "GOSemSimDATA")) {
-    stop("`semdata` must be made with ",
-         "GOSemSim::godata(annoDb = \"org.Hs.eg.db\", ont = \"BP\").", call. = FALSE)
+    stop(
+      "`semdata` must be made with ",
+      "GOSemSim::godata(annoDb = \"org.Hs.eg.db\", ont = \"BP\").",
+      call. = FALSE
+    )
   }
-  plot_name <- gsub(paste0("^", direction, "_GO_(.+)\\.RData$"), "\\1", basename(f))
+  plot_name <- gsub(
+    paste0("^", direction, "_GO_(.+)\\.RData$"),
+    "\\1",
+    basename(f)
+  )
 
   # options(GeneExprLupusMx.quiet = TRUE) silences all the messages of the steps
-  run <- if (isTRUE(getOption("GeneExprLupusMx.quiet"))) suppressMessages else force
+  run <- if (isTRUE(getOption("GeneExprLupusMx.quiet"))) {
+    suppressMessages
+  } else {
+    force
+  }
   run({
     message("\n------------------------------------")
     message("Dataset: ", plot_name)
@@ -130,8 +169,15 @@ process_go <- function(f, direction = c("UP", "DOWN"), outdir, figdir,
     }
     if (!is.null(reduced)) {
       save_reduced_go(bar_data, reduced, direction, plot_name, outdir)
-      plot_reduced_go(reduced$reducedTerms, direction, plot_name, figdir,
-                      width = width, height = height, dpi = dpi)
+      plot_reduced_go(
+        reduced$reducedTerms,
+        direction,
+        plot_name,
+        figdir,
+        width = width,
+        height = height,
+        dpi = dpi
+      )
     }
   })
   invisible(NULL)
@@ -145,8 +191,11 @@ read_go_file <- function(f, min_terms = 40) {
   load(f, envir = env)
   obj_names <- ls(env)
   if (length(obj_names) != 1) {
-    stop("The file must contain exactly one object. Found: ",
-         toString(obj_names), call. = FALSE)
+    stop(
+      "The file must contain exactly one object. Found: ",
+      toString(obj_names),
+      call. = FALSE
+    )
   }
 
   bar_data <- env[[obj_names]]
@@ -156,7 +205,12 @@ read_go_file <- function(f, min_terms = 40) {
   }
   missing_cols <- setdiff(c("go_id", "term", "p.adjust"), colnames(bar_data))
   if (length(missing_cols) > 0) {
-    message("Missing column(s) ", toString(missing_cols), ". Skipping file: ", f)
+    message(
+      "Missing column(s) ",
+      toString(missing_cols),
+      ". Skipping file: ",
+      f
+    )
     return(NULL)
   }
 
@@ -171,12 +225,24 @@ read_go_file <- function(f, min_terms = 40) {
 # Agrupa los términos GO por similitud semántica (rrvgo). Regresa
 # list(simMatrix, reducedTerms) o NULL (con un mensaje) si falla.
 #' @noRd
-reduce_go_similarity <- function(bar_data, plot_name, threshold = 0.7, semdata = NULL) {
+reduce_go_similarity <- function(
+  bar_data,
+  plot_name,
+  threshold = 0.7,
+  semdata = NULL
+) {
   message("Create simMatrix")
-  if (is.null(semdata)) semdata <- GOSemSim::godata(annoDb = "org.Hs.eg.db", ont = "BP")
+  if (is.null(semdata)) {
+    semdata <- GOSemSim::godata(annoDb = "org.Hs.eg.db", ont = "BP")
+  }
   simMatrix <- tryCatch(
-    rrvgo::calculateSimMatrix(bar_data$go_id, orgdb = "org.Hs.eg.db",
-                              ont = "BP", method = "Rel", semdata = semdata),
+    rrvgo::calculateSimMatrix(
+      bar_data$go_id,
+      orgdb = "org.Hs.eg.db",
+      ont = "BP",
+      method = "Rel",
+      semdata = semdata
+    ),
     error = function(e) {
       message("Failed to calculate simMatrix: ", e$message)
       NULL
@@ -190,7 +256,12 @@ reduce_go_similarity <- function(bar_data, plot_name, threshold = 0.7, semdata =
   message("Reduce semantic similarity")
   scores <- stats::setNames(-log10(bar_data$p.adjust), bar_data$go_id)
   reducedTerms <- tryCatch(
-    rrvgo::reduceSimMatrix(simMatrix, scores, threshold = threshold, orgdb = "org.Hs.eg.db"),
+    rrvgo::reduceSimMatrix(
+      simMatrix,
+      scores,
+      threshold = threshold,
+      orgdb = "org.Hs.eg.db"
+    ),
     error = function(e) {
       message("reduceSimMatrix() failed: ", e$message)
       NULL
@@ -200,7 +271,10 @@ reduce_go_similarity <- function(bar_data, plot_name, threshold = 0.7, semdata =
     message("No reduced terms could be computed.")
     return(NULL)
   }
-  list(simMatrix = simMatrix, reducedTerms = reducedTerms[reducedTerms$size != 0, ])
+  list(
+    simMatrix = simMatrix,
+    reducedTerms = reducedTerms[reducedTerms$size != 0, ]
+  )
 }
 
 # Guarda los términos reducidos y su unión con la tabla original
@@ -209,40 +283,80 @@ save_reduced_go <- function(bar_data, reduced, direction, plot_name, outdir) {
   reducedTerms <- reduced$reducedTerms
   simMatrix <- reduced$simMatrix
   suffix <- paste0(direction, "_", plot_name, ".RData")
-  save(reducedTerms, simMatrix,
-       file = file.path(outdir, paste0("reducedTerms_simMatrix_", suffix)))
+  save(
+    reducedTerms,
+    simMatrix,
+    file = file.path(outdir, paste0("reducedTerms_simMatrix_", suffix))
+  )
 
   message("Merge metadata")
   # join by GO ID: the term names of g:Profiler and GO.db do not always match;
   # the name kept is the one of the input table
-  joined_data <- dplyr::left_join(bar_data, reducedTerms[, names(reducedTerms) != "term"],
-                                  by = c("go_id" = "go"))
+  joined_data <- dplyr::left_join(
+    bar_data,
+    reducedTerms[, names(reducedTerms) != "term"],
+    by = c("go_id" = "go")
+  )
   joined_data <- joined_data[!is.na(joined_data$parentTerm), ]
-  save(joined_data, file = file.path(outdir, paste0("geneListAndGOterms_", suffix)))
+  save(
+    joined_data,
+    file = file.path(outdir, paste0("geneListAndGOterms_", suffix))
+  )
 }
 
 # Guarda el treemap y la gráfica de barras de los términos padre
 #' @noRd
-plot_reduced_go <- function(reducedTerms, direction, plot_name, figdir,
-                            width = 30, height = 25, dpi = 300) {
+plot_reduced_go <- function(
+  reducedTerms,
+  direction,
+  plot_name,
+  figdir,
+  width = 30,
+  height = 25,
+  dpi = 300
+) {
   message("Save treemap plot")
-  save_treemap(reducedTerms,
-               file.path(figdir, paste0("GOTerm_", direction, "_Treemap_", plot_name, ".png")))
+  save_treemap(
+    reducedTerms,
+    file.path(
+      figdir,
+      paste0("GOTerm_", direction, "_Treemap_", plot_name, ".png")
+    )
+  )
 
-  df <- dplyr::summarise(dplyr::group_by(reducedTerms, parentTerm), count = dplyr::n())
+  df <- dplyr::summarise(
+    dplyr::group_by(reducedTerms, parentTerm),
+    count = dplyr::n()
+  )
   df <- dplyr::arrange(df, dplyr::desc(count))
 
-  bar_plot <- ggplot2::ggplot(utils::head(df, 50),
-                              ggplot2::aes(x = stats::reorder(parentTerm, count), y = count)) +
-    ggplot2::geom_bar(stat = "identity", fill = if (direction == "UP") "firebrick" else "dodgerblue") +
+  bar_plot <- ggplot2::ggplot(
+    utils::head(df, 50),
+    ggplot2::aes(x = stats::reorder(parentTerm, count), y = count)
+  ) +
+    ggplot2::geom_bar(
+      stat = "identity",
+      fill = if (direction == "UP") "firebrick" else "dodgerblue"
+    ) +
     ggplot2::labs(x = "Parent Terms", y = "Number of similar terms") +
     ggplot2::coord_flip() +
     ggplot2::theme_minimal(base_size = 14) +
-    ggplot2::theme(plot.background = ggplot2::element_rect(fill = "white"),
-                   panel.background = ggplot2::element_rect(fill = "white"))
+    ggplot2::theme(
+      plot.background = ggplot2::element_rect(fill = "white"),
+      panel.background = ggplot2::element_rect(fill = "white")
+    )
 
-  ggplot2::ggsave(filename = file.path(figdir, paste0("GOTerm_", direction, "_ReducedBar_", plot_name, ".png")),
-                  plot = bar_plot, width = width, height = height, units = "cm", dpi = dpi)
+  ggplot2::ggsave(
+    filename = file.path(
+      figdir,
+      paste0("GOTerm_", direction, "_ReducedBar_", plot_name, ".png")
+    ),
+    plot = bar_plot,
+    width = width,
+    height = height,
+    units = "cm",
+    dpi = dpi
+  )
 }
 
 # Dibuja el treemap de rrvgo en un PNG; el dispositivo se cierra aunque falle
@@ -317,7 +431,8 @@ save_treemap <- function(reducedTerms, path) {
 #'   indir <- file.path(tempdir(), "reduce_go_terms_example")
 #'   dir.create(indir, showWarnings = FALSE)
 #'
-#'   # One file per enrichment result, named UP_GO_<name>.RData or DOWN_GO_<name>.RData
+#'   # One file per enrichment result, named UP_GO_<name>.RData or
+#'   # DOWN_GO_<name>.RData
 #'   for (q in c("SLE_UP_moDC", "SLE_DOWN_moDC")) {
 #'     go_bp <- go_celltype_results[go_celltype_results$query == q &
 #'                                    go_celltype_results$source == "GO:BP", ]
@@ -325,7 +440,8 @@ save_treemap <- function(reducedTerms, path) {
 #'     go_table <- data.frame(go_id = go_bp$term_id, term = go_bp$term_name,
 #'                            p.adjust = go_bp$p_value)
 #'     direction <- if (grepl("_UP_", q, fixed = TRUE)) "UP" else "DOWN"
-#'     save(go_table, file = file.path(indir, paste0(direction, "_GO_moDC.RData")))
+#'     f <- file.path(indir, paste0(direction, "_GO_moDC.RData"))
+#'     save(go_table, file = f)
 #'   }
 #'
 #'   # outdir and figdir must exist
@@ -337,34 +453,82 @@ save_treemap <- function(reducedTerms, path) {
 #' }
 #'
 #' @export
-reduce_go_terms <- function(indir, outdir, figdir, min_terms = 40, threshold = 0.7,
-                            width = 30, height = 25, dpi = 300) {
+reduce_go_terms <- function(
+  indir,
+  outdir,
+  figdir,
+  min_terms = 40,
+  threshold = 0.7,
+  width = 30,
+  height = 25,
+  dpi = 300
+) {
   if (!is.character(indir) || length(indir) != 1 || !dir.exists(indir)) {
-    stop("`indir` must be an existing directory. Not found: ", toString(indir), ".",
-         call. = FALSE)
+    stop(
+      "`indir` must be an existing directory. Not found: ",
+      toString(indir),
+      ".",
+      call. = FALSE
+    )
   }
-  files_up   <- list.files(indir, pattern = "^UP_GO_(.+)\\.RData$", full.names = TRUE)
-  files_down <- list.files(indir, pattern = "^DOWN_GO_(.+)\\.RData$", full.names = TRUE)
-  run <- if (isTRUE(getOption("GeneExprLupusMx.quiet"))) suppressMessages else force
+  files_up <- list.files(
+    indir,
+    pattern = "^UP_GO_(.+)\\.RData$",
+    full.names = TRUE
+  )
+  files_down <- list.files(
+    indir,
+    pattern = "^DOWN_GO_(.+)\\.RData$",
+    full.names = TRUE
+  )
+  run <- if (isTRUE(getOption("GeneExprLupusMx.quiet"))) {
+    suppressMessages
+  } else {
+    force
+  }
   if (length(files_up) + length(files_down) == 0) {
-    run(message("No UP_GO_*.RData or DOWN_GO_*.RData files found in ", indir, "."))
+    run(message(
+      "No UP_GO_*.RData or DOWN_GO_*.RData files found in ",
+      indir,
+      "."
+    ))
     return(invisible(NULL))
   }
-  rlang::check_installed(c("rrvgo", "GOSemSim", "org.Hs.eg.db", "dplyr", "ggplot2"),
-                         reason = "to use `reduce_go_terms()`.")
+  rlang::check_installed(
+    c("rrvgo", "GOSemSim", "org.Hs.eg.db", "dplyr", "ggplot2"),
+    reason = "to use `reduce_go_terms()`."
+  )
   # computed once: it takes several seconds and is the same for every file
   semdata <- run(GOSemSim::godata(annoDb = "org.Hs.eg.db", ont = "BP"))
 
   # Process both UP and DOWN datasets using process_go()
   for (f in files_up) {
-    process_go(f = f, direction = "UP", outdir = outdir, figdir = figdir,
-               min_terms = min_terms, threshold = threshold,
-               width = width, height = height, dpi = dpi, semdata = semdata)
+    process_go(
+      f = f,
+      direction = "UP",
+      outdir = outdir,
+      figdir = figdir,
+      min_terms = min_terms,
+      threshold = threshold,
+      width = width,
+      height = height,
+      dpi = dpi,
+      semdata = semdata
+    )
   }
   for (f in files_down) {
-    process_go(f = f, direction = "DOWN", outdir = outdir, figdir = figdir,
-               min_terms = min_terms, threshold = threshold,
-               width = width, height = height, dpi = dpi, semdata = semdata)
+    process_go(
+      f = f,
+      direction = "DOWN",
+      outdir = outdir,
+      figdir = figdir,
+      min_terms = min_terms,
+      threshold = threshold,
+      width = width,
+      height = height,
+      dpi = dpi,
+      semdata = semdata
+    )
   }
   invisible(NULL)
 }

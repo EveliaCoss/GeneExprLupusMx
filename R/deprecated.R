@@ -7,11 +7,13 @@
 #' \itemize{
 #'   \item \code{processGO()}: use \code{\link{process_go}()}.
 #'   \item \code{Reduce_GOTerm()}: use \code{\link{reduce_go_terms}()}.
-#'   \item \code{create_heatmap()}: use \code{\link{create_expression_heatmap}()}.
+#'   \item \code{create_heatmap()}: use
+#'   \code{\link{create_expression_heatmap}()}.
 #' }
 #'
 #' @param ... Arguments passed to the new function.
-#' @param common_names Ignored. Only in \code{create_heatmap()}, for compatibility.
+#' @param common_names Ignored. Only in \code{create_heatmap()}, for
+#'   compatibility.
 #'
 #' @return The value returned by the new function.
 #'

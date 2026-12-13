@@ -56,10 +56,12 @@ it for you). Default \code{NULL}, computed for each file.}
 Invisibly, \code{NULL}. Saves four files, where \code{<name>} comes
 from the name of \code{f}:
 \itemize{
-\item In \code{outdir}, \code{reducedTerms_simMatrix_<direction>_<name>.RData}:
+\item In \code{outdir},
+\code{reducedTerms_simMatrix_<direction>_<name>.RData}:
 the objects \code{reducedTerms} (output of
 \code{rrvgo::reduceSimMatrix()}) and \code{simMatrix}.
-\item In \code{outdir}, \code{geneListAndGOterms_<direction>_<name>.RData}:
+\item In \code{outdir},
+\code{geneListAndGOterms_<direction>_<name>.RData}:
 the object \code{joined_data}, the input table with the parent term
 of each GO term.
 \item In \code{figdir}, \code{GOTerm_<direction>_Treemap_<name>.png}:

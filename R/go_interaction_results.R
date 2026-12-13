@@ -1,4 +1,5 @@
-#' Functional enrichment checkpoint: between-group comparison of contrasts (g:Profiler)
+#' Functional enrichment checkpoint: between-group comparison of contrasts
+#' (g:Profiler)
 #'
 #' Functional enrichment of the genes whose change from monocytes to dendritic
 #' cells differs between SLE patients and controls
@@ -18,12 +19,14 @@
 #'   \code{intersection}.
 #'
 #' @details The archived g:Profiler version \code{e113_eg59_p19} (2025) was
-#'   used; it is stored in \code{attr(go_interaction_results, "gprofiler_version")}.
+#'   used; it is stored in \code{attr(go_interaction_results,
+#'   "gprofiler_version")}.
 #'   The script that generates it is \code{data-raw/lesson7_checkpoints.R}.
 #'
 #' @source g:Profiler (\url{https://biit.cs.ut.ee/gprofiler/}).
 #'
-#' @seealso \code{\link{de_interaction_results}}, \code{\link{go_celltype_results}}
+#' @seealso \code{\link{de_interaction_results}},
+#'   \code{\link{go_celltype_results}}
 #'
 #' @examples
 #' table(go_interaction_results$query, go_interaction_results$source)

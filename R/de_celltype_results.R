@@ -3,7 +3,8 @@
 #' \pkg{DESeq2} results comparing in vitro differentiated dendritic cells
 #' (moDC or tolDC) against monocytes, within each group (healthy controls and
 #' SLE patients). Used in the lesson about monocyte differentiation
-#' (\href{https://eveliacoss.github.io/GeneExprLupusMx/articles/l5_DEGs_monocytes_diff_es.html}{l5_DEGs_monocytes_diff_es}; Figures 4 and 5 of the article).
+#' (\href{https://eveliacoss.github.io/GeneExprLupusMx/articles/l5_DEGs_monocytes_diff_es.html}{l5_DEGs_monocytes_diff_es};
+#' Figures 4 and 5 of the article).
 #'
 #' Designs (all genes of \code{filtered_txi}, reference level \code{monocyte}):
 #' \itemize{
@@ -12,7 +13,8 @@
 #'     (adjusted for disease activity and glucocorticoid dose).
 #' }
 #' Results were extracted with \code{results(alpha = 0.05, name =
-#' "Cell_type_<moDC|tolDC>_vs_monocyte")} (Wald test, Benjamini-Hochberg adjustment).
+#' "Cell_type_<moDC|tolDC>_vs_monocyte")} (Wald test, Benjamini-Hochberg
+#' adjustment).
 #'
 #' @format A named list with four data frames (\code{Ctrl_moDC},
 #'   \code{Ctrl_tolDC}, \code{SLE_moDC}, \code{SLE_tolDC}), each with 21,718
@@ -25,11 +27,13 @@
 #'   SLE moDC 2956 / 3657 and SLE tolDC 2806 / 3593. The script that generates
 #'   this object is \code{data-raw/lesson5_checkpoints.R}.
 #'
-#' @source Generated from \code{\link{filtered_txi}} and \code{\link{metadata_cleaned}}.
+#' @source Generated from \code{\link{filtered_txi}} and
+#'   \code{\link{metadata_cleaned}}.
 #'
 #' @seealso \code{\link{de_results}} (SLE vs Ctrl within each cell type).
 #'
 #' @examples
 #' names(de_celltype_results)
-#' head(de_celltype_results$Ctrl_moDC[order(de_celltype_results$Ctrl_moDC$padj), ])
+#' moDC <- de_celltype_results$Ctrl_moDC
+#' head(moDC[order(moDC$padj), ])
 "de_celltype_results"

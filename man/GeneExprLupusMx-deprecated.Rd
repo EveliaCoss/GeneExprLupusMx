@@ -16,7 +16,8 @@ create_heatmap(..., common_names = NULL)
 \arguments{
 \item{...}{Arguments passed to the new function.}
 
-\item{common_names}{Ignored. Only in \code{create_heatmap()}, for compatibility.}
+\item{common_names}{Ignored. Only in \code{create_heatmap()}, for
+compatibility.}
 }
 \value{
 The value returned by the new function.
@@ -30,7 +31,8 @@ but show a warning and will be removed in a future version.
 \itemize{
 \item \code{processGO()}: use \code{\link{process_go}()}.
 \item \code{Reduce_GOTerm()}: use \code{\link{reduce_go_terms}()}.
-\item \code{create_heatmap()}: use \code{\link{create_expression_heatmap}()}.
+\item \code{create_heatmap()}: use
+\code{\link{create_expression_heatmap}()}.
 }
 }
 \examples{

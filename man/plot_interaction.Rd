@@ -64,8 +64,8 @@ if (requireNamespace("ggplot2", quietly = TRUE)) {
   # small simulated Z-score matrix: 1 gene x the 99 samples
   # (with the lesson data: zscore_mat <- download_data("zscore_mat"))
   set.seed(1)
-  mat <- matrix(rnorm(99), nrow = 1,
-                dimnames = list("ISG15", as.character(metadata_cleaned$sample_ID)))
+  samples <- as.character(metadata_cleaned$sample_ID)
+  mat <- matrix(rnorm(99), nrow = 1, dimnames = list("ISG15", samples))
   plot_interaction(mat, "ISG15", x_levels = c("monocyte", "moDC", "tolDC"),
                    colors = c(Ctrl = "#96d4ccff", SLE = "#b493b4ff"))
 }

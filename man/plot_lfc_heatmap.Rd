@@ -17,7 +17,8 @@ plot_lfc_heatmap(
 )
 }
 \arguments{
-\item{lfc_mat}{A numeric matrix (or data frame) of LFCs, with genes in rows and comparisons
+\item{lfc_mat}{A numeric matrix (or data frame) of LFCs, with genes in rows
+and comparisons
 in columns. The rows of the heatmap follow the order of its columns.}
 
 \item{genes}{Character vector of genes (row names of \code{lfc_mat}), in the
@@ -71,16 +72,18 @@ if (requireNamespace("ComplexHeatmap", quietly = TRUE) &&
   lfc_mat <- sapply(de_celltype_results, function(df)
     df$log2FoldChange[match(genes, df$gene)])
   rownames(lfc_mat) <- genes
-  ht <- plot_lfc_heatmap(lfc_mat, process = c("Monocyte", "DC", "DC", "DC", "Tolerance"))
+  process <- c("Monocyte", "DC", "DC", "DC", "Tolerance")
+  ht <- plot_lfc_heatmap(lfc_mat, process = process)
   ComplexHeatmap::draw(ht)
 
   # order of the blocks (it must include all of them), one title per block
   # and other colors, with white at LFC 0
-  ht <- plot_lfc_heatmap(lfc_mat, process = c("Monocyte", "DC", "DC", "DC", "Tolerance"),
-                         process_levels = c("DC", "Monocyte", "Tolerance"),
-                         title = c("DC", "Monocyte", "Tolerance"), title_rot = 0,
-                         col = circlize::colorRamp2(c(-3, 0, 3),
-                                                    c("dodgerblue", "white", "firebrick")))
+  blocks <- c("DC", "Monocyte", "Tolerance")
+  blue_white_red <- circlize::colorRamp2(
+    c(-3, 0, 3), c("dodgerblue", "white", "firebrick")
+  )
+  ht <- plot_lfc_heatmap(lfc_mat, process = process, process_levels = blocks,
+                         title = blocks, title_rot = 0, col = blue_white_red)
   ComplexHeatmap::draw(ht)
 }
 

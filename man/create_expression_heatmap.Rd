@@ -7,7 +7,8 @@
 create_expression_heatmap(mat, color, split = NULL, use_raster_flag = FALSE)
 }
 \arguments{
-\item{mat}{A numeric matrix (or data frame) of expression values (e.g., Z-scores from
+\item{mat}{A numeric matrix (or data frame) of expression values (e.g.,
+Z-scores from
 \code{\link{get_heatmap_mat}()}), with genes in rows and samples in
 columns.}
 
@@ -35,7 +36,8 @@ kinds of heatmaps, use \code{ComplexHeatmap::Heatmap()} directly.
 }
 \details{
 Requires the Bioconductor package \pkg{ComplexHeatmap}, which is
-not installed with GeneExprLupusMx. If it is missing, the function offers to
+not installed with GeneExprLupusMx. If it is missing, the function offers
+to
 install it (in interactive sessions) or stops. You can install it with:
 \preformatted{pak::pak("ComplexHeatmap")}
 }

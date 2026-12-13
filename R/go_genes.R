@@ -7,7 +7,8 @@
 #' terms".
 #'
 #' @param go_res A data frame with the columns \code{source} and
-#'   \code{intersection}, as returned by \code{gprofiler2::gost(evcodes = TRUE)}.
+#'   \code{intersection}, as returned by \code{gprofiler2::gost(evcodes =
+#'   TRUE)}.
 #' @param sources Optional character vector of databases (values of
 #'   \code{source}) to keep, for example \code{"REAC"} or \code{"GO:BP"}. A
 #'   warning lists the ones that are not in \code{go_res}. Default
@@ -31,14 +32,23 @@ expand_go_genes <- function(go_res, sources = NULL) {
   if (!is.null(sources)) {
     missing_sources <- setdiff(sources, go_res$source)
     if (length(missing_sources) > 0) {
-      warning("Source(s) not found in `go_res$source`: ", toString(missing_sources),
-              ". Available: ", toString(sort(unique(go_res$source))), ".", call. = FALSE)
+      warning(
+        "Source(s) not found in `go_res$source`: ",
+        toString(missing_sources),
+        ". Available: ",
+        toString(sort(unique(go_res$source))),
+        ".",
+        call. = FALSE
+      )
     }
     go_res <- go_res[go_res$source %in% sources, , drop = FALSE]
   }
   genes <- strsplit(as.character(go_res$intersection), ",", fixed = TRUE)
-  out <- go_res[rep(seq_len(nrow(go_res)), lengths(genes)),
-                setdiff(colnames(go_res), "intersection"), drop = FALSE]
+  out <- go_res[
+    rep(seq_len(nrow(go_res)), lengths(genes)),
+    setdiff(colnames(go_res), "intersection"),
+    drop = FALSE
+  ]
   out$gene <- unlist(genes)
   rownames(out) <- NULL
   out
@@ -68,14 +78,18 @@ expand_go_genes <- function(go_res, sources = NULL) {
 #' @seealso \code{\link{expand_go_genes}()}
 #'
 #' @examples
-#' processes <- gene_processes(go_results, sources = c("REAC", "GO:BP"), by = "source")
+#' processes <- gene_processes(go_results, sources = c("REAC", "GO:BP"),
+#'                             by = "source")
 #' processes[processes$gene %in% c("ISG15", "OAS1"), ]
 #'
 #' @export
 gene_processes <- function(go_res, sources = NULL, by = NULL) {
   check_columns(go_res, c("term_name", "term_size", by), "go_res")
   long <- expand_go_genes(go_res, sources)
-  key <- do.call(paste, c(lapply(long[c(by, "gene")], as.character), sep = "\r"))
+  key <- do.call(
+    paste,
+    c(lapply(long[c(by, "gene")], as.character), sep = "\r")
+  )
   # sorting is stable, so among tied terms the first one in go_res wins
   first_min <- order(key, long$term_size, method = "radix")
   first_min <- first_min[!duplicated(key[first_min])]

@@ -93,7 +93,8 @@ if (all(vapply(c("rrvgo", "org.Hs.eg.db", "dplyr", "ggplot2"),
   indir <- file.path(tempdir(), "reduce_go_terms_example")
   dir.create(indir, showWarnings = FALSE)
 
-  # One file per enrichment result, named UP_GO_<name>.RData or DOWN_GO_<name>.RData
+  # One file per enrichment result, named UP_GO_<name>.RData or
+  # DOWN_GO_<name>.RData
   for (q in c("SLE_UP_moDC", "SLE_DOWN_moDC")) {
     go_bp <- go_celltype_results[go_celltype_results$query == q &
                                    go_celltype_results$source == "GO:BP", ]
@@ -101,7 +102,8 @@ if (all(vapply(c("rrvgo", "org.Hs.eg.db", "dplyr", "ggplot2"),
     go_table <- data.frame(go_id = go_bp$term_id, term = go_bp$term_name,
                            p.adjust = go_bp$p_value)
     direction <- if (grepl("_UP_", q, fixed = TRUE)) "UP" else "DOWN"
-    save(go_table, file = file.path(indir, paste0(direction, "_GO_moDC.RData")))
+    f <- file.path(indir, paste0(direction, "_GO_moDC.RData"))
+    save(go_table, file = f)
   }
 
   # outdir and figdir must exist

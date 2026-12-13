@@ -3,7 +3,8 @@
 \docType{data}
 \name{go_interaction_results}
 \alias{go_interaction_results}
-\title{Functional enrichment checkpoint: between-group comparison of contrasts (g:Profiler)}
+\title{Functional enrichment checkpoint: between-group comparison of contrasts
+(g:Profiler)}
 \format{
 A data frame with one row per significant term and the same 10
 columns as \code{\link{go_results}}: \code{query}, \code{source},
@@ -31,13 +32,15 @@ Genes with \code{padj < 0.05} were split by the sign of
 c("GO:BP", "KEGG", "REAC"), evcodes = TRUE)}.
 
 The archived g:Profiler version \code{e113_eg59_p19} (2025) was
-used; it is stored in \code{attr(go_interaction_results, "gprofiler_version")}.
+used; it is stored in \code{attr(go_interaction_results,
+  "gprofiler_version")}.
 The script that generates it is \code{data-raw/lesson7_checkpoints.R}.
 }
 \examples{
 table(go_interaction_results$query, go_interaction_results$source)
 }
 \seealso{
-\code{\link{de_interaction_results}}, \code{\link{go_celltype_results}}
+\code{\link{de_interaction_results}},
+\code{\link{go_celltype_results}}
 }
 \keyword{datasets}

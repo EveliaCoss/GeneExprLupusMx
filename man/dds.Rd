@@ -6,14 +6,17 @@
 \title{DESeqDataSet checkpoint from the RNA-seq lesson}
 \format{
 A \code{DESeqDataSet} with 13,596 genes and 99 samples. Its
-\code{colData} is \code{metadata_cleaned} plus a \code{Volunteer_ID} column.
+\code{colData} is \code{metadata_cleaned} plus a \code{Volunteer_ID}
+column.
 }
 \source{
 Generated from \code{filtered_txi} and \code{metadata_cleaned}.
 }
 \description{
 \code{DESeqDataSet} built in the lesson "De las cuentas de RNA-seq a la
-exploración de datos" (\href{https://eveliacoss.github.io/GeneExprLupusMx/articles/intro_RNAseq_es.html}{intro_RNAseq_es}), ready to be used
+exploración de datos"
+(\href{https://eveliacoss.github.io/GeneExprLupusMx/articles/intro_RNAseq_es.html}{intro_RNAseq_es}),
+ready to be used
 as the starting point of later lessons.
 }
 \details{

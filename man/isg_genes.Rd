@@ -23,7 +23,8 @@ List of 423 interferon-stimulated genes, used to identify differentially
 expressed ISGs.
 }
 \details{
-The script that generates it is \code{data-raw/lesson4_annotations.R}.
+The script that generates it is
+\code{data-raw/lesson4_annotations.R}.
 }
 \examples{
 head(isg_genes)

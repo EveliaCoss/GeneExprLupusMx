@@ -8,7 +8,8 @@ expand_go_genes(go_res, sources = NULL)
 }
 \arguments{
 \item{go_res}{A data frame with the columns \code{source} and
-\code{intersection}, as returned by \code{gprofiler2::gost(evcodes = TRUE)}.}
+\code{intersection}, as returned by \code{gprofiler2::gost(evcodes =
+TRUE)}.}
 
 \item{sources}{Optional character vector of databases (values of
 \code{source}) to keep, for example \code{"REAC"} or \code{"GO:BP"}. A

@@ -27,10 +27,12 @@ with \pkg{gprofiler2} in the lesson about monocyte differentiation
 DEG were defined with \code{|log2FoldChange| >= 1} and \code{padj < 0.05}
 and queried as eight lists (\code{<Ctrl|SLE>_<UP|DOWN>_<moDC|tolDC>}), one at
 a time, with \code{gost(organism = "hsapiens", correction_method = "fdr",
-user_threshold = 0.05, sources = c("GO:BP", "KEGG", "REAC"), evcodes = TRUE)}.
+user_threshold = 0.05, sources = c("GO:BP", "KEGG", "REAC"), evcodes =
+TRUE)}.
 
 The archived g:Profiler version \code{e113_eg59_p19} (2025) was
-used; it is stored in \code{attr(go_celltype_results, "gprofiler_version")}.
+used; it is stored in \code{attr(go_celltype_results,
+  "gprofiler_version")}.
 The script that generates it is \code{data-raw/lesson5_checkpoints.R}.
 }
 \examples{

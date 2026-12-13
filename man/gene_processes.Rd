@@ -34,7 +34,8 @@ term with the most genes (maximum \code{term_size}), the most general. If
 two terms tie, the first one in \code{go_res} is used.
 }
 \examples{
-processes <- gene_processes(go_results, sources = c("REAC", "GO:BP"), by = "source")
+processes <- gene_processes(go_results, sources = c("REAC", "GO:BP"),
+                            by = "source")
 processes[processes$gene \%in\% c("ISG15", "OAS1"), ]
 
 }

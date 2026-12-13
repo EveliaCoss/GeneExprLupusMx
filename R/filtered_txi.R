@@ -7,7 +7,8 @@
 #' biotypes were removed before creating this object.
 #'
 #' This object is not installed with the package because of its size: get
-#' it with \code{filtered_txi <- download_data("filtered_txi")} (see \code{\link{download_data}}).
+#' it with \code{filtered_txi <- download_data("filtered_txi")} (see
+#' \code{\link{download_data}}).
 #'
 #' @format A list with the structure returned by \code{tximport::tximport()}:
 #' \describe{

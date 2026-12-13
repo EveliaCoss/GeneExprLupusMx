@@ -4,7 +4,8 @@
 #' (10 healthy controls and 23 women with systemic lupus erythematosus).
 #' Each volunteer contributed three samples (monocyte, moDC and tolDC) to
 #' \code{metadata_cleaned}; both tables are linked by \code{Volunteer_ID}, the
-#' prefix of \code{metadata_cleaned$sample_ID} (e.g. \code{"QR011_0"} -> \code{"QR011"}).
+#' prefix of \code{metadata_cleaned$sample_ID} (e.g. \code{"QR011_0"} ->
+#' \code{"QR011"}).
 #'
 #' @format A data frame with 33 rows and 16 columns:
 #' \describe{
@@ -12,9 +13,12 @@
 #'   \item{Volunteer}{Volunteer number, in order of recruitment.}
 #'   \item{Group}{\code{Ctrl} (healthy control) or \code{SLE} (patient).}
 #'   \item{Age_years}{Age in years.}
-#'   \item{Years_with_diagnosis}{Years since SLE diagnosis (\code{NA} in controls).}
-#'   \item{Age_at_diagnosis_years}{Age at SLE diagnosis (\code{NA} in controls).}
-#'   \item{SLEDAI}{SLEDAI disease activity: \code{1} = active (SLEDAI >= 6 points),
+#'   \item{Years_with_diagnosis}{Years since SLE diagnosis (\code{NA} in
+#'   controls).}
+#'   \item{Age_at_diagnosis_years}{Age at SLE diagnosis (\code{NA} in
+#'   controls).}
+#'   \item{SLEDAI}{SLEDAI disease activity: \code{1} = active (SLEDAI >= 6
+#'   points),
 #'     \code{0} = no or low activity (0-5 points); \code{NA} in controls.}
 #'   \item{Nephritis}{Lupus nephritis: \code{No} or \code{Yes}.}
 #'   \item{Treatment_GCC}{Receives glucocorticoids (\code{TRUE}/\code{FALSE}).}
@@ -40,5 +44,6 @@
 #' @examples
 #' data(volunteer_info)
 #' head(volunteer_info)
-#' table(volunteer_info$Group, format(volunteer_info$Time_of_recruitment, "%Y-%m"))
+#' recruitment_month <- format(volunteer_info$Time_of_recruitment, "%Y-%m")
+#' table(volunteer_info$Group, recruitment_month)
 "volunteer_info"

@@ -32,24 +32,46 @@
 #' @export
 classify_degs <- function(res, lfc_threshold = 1, padj_threshold = 0.05) {
   check_columns(res, c("log2FoldChange", "padj"), "res")
-  if (!is.numeric(lfc_threshold) || length(lfc_threshold) != 1 || is.na(lfc_threshold) ||
-      lfc_threshold < 0) {
+  if (
+    !is.numeric(lfc_threshold) ||
+      length(lfc_threshold) != 1 ||
+      is.na(lfc_threshold) ||
+      lfc_threshold < 0
+  ) {
     stop("`lfc_threshold` must be a single number >= 0.", call. = FALSE)
   }
-  if (!is.numeric(padj_threshold) || length(padj_threshold) != 1 || is.na(padj_threshold) ||
-      padj_threshold <= 0 || padj_threshold > 1) {
+  if (
+    !is.numeric(padj_threshold) ||
+      length(padj_threshold) != 1 ||
+      is.na(padj_threshold) ||
+      padj_threshold <= 0 ||
+      padj_threshold > 1
+  ) {
     stop("`padj_threshold` must be a single number in (0, 1].", call. = FALSE)
   }
   num_cols <- c("log2FoldChange", "padj")
-  not_numeric <- num_cols[!vapply(num_cols, function(col) is.numeric(res[[col]]), logical(1))]
+  not_numeric <- num_cols[
+    !vapply(num_cols, function(col) is.numeric(res[[col]]), logical(1))
+  ]
   if (length(not_numeric) > 0) {
-    stop("Column(s) of `res` must be numeric: ", toString(not_numeric), ".", call. = FALSE)
+    stop(
+      "Column(s) of `res` must be numeric: ",
+      toString(not_numeric),
+      ".",
+      call. = FALSE
+    )
   }
   res <- res[!is.na(res$padj), , drop = FALSE]
   sig <- res$padj < padj_threshold
-  res$Expression <- ifelse(sig & res$log2FoldChange >= lfc_threshold, "Up-regulated",
-                           ifelse(sig & res$log2FoldChange <= -lfc_threshold,
-                                  "Down-regulated", "Unchanged"))
+  res$Expression <- ifelse(
+    sig & res$log2FoldChange >= lfc_threshold,
+    "Up-regulated",
+    ifelse(
+      sig & res$log2FoldChange <= -lfc_threshold,
+      "Down-regulated",
+      "Unchanged"
+    )
+  )
   res
 }
 
@@ -58,7 +80,14 @@ classify_degs <- function(res, lfc_threshold = 1, padj_threshold = 0.05) {
 check_columns <- function(df, cols, arg) {
   missing <- setdiff(cols, colnames(df))
   if (length(missing) > 0) {
-    stop("`", arg, "` must have the column(s): ", toString(missing), ".", call. = FALSE)
+    stop(
+      "`",
+      arg,
+      "` must have the column(s): ",
+      toString(missing),
+      ".",
+      call. = FALSE
+    )
   }
 }
 
@@ -67,8 +96,12 @@ check_columns <- function(df, cols, arg) {
 check_genes <- function(genes, mat) {
   missing <- setdiff(genes, rownames(mat))
   if (length(missing) > 0) {
-    stop("Gene(s) not found in the row names of the matrix: ", toString(missing), ".",
-         call. = FALSE)
+    stop(
+      "Gene(s) not found in the row names of the matrix: ",
+      toString(missing),
+      ".",
+      call. = FALSE
+    )
   }
 }
 
@@ -78,7 +111,14 @@ check_genes <- function(genes, mat) {
 check_levels <- function(levels, values, arg) {
   categories <- sort(unique(as.character(values)))
   if (!setequal(levels, categories)) {
-    stop("`", arg, "` must contain exactly the categories in the data, ",
-         "in the order to plot them: ", toString(categories), ".", call. = FALSE)
+    stop(
+      "`",
+      arg,
+      "` must contain exactly the categories in the data, ",
+      "in the order to plot them: ",
+      toString(categories),
+      ".",
+      call. = FALSE
+    )
   }
 }

@@ -1,6 +1,7 @@
 #' Generate a heatmap-ready matrix from a DESeq2 object
 #'
-#' Applies the variance stabilizing transformation (VST) to a \code{DESeqDataSet},
+#' Applies the variance stabilizing transformation (VST) to a
+#' \code{DESeqDataSet},
 #' removes genes with zero variance, converts each gene to Z-scores across
 #' samples and orders the columns.
 #'
@@ -36,7 +37,8 @@
 #'                    dimnames = list(paste0("gene", 1:1200), paste0("S", 1:6)))
 #'   col_data <- data.frame(Group = factor(rep(c("Ctrl", "SLE"), each = 3)),
 #'                          row.names = colnames(counts))
-#'   sim_dds <- DESeq2::DESeqDataSetFromMatrix(counts, col_data, design = ~ Group)
+#'   sim_dds <- DESeq2::DESeqDataSetFromMatrix(counts, col_data,
+#'                                             design = ~ Group)
 #'   sim_mat <- get_heatmap_mat(sim_dds)
 #'   print(dim(sim_mat))
 #'
@@ -48,16 +50,27 @@
 #'
 #' @export
 get_heatmap_mat <- function(dds_object, sample_order = colnames(dds_object)) {
-  rlang::check_installed(c("DESeq2", "SummarizedExperiment"),
-                         reason = "to use `get_heatmap_mat()`.")
+  rlang::check_installed(
+    c("DESeq2", "SummarizedExperiment"),
+    reason = "to use `get_heatmap_mat()`."
+  )
   if (!inherits(dds_object, "DESeqDataSet")) {
-    stop("`dds_object` must be a DESeqDataSet, not a ", class(dds_object)[1],
-         ". Create it with DESeq2::DESeqDataSetFromMatrix().", call. = FALSE)
+    stop(
+      "`dds_object` must be a DESeqDataSet, not a ",
+      class(dds_object)[1],
+      ". Create it with DESeq2::DESeqDataSetFromMatrix().",
+      call. = FALSE
+    )
   }
   missing_ids <- setdiff(sample_order, colnames(dds_object))
   if (length(missing_ids) > 0) {
-    stop("Sample(s) in `sample_order` not found in the column names of `dds_object`: ",
-         toString(missing_ids), ".", call. = FALSE)
+    stop(
+      "Sample(s) in `sample_order` not found in the column names of ",
+      "`dds_object`: ",
+      toString(missing_ids),
+      ".",
+      call. = FALSE
+    )
   }
   # vst() needs at least 1000 genes; with fewer, use the full transformation
   vst_fun <- if (nrow(dds_object) < 1000) {
@@ -67,7 +80,8 @@ get_heatmap_mat <- function(dds_object, sample_order = colnames(dds_object)) {
   }
   vsd <- vst_fun(dds_object, blind = FALSE)
   mat <- SummarizedExperiment::assay(vsd)
-  mat <- mat[apply(mat, 1, stats::var) != 0, , drop = FALSE] # filter out genes with zero variance
+  # filter out genes with zero variance
+  mat <- mat[apply(mat, 1, stats::var) != 0, , drop = FALSE]
   zscores <- t(scale(t(mat)))
   zscores[, sample_order, drop = FALSE]
 }

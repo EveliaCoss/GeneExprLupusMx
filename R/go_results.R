@@ -21,11 +21,14 @@
 #'   \item{term_id}{Term identifier.}
 #'   \item{term_name}{Term name.}
 #'   \item{term_size}{Number of genes annotated to the term.}
-#'   \item{query_size}{Number of genes of the list with annotation in the database.}
-#'   \item{intersection_size}{Number of genes of the list annotated to the term.}
+#'   \item{query_size}{Number of genes of the list with annotation in the
+#'   database.}
+#'   \item{intersection_size}{Number of genes of the list annotated to the
+#'   term.}
 #'   \item{p_value}{Adjusted p-value (FDR) of the hypergeometric test.}
 #'   \item{parents}{Comma-separated parent terms in the database hierarchy.}
-#'   \item{intersection}{Comma-separated genes of the list annotated to the term.}
+#'   \item{intersection}{Comma-separated genes of the list annotated to the
+#'   term.}
 #' }
 #'
 #' @details g:Profiler updates its databases periodically. To reproduce the
