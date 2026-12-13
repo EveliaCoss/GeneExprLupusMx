@@ -1,11 +1,5 @@
 # Pruebas de classify_degs() y plot_volcano()
 
-small_res <- function() {
-  data.frame(gene = paste0("g", 1:6),
-             log2FoldChange = c(2, 1, -1.5, 3, 0.2, -4),
-             padj = c(0.01, 0.04, 0.001, 0.2, 0.01, NA))
-}
-
 test_that("classify_degs labels genes with both thresholds and drops NA padj", {
   res <- classify_degs(small_res())
   expect_identical(res$gene, paste0("g", 1:5))

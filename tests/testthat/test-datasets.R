@@ -1,9 +1,5 @@
 # Pruebas de estructura y consistencia de los datos del paquete
 
-sample_ids <- as.character(metadata_cleaned$sample_ID)
-# genes de filtered_txi, en el mismo orden (las tablas de DE se calcularon con todos)
-all_genes <- de_results$monocyte$gene
-
 # ---- Cuentas -----------------------------------------------------------------
 
 test_that("de_results covers the 21,718 genes of filtered_txi", {

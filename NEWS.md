@@ -82,6 +82,7 @@
 ## Tests
 
 - The tests use snapshots (`expect_snapshot()`) for messages, custom expectations for the results tables, and `withr::local_seed()`. Each test that needs the internet skips when offline. The package now suggests testthat >= 3.3.0.
+- The helper functions and objects of the tests are in `tests/testthat/helper-fixtures.R`, so each `test-*.R` file only has `test_that()` blocks (@peremoles).
 
 # GeneExprLupusMx 0.1.0
 

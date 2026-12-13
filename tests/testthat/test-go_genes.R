@@ -1,11 +1,5 @@
 # Pruebas de expand_go_genes() y gene_processes()
 
-small_go <- function() {
-  data.frame(query = c("q1", "q1", "q2"), source = c("REAC", "GO:BP", "REAC"),
-             term_name = c("small", "bp", "big"), term_size = c(5L, 50L, 100L),
-             intersection = c("A,B", "A", "B,C"))
-}
-
 test_that("expand_go_genes gives one row per term and gene", {
   long <- expand_go_genes(small_go())
   expect_identical(long$gene, c("A", "B", "A", "B", "C"))

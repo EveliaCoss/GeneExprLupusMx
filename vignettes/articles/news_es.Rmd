@@ -86,6 +86,7 @@ title: "Registro de cambios"
 ## Pruebas
 
 - Las pruebas usan *snapshots* (`expect_snapshot()`) para los mensajes, expectativas propias para las tablas de resultados y `withr::local_seed()`. Cada prueba que necesita internet se omite cuando no hay conexión. El paquete ahora sugiere testthat >= 3.3.0.
+- Las funciones y objetos auxiliares de las pruebas están en `tests/testthat/helper-fixtures.R`, así cada archivo `test-*.R` solo tiene bloques `test_that()` (@peremoles).
 
 # GeneExprLupusMx 0.1.0
 

@@ -1,18 +1,5 @@
 # Pruebas de plot_gene_dots(), plot_lfc_heatmap() y plot_interaction()
 
-# Matriz simulada: 3 genes x las 99 muestras de metadata_cleaned
-make_sample_mat <- function() {
-  withr::local_seed(1)
-  ids <- as.character(metadata_cleaned$sample_ID)
-  matrix(stats::rnorm(3 * 99), nrow = 3, dimnames = list(c("A", "B", "C"), ids))
-}
-
-draws_without_error <- function(p) {
-  grDevices::pdf(NULL)
-  on.exit(grDevices::dev.off(), add = TRUE)
-  expect_no_error(print(p))
-}
-
 test_that("plot_gene_dots summarizes each gene by group", {
   skip_if_not_installed("ggplot2")
   skip_if_not_installed("scales")

@@ -1,27 +1,5 @@
 # Pruebas de get_heatmap_mat() y create_expression_heatmap()
 
-# DESeqDataSet pequeño y simulado: 1,200 genes por defecto (vst() necesita al
-# menos 1,000) y un gen sin cuentas, que tiene varianza cero y debe eliminarse
-make_small_dds <- function(n_genes = 1200) {
-  withr::local_seed(1)
-  counts <- matrix(stats::rnbinom(n_genes * 6, mu = 100, size = 10), ncol = 6,
-                   dimnames = list(paste0("gene", seq_len(n_genes)), paste0("S", 1:6)))
-  counts["gene1", ] <- 0L
-  col_data <- data.frame(Group = factor(rep(c("Ctrl", "SLE"), each = 3)),
-                         row.names = colnames(counts))
-  suppressMessages(
-    DESeq2::DESeqDataSetFromMatrix(counts, col_data, design = ~ Group)
-  )
-}
-
-# Matriz pequeña de Z-scores simulados: 50 genes x 20 muestras
-make_small_zscores <- function() {
-  withr::local_seed(1)
-  mat <- matrix(stats::rnorm(50 * 20), nrow = 50,
-                dimnames = list(paste0("gene", 1:50), metadata_cleaned$sample_ID[1:20]))
-  t(scale(t(mat)))
-}
-
 test_that("get_heatmap_mat returns Z-scores and drops zero-variance genes", {
   skip_if_not_installed("DESeq2")
   skip_if_not_installed("SummarizedExperiment")

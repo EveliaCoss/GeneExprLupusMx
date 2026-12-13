@@ -1,18 +1,6 @@
 # Pruebas de download_data(), sin internet: en lugar del release de GitHub se
 # "descarga" un archivo local (file://), simulando release_url()
 
-# file:// URL de un .rds local con `x`
-local_release <- function(x, env = parent.frame()) {
-  f <- withr::local_tempfile(fileext = ".rds", .local_envir = env)
-  saveRDS(x, f)
-  path <- normalizePath(f, winslash = "/")
-  paste0("file://", if (.Platform$OS.type == "windows") "/", path)
-}
-
-cache_file <- function(name) {
-  file.path(tools::R_user_dir("GeneExprLupusMx", "cache"), "v0.1.0", paste0(name, ".rds"))
-}
-
 test_that("download_data only accepts the three large objects", {
   expect_error(download_data("metadata_cleaned"), "should be one of")
 })

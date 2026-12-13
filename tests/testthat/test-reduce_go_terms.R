@@ -1,29 +1,5 @@
 # Pruebas de process_go() y reduce_go_terms()
 
-skip_if_no_go_pkgs <- function() {
-  for (p in c("rrvgo", "GOSemSim", "org.Hs.eg.db", "GO.db", "treemap", "dplyr", "ggplot2")) {
-    skip_if_not_installed(p)
-  }
-}
-
-# Guarda una tabla de enriquecimiento con las columnas que espera process_go()
-save_go_file <- function(dir, file, n = 60) {
-  d <- go_celltype_results[go_celltype_results$query == "SLE_UP_moDC" &
-                             go_celltype_results$source == "GO:BP", ]
-  d <- utils::head(d[order(d$p_value), ], n)
-  go_table <- data.frame(go_id = d$term_id, term = d$term_name, p.adjust = d$p_value)
-  path <- file.path(dir, file)
-  save(go_table, file = path)
-  path
-}
-
-local_dirs <- function(env = parent.frame()) {
-  root <- withr::local_tempdir(.local_envir = env)
-  dirs <- file.path(root, c("in", "out", "fig"))
-  for (d in dirs) dir.create(d)
-  stats::setNames(as.list(dirs), c("indir", "outdir", "figdir"))
-}
-
 test_that("process_go reduces GO terms and saves results and plots", {
   skip_if_no_go_pkgs()
   dirs <- local_dirs()
