@@ -1,5 +1,9 @@
 # Información clínica por voluntaria (una fila por persona).
-# Fuente: tabla de reclutamiento del estudio, transcrita en data-raw/volunteer_info.csv
+# Fuente: Table S1 del material suplementario del artículo (archivo
+# "Table 1.xlsx"): "Clinical and sociodemographic information per volunteer used
+# for normality assessment and descriptive analyses". Transcrita en
+# data-raw/volunteer_info.csv con los mismos nombres de columna; GCC_drug y
+# GCC_dose_mg se derivan de Treatment_GCC (por ejemplo, "PDN 5 mg").
 # Ejecutar desde la raíz del paquete: source("data-raw/volunteer_info.R")
 
 raw <- read.csv("data-raw/volunteer_info.csv", na.strings = c("", "NA"))

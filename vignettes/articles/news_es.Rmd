@@ -63,6 +63,7 @@ title: "Registro de cambios"
 
 ## Documentación
 
+- `?volunteer_info` indica que la tabla viene de la Table S1 del material suplementario del artículo (archivo `Table 1.xlsx`), que conserva los nombres de columna de esa tabla (`GCC_drug` y `GCC_dose_mg` separan `Treatment_GCC`) y lista las abreviaturas.
 - `?isg_genes` ahora cita el DOI correcto de la lista de genes estimulados por interferón de Yu et al. (2025) (@peremoles).
 - El ejemplo de `get_heatmap_mat()` ahora está dentro de `\donttest{}`, porque cargar DESeq2 puede tardar más de 5 segundos, el límite de tiempo de `R CMD check --as-cran` (@peremoles).
 

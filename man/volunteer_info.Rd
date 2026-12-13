@@ -32,7 +32,11 @@ receive them).}
 }
 }
 \source{
-Hernández-Ledesma AL, Coss-Navarrete EL, et al. (2026), Front.
+Table S1, "Clinical and sociodemographic information per volunteer
+used for normality assessment and descriptive analyses" (file
+\code{Table 1.xlsx} of the
+\href{https://www.frontiersin.org/journals/immunology/articles/10.3389/fimmu.2026.1771959/full#supplementaryMaterial}{supplementary material})
+of Hernández-Ledesma AL, Coss-Navarrete EL, et al. (2026), Front.
 Immunol. 17:1771959 (\doi{10.3389/fimmu.2026.1771959}); data and analysis
 code deposited in Zenodo (\doi{10.5281/zenodo.17742206}).
 }
@@ -51,6 +55,14 @@ prefix of \code{metadata_cleaned$sample_ID} (e.g. \code{"QR011_0"} ->
 Treatment columns are \code{NA} for controls (not applicable) and
 for treatments that were not recorded. The cleaning script is in
 \code{data-raw/volunteer_info.R}.
+
+The columns keep the names of Table S1 of the article, except
+\code{GCC_drug} and \code{GCC_dose_mg}, which split the drug and the
+dose recorded in \code{Treatment_GCC} (for example, \code{"PDN 5 mg"}).
+Abbreviations: GCC, glucocorticoids; AM, antimalarials; MMF,
+mycophenolate mofetil; AZT, azathioprine; MTT, methotrexate; PDN,
+prednisone; PDS, prednisolone; Ctrl, non-SLE affected controls; SLE,
+systemic lupus erythematosus.
 }
 \examples{
 data(volunteer_info)
