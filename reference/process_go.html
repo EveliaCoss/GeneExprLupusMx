@@ -130,7 +130,8 @@ similarity reduction, merging metadata, and plotting.</p>
 <span>  threshold <span class="op">=</span> <span class="fl">0.7</span>,</span>
 <span>  width <span class="op">=</span> <span class="fl">30</span>,</span>
 <span>  height <span class="op">=</span> <span class="fl">25</span>,</span>
-<span>  dpi <span class="op">=</span> <span class="fl">300</span></span>
+<span>  dpi <span class="op">=</span> <span class="fl">300</span>,</span>
+<span>  semdata <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -181,14 +182,24 @@ centimeters. Default <code>30</code> x <code>25</code>.</p></dd>
 <dd><p>Numeric, <code>&gt; 0</code>. Resolution of the bar plot, in dots per
 inch. Default <code>300</code>.</p></dd>
 
+
+<dt id="arg-semdata">semdata<a class="anchor" aria-label="anchor" href="#arg-semdata"></a></dt>
+<dd><p>Optional information content of GO:BP, made with
+<code>GOSemSim::godata(annoDb = "org.Hs.eg.db", ont = "BP")</code>. It takes
+several seconds to compute and is always the same, so pass it when you call
+<code>process_go()</code> several times (<code><a href="reduce_go_terms.html">reduce_go_terms()</a></code> does
+it for you). Default <code>NULL</code>, computed for each file.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>Invisibly, <code>NULL</code>. Saves four files, where <code>&lt;name&gt;</code> comes
-from the name of <code>f</code>:</p><ul><li><p>In <code>outdir</code>, <code>reducedTerms_simMatrix_&lt;direction&gt;_&lt;name&gt;.RData</code>:
+from the name of <code>f</code>:</p><ul><li><p>In <code>outdir</code>,
+<code>reducedTerms_simMatrix_&lt;direction&gt;_&lt;name&gt;.RData</code>:
 the objects <code>reducedTerms</code> (output of
 <code><a href="https://rdrr.io/pkg/rrvgo/man/reduceSimMatrix.html" class="external-link">rrvgo::reduceSimMatrix()</a></code>) and <code>simMatrix</code>.</p></li>
-<li><p>In <code>outdir</code>, <code>geneListAndGOterms_&lt;direction&gt;_&lt;name&gt;.RData</code>:
+<li><p>In <code>outdir</code>,
+<code>geneListAndGOterms_&lt;direction&gt;_&lt;name&gt;.RData</code>:
 the object <code>joined_data</code>, the input table with the parent term
 of each GO term.</p></li>
 <li><p>In <code>figdir</code>, <code>GOTerm_&lt;direction&gt;_Treemap_&lt;name&gt;.png</code>:
@@ -199,9 +210,20 @@ bar plot with the number of terms of the 50 largest parent terms.</p></li>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Requires the Bioconductor packages <span class="pkg">rrvgo</span> and
+    <p>Requires the Bioconductor packages <span class="pkg">rrvgo</span>, <span class="pkg">GOSemSim</span> and
 <span class="pkg">org.Hs.eg.db</span>. Datasets with fewer than <code>min_terms</code> unique GO
-terms are skipped.</p>
+terms are skipped. The input table is joined with the output of
+<span class="pkg">rrvgo</span> by GO ID, so terms whose name differs between your table and
+<span class="pkg">GO.db</span> are kept.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="messages">Messages<a class="anchor" aria-label="anchor" href="#messages"></a></h2>
+
+
+<p>The function reports each step with messages. To silence them (including
+those of <span class="pkg">rrvgo</span> and <span class="pkg">GOSemSim</span>), set
+<code>options(GeneExprLupusMx.quiet = TRUE)</code>. Warnings and errors are
+still shown.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

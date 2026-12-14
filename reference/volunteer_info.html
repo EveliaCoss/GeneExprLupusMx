@@ -3,11 +3,13 @@
 (10 healthy controls and 23 women with systemic lupus erythematosus).
 Each volunteer contributed three samples (monocyte, moDC and tolDC) to
 metadata_cleaned; both tables are linked by Volunteer_ID, the
-prefix of metadata_cleaned$sample_ID (e.g. &quot;QR011_0&quot; -&amp;gt; &quot;QR011&quot;)."><meta property="og:description" content="Clinical and recruitment information with one row per volunteer
+prefix of metadata_cleaned$sample_ID (e.g. &quot;QR011_0&quot; -&amp;gt;
+&quot;QR011&quot;)."><meta property="og:description" content="Clinical and recruitment information with one row per volunteer
 (10 healthy controls and 23 women with systemic lupus erythematosus).
 Each volunteer contributed three samples (monocyte, moDC and tolDC) to
 metadata_cleaned; both tables are linked by Volunteer_ID, the
-prefix of metadata_cleaned$sample_ID (e.g. &quot;QR011_0&quot; -&amp;gt; &quot;QR011&quot;)."><meta property="og:image" content="https://eveliacoss.github.io/GeneExprLupusMx/reference/figures/overview_promo_en.png"><meta property="og:image:alt" content="GeneExprLupusMx overview: data, workflow, key findings and lessons"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=News+Cycle:wght@400;700&amp;display=swap" rel="stylesheet"><style>
+prefix of metadata_cleaned$sample_ID (e.g. &quot;QR011_0&quot; -&amp;gt;
+&quot;QR011&quot;)."><meta property="og:image" content="https://eveliacoss.github.io/GeneExprLupusMx/reference/figures/overview_promo_en.png"><meta property="og:image:alt" content="GeneExprLupusMx overview: data, workflow, key findings and lessons"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=News+Cycle:wght@400;700&amp;display=swap" rel="stylesheet"><style>
   /* Títulos del contenido (no afecta al menú ni a la barra lateral) */
   main h1, main h2, main h3, main h4, main h5, main h6 {
     font-family: "News Cycle", "Arial Narrow Bold", sans-serif !important;
@@ -122,7 +124,8 @@ prefix of metadata_cleaned$sample_ID (e.g. &quot;QR011_0&quot; -&amp;gt; &quot;Q
 (10 healthy controls and 23 women with systemic lupus erythematosus).
 Each volunteer contributed three samples (monocyte, moDC and tolDC) to
 <code>metadata_cleaned</code>; both tables are linked by <code>Volunteer_ID</code>, the
-prefix of <code>metadata_cleaned$sample_ID</code> (e.g. <code>"QR011_0"</code> -&gt; <code>"QR011"</code>).</p>
+prefix of <code>metadata_cleaned$sample_ID</code> (e.g. <code>"QR011_0"</code> -&gt;
+<code>"QR011"</code>).</p>
     </div>
 
     <div class="section level2">
@@ -145,13 +148,16 @@ prefix of <code>metadata_cleaned$sample_ID</code> (e.g. <code>"QR011_0"</code> -
 <dd><p>Age in years.</p></dd>
 
 <dt>Years_with_diagnosis</dt>
-<dd><p>Years since SLE diagnosis (<code>NA</code> in controls).</p></dd>
+<dd><p>Years since SLE diagnosis (<code>NA</code> in
+controls).</p></dd>
 
 <dt>Age_at_diagnosis_years</dt>
-<dd><p>Age at SLE diagnosis (<code>NA</code> in controls).</p></dd>
+<dd><p>Age at SLE diagnosis (<code>NA</code> in
+controls).</p></dd>
 
 <dt>SLEDAI</dt>
-<dd><p>SLEDAI disease activity: <code>1</code> = active (SLEDAI &gt;= 6 points),
+<dd><p>SLEDAI disease activity: <code>1</code> = active (SLEDAI &gt;= 6
+points),
 <code>0</code> = no or low activity (0-5 points); <code>NA</code> in controls.</p></dd>
 
 <dt>Nephritis</dt>
@@ -187,7 +193,11 @@ receive them).</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="source">Source<a class="anchor" aria-label="anchor" href="#source"></a></h2>
-    <p>Hernández-Ledesma AL, Coss-Navarrete EL, et al. (2026), Front.
+    <p>Table S1, "Clinical and sociodemographic information per volunteer
+used for normality assessment and descriptive analyses" (file
+<code>Table 1.xlsx</code> of the
+<a href="https://www.frontiersin.org/journals/immunology/articles/10.3389/fimmu.2026.1771959/full#supplementaryMaterial" class="external-link">supplementary material</a>)
+of Hernández-Ledesma AL, Coss-Navarrete EL, et al. (2026), Front.
 Immunol. 17:1771959 (<a href="https://doi.org/10.3389/fimmu.2026.1771959" class="external-link">doi:10.3389/fimmu.2026.1771959</a>
 ); data and analysis
 code deposited in Zenodo (<a href="https://doi.org/10.5281/zenodo.17742206" class="external-link">doi:10.5281/zenodo.17742206</a>
@@ -198,6 +208,13 @@ code deposited in Zenodo (<a href="https://doi.org/10.5281/zenodo.17742206" clas
     <p>Treatment columns are <code>NA</code> for controls (not applicable) and
 for treatments that were not recorded. The cleaning script is in
 <code>data-raw/volunteer_info.R</code>.</p>
+<p>The columns keep the names of Table S1 of the article, except
+<code>GCC_drug</code> and <code>GCC_dose_mg</code>, which split the drug and the
+dose recorded in <code>Treatment_GCC</code> (for example, <code>"PDN 5 mg"</code>).
+Abbreviations: GCC, glucocorticoids; AM, antimalarials; MMF,
+mycophenolate mofetil; AZT, azathioprine; MTT, methotrexate; PDN,
+prednisone; PDS, prednisolone; Ctrl, non-SLE affected controls; SLE,
+systemic lupus erythematosus.</p>
     </div>
 
     <div class="section level2">
@@ -225,8 +242,9 @@ for treatments that were not recorded. The cleaning script is in
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4        FALSE         FALSE         FALSE         FALSE          2022-06-01</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5         TRUE         FALSE          TRUE         FALSE          2022-06-01</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6           NA            NA            NA            NA          2022-06-01</span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">volunteer_info</span><span class="op">$</span><span class="va">Group</span>, <span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">volunteer_info</span><span class="op">$</span><span class="va">Time_of_recruitment</span>, <span class="st">"%Y-%m"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       </span>
+<span class="r-in"><span><span class="va">recruitment_month</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">volunteer_info</span><span class="op">$</span><span class="va">Time_of_recruitment</span>, <span class="st">"%Y-%m"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">volunteer_info</span><span class="op">$</span><span class="va">Group</span>, <span class="va">recruitment_month</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       recruitment_month</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        2022-06 2022-07 2022-08 2022-09 2022-10 2022-12 2023-01 2023-02</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Ctrl       2       0       3       0       1       1       2       1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   SLE        4       1       1       1       4       1      10       1</span>

@@ -277,6 +277,108 @@ defecto) y el tamaño y la resolución de la gráfica de barras
 de error sobre archivos con más de un objeto ahora está en inglés, como
 los demás mensajes (<span class="citation">@mariameraz</span>).</li>
 <li>
+<code><a href="../reference/get_heatmap_mat.html">get_heatmap_mat()</a></code> ahora funciona con menos de 1000
+genes: usa <code><a href="https://rdrr.io/pkg/DESeq2/man/varianceStabilizingTransformation.html" class="external-link">DESeq2::varianceStabilizingTransformation()</a></code> en
+lugar de <code><a href="https://rdrr.io/pkg/DESeq2/man/vst.html" class="external-link">DESeq2::vst()</a></code>, que necesita al menos 1000 (<span class="citation">@peremoles</span>).</li>
+<li>
+<code><a href="../reference/plot_volcano.html">plot_volcano()</a></code> ahora acepta la salida de
+<code><a href="https://rdrr.io/pkg/DESeq2/man/results.html" class="external-link">DESeq2::results()</a></code>: si no hay columna <code>gene</code>,
+toma los nombres de los genes de los nombres de fila (<span class="citation">@peremoles</span>).</li>
+<li>
+<code><a href="../reference/classify_degs.html">classify_degs()</a></code> (y por lo tanto
+<code><a href="../reference/plot_volcano.html">plot_volcano()</a></code>) comprueba que <code>lfc_threshold</code>
+sea un solo número &gt;= 0, que <code>padj_threshold</code> sea un solo
+número en (0, 1] y que las columnas <code>log2FoldChange</code> y
+<code>padj</code> sean numéricas. <code><a href="../reference/plot_gene_dots.html">plot_gene_dots()</a></code> y
+<code><a href="../reference/plot_interaction.html">plot_interaction()</a></code> comprueban que <code>group_levels</code>
+y <code>x_levels</code> tengan exactamente las categorías de los datos,
+en lugar de devolver <code>NA</code> sin avisar (<span class="citation">@peremoles</span>).</li>
+<li>
+<code><a href="../reference/plot_gene_dots.html">plot_gene_dots()</a></code> usa una escala de color fija: blanco
+en 0, azul por debajo y rojo por encima, de -2 a 2. Antes la escala
+dependía del mínimo y el máximo de cada gráfica, así que cuando todas
+las medias tenían el mismo signo los colores salían mal (por ejemplo,
+una media por encima del promedio en azul), y un mismo z-score podía
+tener colores distintos en gráficas distintas. Su página de ayuda ahora
+indica que <code>mat</code> debe tener z-scores (<span class="citation">@peremoles</span>).</li>
+<li>
+<code><a href="../reference/process_go.html">process_go()</a></code> (y por lo tanto
+<code><a href="../reference/reduce_go_terms.html">reduce_go_terms()</a></code>) une la tabla de entrada con la salida de
+rrvgo por identificador GO en lugar de por nombre del término. Los
+nombres de g:Profiler y de GO.db no siempre coinciden (por ejemplo,
+“protein localization” e “intracellular protein localization”), así que
+se perdían sin aviso algunos términos por conjunto (por ejemplo, 4 de
+1,200 en <code>Ctrl_UP_moDC</code>) en
+<code>geneListAndGOterms_*.RData</code>. La tabla guardada conserva los
+nombres de los términos de la entrada y ya no tiene la columna
+<code>go</code>, que repetía <code>go_id</code> (<span class="citation">@peremoles</span>).</li>
+<li>
+<code><a href="../reference/reduce_go_terms.html">reduce_go_terms()</a></code> calcula el contenido de información
+de <a href="GO:BP" class="uri">GO:BP</a>
+(<code><a href="https://rdrr.io/pkg/GOSemSim/man/godata.html" class="external-link">GOSemSim::godata()</a></code>) una sola vez y lo reutiliza en cada
+archivo, con el nuevo argumento <code>semdata</code> de
+<code><a href="../reference/process_go.html">process_go()</a></code>. Esto ahorra unos 3 segundos por cada archivo
+después del primero. <code>GOSemSim</code> ahora está en
+<code>Suggests</code> (<span class="citation">@peremoles</span>).</li>
+<li>Los mensajes de <code><a href="../reference/process_go.html">process_go()</a></code> y
+<code><a href="../reference/reduce_go_terms.html">reduce_go_terms()</a></code>, incluidos los de rrvgo y GOSemSim, se
+pueden silenciar con <code>options(GeneExprLupusMx.quiet = TRUE)</code>;
+los avisos y errores se siguen mostrando (<span class="citation">@peremoles</span>).</li>
+<li>Todas las funciones comprueban sus argumentos y se detienen con un
+mensaje que nombra el argumento y los valores que acepta, en lugar de
+devolver resultados incorrectos sin avisar o fallar con errores de otros
+paquetes:
+<ul>
+<li>
+<code><a href="../reference/plot_interaction.html">plot_interaction()</a></code> acepta un solo <code>gene</code> y
+pide un color por grupo en <code>colors</code>;
+<code><a href="../reference/plot_gene_dots.html">plot_gene_dots()</a></code> pide un panel para cada gen en
+<code>gene_groups</code>; <code><a href="../reference/plot_lfc_heatmap.html">plot_lfc_heatmap()</a></code> comprueba
+<code>process_levels</code>, <code>row_split</code>,
+<code>row_annotation</code>, <code>col</code>, <code>title</code> y
+<code>title_rot</code>; y <code><a href="../reference/plot_volcano.html">plot_volcano()</a></code> pide
+<code>n_labels &gt;= 0</code>.</li>
+<li>
+<code><a href="../reference/plot_gene_dots.html">plot_gene_dots()</a></code>, <code><a href="../reference/plot_interaction.html">plot_interaction()</a></code>,
+<code><a href="../reference/plot_lfc_heatmap.html">plot_lfc_heatmap()</a></code> y
+<code><a href="../reference/create_expression_heatmap.html">create_expression_heatmap()</a></code> piden una matriz o un data
+frame numérico (los data frames se convierten en matriz, así que
+<code><a href="../reference/plot_interaction.html">plot_interaction()</a></code> ya no devuelve medias <code>NA</code>
+con ellos); <code><a href="../reference/create_expression_heatmap.html">create_expression_heatmap()</a></code> también comprueba
+<code>color</code>, <code>split</code> y
+<code>use_raster_flag</code>.</li>
+<li>
+<code><a href="../reference/get_heatmap_mat.html">get_heatmap_mat()</a></code> pide un <code>DESeqDataSet</code> y
+comprueba los identificadores de <code>sample_order</code>.</li>
+<li>
+<code><a href="../reference/expand_go_genes.html">expand_go_genes()</a></code> y <code><a href="../reference/gene_processes.html">gene_processes()</a></code>
+avisan de las <code>sources</code> que no están en la tabla y muestran
+las disponibles.</li>
+<li>
+<code><a href="../reference/process_go.html">process_go()</a></code> comprueba que existan <code>f</code>,
+<code>outdir</code> y <code>figdir</code> y los argumentos numéricos, y
+se salta (con un mensaje) los archivos cuyo objeto no es un data frame o
+no tiene <code>go_id</code>, <code>term</code> o <code>p.adjust</code>.
+<code><a href="../reference/reduce_go_terms.html">reduce_go_terms()</a></code> comprueba que exista <code>indir</code> y
+avisa cuando no tiene archivos <code>UP_GO_*.RData</code> ni
+<code>DOWN_GO_*.RData</code> (<span class="citation">@peremoles</span>).</li>
+</ul>
+</li>
+<li>Nuevos ejemplos en las páginas de ayuda: <code><a href="../reference/plot_volcano.html">plot_volcano()</a></code>
+con los genes en los nombres de fila (como en
+<code><a href="https://rdrr.io/pkg/DESeq2/man/results.html" class="external-link">DESeq2::results()</a></code>), <code><a href="../reference/get_heatmap_mat.html">get_heatmap_mat()</a></code> con un
+subconjunto de muestras, <code><a href="../reference/create_expression_heatmap.html">create_expression_heatmap()</a></code> con
+<code>split</code>, <code><a href="../reference/plot_gene_dots.html">plot_gene_dots()</a></code> con
+<code>group_levels</code>, <code><a href="../reference/plot_lfc_heatmap.html">plot_lfc_heatmap()</a></code> con
+<code>process_levels</code>, un título por bloque y otros colores,
+<code><a href="../reference/expand_go_genes.html">expand_go_genes()</a></code> con las <code>sources</code> disponibles
+y <code><a href="../reference/reduce_go_terms.html">reduce_go_terms()</a></code> con los archivos que guarda.</li>
+<li>Las páginas de ayuda describen las restricciones de cada argumento,
+los archivos que guardan <code><a href="../reference/process_go.html">process_go()</a></code> y
+<code><a href="../reference/reduce_go_terms.html">reduce_go_terms()</a></code>, y que <code><a href="../reference/get_heatmap_mat.html">get_heatmap_mat()</a></code>
+calcula los z-scores con todas las muestras de <code>dds_object</code>
+aunque <code>sample_order</code> sea un subconjunto.</li>
+<li>
 <code><a href="../reference/create_expression_heatmap.html">create_expression_heatmap()</a></code>,
 <code><a href="../reference/get_heatmap_mat.html">get_heatmap_mat()</a></code> y <code><a href="../reference/process_go.html">process_go()</a></code> comprueban
 sus paquetes sugeridos con <code><a href="https://rlang.r-lib.org/reference/is_installed.html" class="external-link">rlang::check_installed()</a></code>, que
@@ -309,6 +411,29 @@ calcular la matriz (<span class="citation">@mariameraz</span>).</li>
 lugar de reutilizar el de la lección 2 (<span class="citation">@mariameraz</span>).</li>
 <li>Las secciones “Errores comunes de principiante” ahora se llaman
 “Errores comunes” (<span class="citation">@mariameraz</span>).</li>
+<li>El ejemplo para cargar los datos desde GitHub en “Descarga de datos”
+ahora descarga el archivo <code>.rda</code> antes de cargarlo, porque
+<code><a href="https://rdrr.io/r/base/load.html" class="external-link">load()</a></code> no puede leer directamente desde la URL los archivos
+comprimidos con xz (<span class="citation">@peremoles</span>).</li>
+</ul>
+</div>
+<div class="section level3">
+<h3 id="documentación">Documentación<a class="anchor" aria-label="anchor" href="#documentaci%C3%B3n"></a>
+</h3>
+<ul>
+<li>
+<code><a href="../reference/volunteer_info.html">?volunteer_info</a></code> indica que la tabla viene de la Table
+S1 del material suplementario del artículo (archivo
+<code>Table 1.xlsx</code>), que conserva los nombres de columna de esa
+tabla (<code>GCC_drug</code> y <code>GCC_dose_mg</code> separan
+<code>Treatment_GCC</code>) y lista las abreviaturas.</li>
+<li>
+<code><a href="../reference/isg_genes.html">?isg_genes</a></code> ahora cita el DOI correcto de la lista de
+genes estimulados por interferón de Yu et al. (2025) (<span class="citation">@peremoles</span>).</li>
+<li>El ejemplo de <code><a href="../reference/get_heatmap_mat.html">get_heatmap_mat()</a></code> ahora está dentro de
+<code>\donttest{}</code>, porque cargar DESeq2 puede tardar más de 5
+segundos, el límite de tiempo de <code>R CMD check --as-cran</code>
+(<span class="citation">@peremoles</span>).</li>
 </ul>
 </div>
 <div class="section level3">
@@ -359,6 +484,9 @@ para los mensajes, expectativas propias para las tablas de resultados y
 <code><a href="https://withr.r-lib.org/reference/with_seed.html" class="external-link">withr::local_seed()</a></code>. Cada prueba que necesita internet se
 omite cuando no hay conexión. El paquete ahora sugiere testthat &gt;=
 3.3.0.</li>
+<li>Las funciones y objetos auxiliares de las pruebas están en
+<code>tests/testthat/helper-fixtures.R</code>, así cada archivo
+<code>test-*.R</code> solo tiene bloques <code>test_that()</code> (<span class="citation">@peremoles</span>).</li>
 </ul>
 </div>
 </div>

@@ -3,11 +3,13 @@
 to in vitro differentiated dendritic cells (moDC or tolDC) is different in
 SLE patients than in healthy controls. Used in the lesson about the
 between-group comparison of contrasts
-(l7_DEGs_between_groups_es; Figure 7A and 7B of the article)."><meta property="og:description" content="DESeq2 interaction results that test whether the change from monocytes
+(l7_DEGs_between_groups_es;
+Figure 7A and 7B of the article)."><meta property="og:description" content="DESeq2 interaction results that test whether the change from monocytes
 to in vitro differentiated dendritic cells (moDC or tolDC) is different in
 SLE patients than in healthy controls. Used in the lesson about the
 between-group comparison of contrasts
-(l7_DEGs_between_groups_es; Figure 7A and 7B of the article)."><meta property="og:image" content="https://eveliacoss.github.io/GeneExprLupusMx/reference/figures/overview_promo_en.png"><meta property="og:image:alt" content="GeneExprLupusMx overview: data, workflow, key findings and lessons"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=News+Cycle:wght@400;700&amp;display=swap" rel="stylesheet"><style>
+(l7_DEGs_between_groups_es;
+Figure 7A and 7B of the article)."><meta property="og:image" content="https://eveliacoss.github.io/GeneExprLupusMx/reference/figures/overview_promo_en.png"><meta property="og:image:alt" content="GeneExprLupusMx overview: data, workflow, key findings and lessons"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=News+Cycle:wght@400;700&amp;display=swap" rel="stylesheet"><style>
   /* Títulos del contenido (no afecta al menú ni a la barra lateral) */
   main h1, main h2, main h3, main h4, main h5, main h6 {
     font-family: "News Cycle", "Arial Narrow Bold", sans-serif !important;
@@ -122,7 +124,8 @@ between-group comparison of contrasts
 to in vitro differentiated dendritic cells (moDC or tolDC) is different in
 SLE patients than in healthy controls. Used in the lesson about the
 between-group comparison of contrasts
-(<a href="https://eveliacoss.github.io/GeneExprLupusMx/articles/l7_DEGs_between_groups_es.html">l7_DEGs_between_groups_es</a>; Figure 7A and 7B of the article).</p>
+(<a href="https://eveliacoss.github.io/GeneExprLupusMx/articles/l7_DEGs_between_groups_es.html">l7_DEGs_between_groups_es</a>;
+Figure 7A and 7B of the article).</p>
     </div>
 
     <div class="section level2">
@@ -139,16 +142,20 @@ each with 21,718 rows (genes) and 7 columns: <code>gene</code>, <code>baseMean</
     </div>
     <div class="section level2">
     <h2 id="source">Source<a class="anchor" aria-label="anchor" href="#source"></a></h2>
-    <p>Generated from <code><a href="filtered_txi.html">filtered_txi</a></code> and <code><a href="metadata_cleaned.html">metadata_cleaned</a></code>.</p>
+    <p>Generated from <code><a href="filtered_txi.html">filtered_txi</a></code> and
+<code><a href="metadata_cleaned.html">metadata_cleaned</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Design (all genes of <code>filtered_txi</code>, the 99 samples, reference levels
-<code>Ctrl</code> and <code>monocyte</code>): <code>~ Group + Cell_type + Group:Cell_type</code>.
+<code>Ctrl</code> and <code>monocyte</code>): <code>~ Group + Cell_type +
+Group:Cell_type</code>.
 Results were extracted with <code>results(alpha = 0.05, name =
-"GroupSLE.Cell_type&lt;moDC|tolDC&gt;")</code> (Wald test, Benjamini-Hochberg adjustment).
+"GroupSLE.Cell_type&lt;moDC|tolDC&gt;")</code> (Wald test, Benjamini-Hochberg
+adjustment).
 The <code>log2FoldChange</code> is a difference of differences:
-(dendritic cell vs monocyte in SLE) minus (dendritic cell vs monocyte in Ctrl).</p>
+(dendritic cell vs monocyte in SLE) minus (dendritic cell vs monocyte in
+Ctrl).</p>
 <p>With <code>padj &lt; 0.05</code> (up / down): moDC 1 / 28 and
 tolDC 3 / 38. The script that generates this object is
 <code>data-raw/lesson7_checkpoints.R</code>.</p>
@@ -163,7 +170,8 @@ within each group), <code><a href="go_interaction_results.html">go_interaction_r
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">de_interaction_results</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "moDC"  "tolDC"</span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">de_interaction_results</span><span class="op">$</span><span class="va">tolDC</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">de_interaction_results</span><span class="op">$</span><span class="va">tolDC</span><span class="op">$</span><span class="va">padj</span><span class="op">)</span>, <span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">tolDC</span> <span class="op">&lt;-</span> <span class="va">de_interaction_results</span><span class="op">$</span><span class="va">tolDC</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">tolDC</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">tolDC</span><span class="op">$</span><span class="va">padj</span><span class="op">)</span>, <span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         gene   baseMean log2FoldChange     lfcSE      stat       pvalue</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 7705   ISG15 1571.72540     -2.3242527 0.3964015 -5.863381 4.535367e-09</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 7348    IFI6 5171.46042     -2.1636287 0.4035187 -5.361905 8.234902e-08</span>
